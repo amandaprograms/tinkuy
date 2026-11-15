@@ -1,62 +1,60 @@
 package com.protectora.tinkuy.services;
 
-import com.protectora.tinkuy.entities.CandidaturaAnimal;
-import com.protectora.tinkuy.entities.FichaAnimalCompleta;
+import com.protectora.tinkuy.entities.CandidaturaAdopcion;
 import com.protectora.tinkuy.entities.Solicitud;
-import com.protectora.tinkuy.repositories.CandidaturaAnimalRepository;
+import com.protectora.tinkuy.enumerations.EstadoSolicitudEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @RequiredArgsConstructor
 @Service
 @Transactional(readOnly = true)
 public class SolicitudAnimalServiceImpl implements SolicitudAnimalService {
 
-    private final CandidaturaAnimalRepository candidaturaAnimalRepository;
+    private final CandidaturaAdopcionService candidaturaAdopcionService;
 
     @Override
-    public List<CandidaturaAnimal> obtenerPorAnimalId(Long animalId) {
+    public List<CandidaturaAdopcion> obtenerPorAnimalId(Long animalId) {
 
-        List<CandidaturaAnimal> resultado = new ArrayList<>();
-        boolean idValido = (animalId != null);
+        List<CandidaturaAdopcion> resultado = new ArrayList<>();
 
-        if (idValido) {
-
-            List<CandidaturaAnimal> solicitudesAnimal = candidaturaAnimalRepository.findByAnimalId(animalId);
-            boolean solicitudesValidas = (solicitudesAnimal != null);
-
-            if (solicitudesValidas) {
-                resultado.addAll(solicitudesAnimal);
-            }
+        if (animalId != null) {
+            resultado = candidaturaAdopcionService.findByAnimalId(animalId);
         }
 
         return resultado;
     }
 
-    public Solicitud obtenerUltimaSolicitud(FichaAnimalCompleta ficha) {
+    @Override
+    public Map<Long, Solicitud> obtenerUltimasSolicitudesActivas(Set<Long> animalesIds) {
 
-        Solicitud ultimaSolicitud = null;
+        Map<Long, Solicitud> resultado = new HashMap<>();
 
-        boolean fichaValida = (ficha != null && ficha.getAnimal() != null && ficha.getAnimal().getId() != null);
+        if (animalesIds != null && !animalesIds.isEmpty()) {
 
-        if (fichaValida) {
-            Long animalId = ficha.getAnimal().getId();
+            List<EstadoSolicitudEnum> estadosActivos = new ArrayList<>();
 
-            List<CandidaturaAnimal> relacionSolicitudes = candidaturaAnimalRepository.findByAnimalIdOrderBySolicitudIdDesc(animalId);
+            estadosActivos.add(EstadoSolicitudEnum.PENDIENTE);
+            estadosActivos.add(EstadoSolicitudEnum.ESPERANDO_CUESTIONARIO);
+            estadosActivos.add(EstadoSolicitudEnum.ESPERANDO_REVISION);
+            estadosActivos.add(EstadoSolicitudEnum.EN_TRAMITE);
+            estadosActivos.add(EstadoSolicitudEnum.APROBADA);
 
-            boolean relacionValida = (relacionSolicitudes != null && !relacionSolicitudes.isEmpty());
-            if (relacionValida) {
-                CandidaturaAnimal ultimaRelacion = relacionSolicitudes.get(0);
-                if (ultimaRelacion != null) {
-                    ultimaSolicitud = ultimaRelacion.getSolicitud();
-                }
+            List<CandidaturaAdopcion> candidaturas = candidaturaAdopcionService.obtenerUltimasSolicitudesActivas(animalesIds, estadosActivos);
+
+            for (CandidaturaAdopcion candidatura : candidaturas) {
+
+                Long animalId = candidatura.getAnimal().getId();
+
+                Solicitud solicitud = candidatura.getSolicitud();
+
+                resultado.put(animalId, solicitud);
             }
         }
 
-        return ultimaSolicitud;
+        return resultado;
     }
 }

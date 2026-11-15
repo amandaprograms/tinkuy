@@ -1,10 +1,10 @@
 package com.protectora.tinkuy.repositories;
 
-import com.protectora.tinkuy.entities.DatosLegalesPersona;
+import com.protectora.tinkuy.entities.CuestionarioDocumento;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface DatosLegalesPersonaRepository extends JpaRepository <DatosLegalesPersona, Long> {
+public interface CuestionarioDocumentoRepository extends JpaRepository<CuestionarioDocumento, Long> {
 
 }

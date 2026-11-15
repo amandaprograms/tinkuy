@@ -1,8 +1,8 @@
 package com.protectora.tinkuy.mappers;
 
-import com.protectora.tinkuy.dto.AnimalesListadoAdminDto;
+import com.protectora.tinkuy.dto.ListadoAnimalesAdminDto;
 import com.protectora.tinkuy.entities.Animal;
-import com.protectora.tinkuy.entities.FichaAnimalCompleta;
+import com.protectora.tinkuy.entities.FichaAnimal;
 import com.protectora.tinkuy.entities.ImagenAnimal;
 import org.mapstruct.*;
 
@@ -19,28 +19,40 @@ import java.util.Map;
 )
 public abstract class AnimalMapper {
 
-    public List<AnimalesListadoAdminDto> toListadoDtoList(
-            List<FichaAnimalCompleta> fichas,
+    public List<ListadoAnimalesAdminDto> toListadoDtoList(
+            List<FichaAnimal> fichas,
             List<ImagenAnimal> imagenesPrincipales,
             Map<Long, String> situacionesPorAnimal
     ) {
-        List<AnimalesListadoAdminDto> listaDto = new ArrayList<>();
+        List<ListadoAnimalesAdminDto> listaDto = new ArrayList<>();
 
         if (fichas != null && !fichas.isEmpty()) {
+
             Map<Long, ImagenAnimal> imagenesPorAnimal = new HashMap<>();
+
             if (imagenesPrincipales != null) {
                 for (ImagenAnimal imagen : imagenesPrincipales) {
-                    if (imagen != null && imagen.getAnimal() != null && imagen.getAnimal().getId() != null) {
-                        imagenesPorAnimal.put(imagen.getAnimal().getId(), imagen);
+                    if (imagen != null
+                            && imagen.getAnimal() != null
+                            && imagen.getAnimal().getId() != null) {
+
+                        imagenesPorAnimal.put(
+                                imagen.getAnimal().getId(),
+                                imagen
+                        );
                     }
                 }
             }
 
-            for (FichaAnimalCompleta ficha : fichas) {
-                if (ficha != null && ficha.getAnimal() != null && ficha.getAnimal().getId() != null) {
+            for (FichaAnimal ficha : fichas) {
+                if (ficha != null
+                        && ficha.getAnimal() != null
+                        && ficha.getAnimal().getId() != null) {
 
                     Animal animal = ficha.getAnimal();
-                    ImagenAnimal imagenPrincipal = imagenesPorAnimal.get(animal.getId());
+
+                    ImagenAnimal imagenPrincipal =
+                            imagenesPorAnimal.get(animal.getId());
 
                     String situacion = null;
 
@@ -48,7 +60,8 @@ public abstract class AnimalMapper {
                         situacion = situacionesPorAnimal.get(animal.getId());
                     }
 
-                    AnimalesListadoAdminDto dto = toListadoDto(animal, ficha, imagenPrincipal, situacion);
+                    ListadoAnimalesAdminDto dto =
+                            toListadoDto(animal, ficha, imagenPrincipal, situacion);
 
                     if (dto != null) {
                         listaDto.add(dto);
@@ -63,17 +76,30 @@ public abstract class AnimalMapper {
     @Mapping(source = "animal.id", target = "id")
     @Mapping(source = "animal.ppp", target = "ppp")
     @Mapping(source = "situacionCalculada", target = "situacion")
-    public abstract AnimalesListadoAdminDto toListadoDto(Animal animal, FichaAnimalCompleta ficha, ImagenAnimal imagen, String situacionCalculada);
+    public abstract ListadoAnimalesAdminDto toListadoDto(
+            Animal animal,
+            FichaAnimal ficha,
+            ImagenAnimal imagen,
+            String situacionCalculada
+    );
 
     @AfterMapping
-    protected void aplicarReglasPrevias(Animal animal, FichaAnimalCompleta ficha, ImagenAnimal imagen, String situacionCalculada, @MappingTarget AnimalesListadoAdminDto dto) {
+    protected void aplicarReglasPrevias(
+            Animal animal,
+            FichaAnimal ficha,
+            ImagenAnimal imagen,
+            String situacionCalculada,
+            @MappingTarget ListadoAnimalesAdminDto dto
+    ) {
 
         if (ficha != null) {
 
             String estadoStr = "Activo";
-            if (ficha.getFechaFallec() != null) {
+
+            if (ficha.getFechaFallecimiento() != null) {
                 estadoStr = "Fallecido";
             }
+
             dto.setEstado(estadoStr);
             dto.setUrgente(ficha.isUrgente());
         }
@@ -81,26 +107,40 @@ public abstract class AnimalMapper {
         if (animal != null) {
 
             LocalDate fechaNacimiento = animal.getFechaNacimiento();
+
             if (fechaNacimiento != null) {
+
                 LocalDate fechaReferencia = LocalDate.now();
-                if (ficha != null && ficha.getFechaFallec() != null) {
-                    fechaReferencia = ficha.getFechaFallec();
+
+                if (ficha != null && ficha.getFechaFallecimiento() != null) {
+                    fechaReferencia = ficha.getFechaFallecimiento();
                 }
+
                 if (!fechaReferencia.isBefore(fechaNacimiento)) {
-                    long edad = ChronoUnit.YEARS.between(fechaNacimiento, fechaReferencia);
+                    long edad = ChronoUnit.YEARS.between(
+                            fechaNacimiento,
+                            fechaReferencia
+                    );
+
                     dto.setEdad((int) edad);
                 }
             }
-            if (animal.getRaza() != null && animal.getRaza().getEspecie() != null) {
-                dto.setEspecie(animal.getRaza().getEspecie().getNombre());
+
+            if (animal.getRaza() != null
+                    && animal.getRaza().getEspecie() != null) {
+
+                dto.setEspecie(
+                        animal.getRaza().getEspecie().getNombre()
+                );
+
             } else {
                 dto.setEspecie("-");
             }
         }
 
         if (imagen != null) {
-            dto.setArchivoUrl(imagen.getArchivoUrl());
-            dto.setTextoAlt(imagen.getTextoAlt());
+            dto.setArchivoUrl(imagen.getUrlArchivo());
+            dto.setTextoAlt(imagen.getTextoAlternativo());
         }
     }
 }

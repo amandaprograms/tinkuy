@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
         lastText: "Último",
         prevText: "‹",
         nextText: "›",
-        columns: [{ select: [10], sortable: false }],
+        columns: [{select: [5, 10], sortable: false}],
         labels: {
             perPage: "registros por página",
             noRows: "No se encontraron resultados",

@@ -133,6 +133,10 @@ div.filtros-admin {
 
 /* BOTONES Y COLORES */
 
+.error {
+    color: var(--color-acento);
+}
+
 .color-acento {
     background-color: var(--color-acento);
     color: var(--color-claro);
@@ -144,6 +148,17 @@ button.color-acento:hover {
     border: 1px solid var(--color-gris);
 }
 
+.color-contraste {
+    background-color: var(--color-beige-oscuro);
+    color: var(--color-gris-oscuro);
+}
+
+.color-contraste:hover {
+    background-color: var(--color-principal);
+    color: var(--color-gris-claro);
+}
+
+
 .color-suave {
     background-color: var(--color-beige-oscuro);
     color: var(--color-oscuro);
@@ -151,6 +166,17 @@ button.color-acento:hover {
 
 .color-suave:hover {
     background-color: var(--color-claro);
+    border: 1px solid var(--color-gris);
+}
+
+.color-muy-suave {
+    background-color: var(--color-beige-oscuro);
+    color: var(--color-oscuro);
+    border: 1px solid var(--color-gris);
+}
+
+.color-muy-suave:hover {
+    background-color: var(--color-beige);
     border: 1px solid var(--color-gris);
 }
 
@@ -175,6 +201,9 @@ button.color-acento:hover {
     background-color: var(--color-claro);
 }
 
+.estadisticas {
+    color: var(--color-gris);
+}
 
 /* IMÁGENES Y ENLACES */
 
@@ -197,7 +226,7 @@ button.color-acento:hover {
     height: 20px;
 }
 
-.icono-animal-tabla-mini {
+.icono-mini-tabla {
     width: 18px;
     height: 18px;
 }
@@ -227,6 +256,11 @@ button.color-acento:hover {
 .badge-resaltado-oscuro {
     border: 1px solid var(--color-acento-claro);
     color: var(--color-logo);
+}
+
+.badge-resaltado-suave {
+    border: 1px solid var(--color-acento);
+    color: var(--color-gris-oscuro);
 }
 
 .badge-naranja {
@@ -376,21 +410,29 @@ button.color-acento:hover {
     box-shadow: inset 0 -1px 0 var(--color-gris);
 }
 
+.datatable-wrapper .datatable-table > thead > tr > th.text-start {
+    text-align: left !important;
+}
+
+.datatable-wrapper .datatable-table > thead > tr > th.text-start .datatable-sorter {
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
 /* Ordenación por columnas */
 
 .datatable-wrapper .datatable-table > thead > tr > th .datatable-sorter {
     display: inline-flex !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    width: auto !important;
-    max-width: 100%;
+    justify-content: center !important;
+    width: 100% !important;
     margin: 0;
     padding: 0 !important;
     border: 0;
     background: none;
     font: inherit;
     letter-spacing: inherit;
-    text-align: left;
+    text-align: center !important;
     line-height: inherit;
     color: inherit;
     text-decoration: none;
@@ -407,13 +449,12 @@ button.color-acento:hover {
     content: "▲";
     position: static !important;
     transform: none !important;
-    margin-left: 0.6rem !important;
-    margin-right: 0 !important;
+    margin-left: 0.4rem !important;
+    margin-right: -1rem !important;
     flex-shrink: 0 !important;
     width: auto !important;
     height: auto !important;
-    text-align: left;
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     line-height: 1;
     opacity: 0;
     border: 0 !important;

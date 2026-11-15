@@ -1,7 +1,9 @@
 package com.protectora.tinkuy.services;
 
 import com.protectora.tinkuy.entities.ImagenAnimal;
+
 import java.util.List;
+import java.util.Set;
 
 public interface ImagenAnimalService {
 
@@ -15,9 +17,9 @@ public interface ImagenAnimalService {
 
     void borrar(Long id) throws RuntimeException;
 
-    List<ImagenAnimal> obtenerPorAnimalIds(List<Long> animalIds);
+    List<ImagenAnimal> obtenerPorAnimalIds(Set<Long> animalIds);
 
-    List<ImagenAnimal> obtenerPrincipalesPorAnimalIds(List<Long> animalIds);
+    List<ImagenAnimal> obtenerPrincipalesPorAnimalIds(Set<Long> animalIds);
 
     List<ImagenAnimal> obtenerPorAnimalId(Long animalId);
 }

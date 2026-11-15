@@ -1,15 +1,17 @@
 package com.protectora.tinkuy.services;
 
-import com.protectora.tinkuy.entities.FichaAnimalCompleta;
+import com.protectora.tinkuy.entities.CandidaturaAdopcion;
 import com.protectora.tinkuy.entities.Solicitud;
-import com.protectora.tinkuy.entities.CandidaturaAnimal;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public interface SolicitudAnimalService {
 
-    List<CandidaturaAnimal> obtenerPorAnimalId(Long animalId);
+    List<CandidaturaAdopcion> obtenerPorAnimalId(Long animalId);
 
-    Solicitud obtenerUltimaSolicitud(FichaAnimalCompleta ficha);
+    //Solicitud obtenerUltimaSolicitud(FichaAnimal ficha);
 
+    Map<Long, Solicitud> obtenerUltimasSolicitudesActivas(Set<Long> animalesIds);
 }

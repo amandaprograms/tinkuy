@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @RequiredArgsConstructor
 @Service
@@ -24,6 +25,7 @@ public class AnimalServiceImpl implements AnimalService {
 
     @Override
     public Animal obtenerPorId(Long id) {
+
         Animal animal = animalRepository.findById(id).orElseThrow(() -> new RuntimeException("No se ha encontrado el animal"));
         return animal;
     }
@@ -31,28 +33,33 @@ public class AnimalServiceImpl implements AnimalService {
     @Override
     @Transactional
     public Animal agregar(Animal animal) {
+
         return animalRepository.save(animal);
     }
 
     @Override
     @Transactional
     public Animal editar(Animal animal) {
+
         obtenerPorId(animal.getId());
         return animalRepository.save(animal);
     }
 
     @Override
-    public List<ImagenAnimal> obtenerImagenesPorAnimalIds(List<Long> animalIds) {
+    public List<ImagenAnimal> obtenerImagenesPorAnimalIds(Set<Long> animalIds) {
+
         return imagenAnimalService.obtenerPorAnimalIds(animalIds);
     }
 
     @Override
-    public List<ImagenAnimal> obtenerImagenesPrincipalesPorAnimalIds(List<Long> animalIds) {
+    public List<ImagenAnimal> obtenerImagenesPrincipalesPorAnimalIds(Set<Long> animalIds) {
+
         return imagenAnimalService.obtenerPrincipalesPorAnimalIds(animalIds);
     }
 
     @Override
     public List<ImagenAnimal> obtenerImagenesPorAnimalId(Long animalId) {
+
         return imagenAnimalService.obtenerPorAnimalId(animalId);
     }
 }

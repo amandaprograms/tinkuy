@@ -9,9 +9,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 fotoPrincipal.alt = boton.dataset.alt;
 
                 miniaturas.forEach(function (otra) {
-                    const esLaPulsada = otra === boton;
-                    otra.classList.toggle("activa", esLaPulsada);
-                    otra.setAttribute("aria-pressed", String(esLaPulsada));
+                    const esimagenPulsada = otra === boton;
+                    otra.classList.toggle("activa", esimagenPulsada);
+                    otra.setAttribute("aria-pressed", String(esImagenPulsada));
                 });
             });
         });

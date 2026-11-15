@@ -20,14 +20,9 @@ public class CustodiaAnimalServiceImpl implements CustodiaAnimalService {
     public List<CustodiaAnimal> obtenerPorAnimalId(Long animalId) {
 
         List<CustodiaAnimal> resultado = new ArrayList<>();
-        boolean idValido = (animalId != null);
 
-        if (idValido) {
-            List<CustodiaAnimal> custodias = custodiaAnimalRepository.findByAnimalId(animalId);
-            boolean custodiasValidas = (custodias != null);
-            if (custodiasValidas) {
-                resultado.addAll(custodias);
-            }
+        if (animalId != null) {
+            resultado = custodiaAnimalRepository.findByAnimalId(animalId);
         }
 
         return resultado;

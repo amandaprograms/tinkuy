@@ -1,6 +1,5 @@
 package com.protectora.tinkuy.services;
 
-import com.protectora.tinkuy.entities.EstanciaAnimal;
 import com.protectora.tinkuy.enumerations.TipoEstanciaEnum;
 import com.protectora.tinkuy.repositories.EstanciaAnimalRepository;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @RequiredArgsConstructor
 @Service
@@ -18,30 +18,14 @@ public class EstanciaAnimalServiceImpl implements EstanciaAnimalService {
     private final EstanciaAnimalRepository estanciaAnimalRepository;
 
     @Override
-    public List<EstanciaAnimal> obtenerPorAnimalId(Long animalId) {
-
-        List<EstanciaAnimal> resultado = new ArrayList<>();
-        boolean idValido = (animalId != null);
-
-        if (idValido) {
-
-            List<EstanciaAnimal> estancias = estanciaAnimalRepository.findByAnimalId(animalId);
-            boolean estanciasValidas = (estancias != null);
-            if (estanciasValidas) {
-                resultado.addAll(estancias);
-            }
-        }
-
-        return resultado;
-    }
-
-    @Override
     public boolean estaAdoptado(Long animalId) {
 
         boolean adoptado = false;
 
         if (animalId != null) {
-            adoptado = estanciaAnimalRepository.existsByAnimalIdAndTipoAndFechaFinIsNull(animalId, TipoEstanciaEnum.ADOPTANTE);
+            adoptado = estanciaAnimalRepository
+                    .existsByAnimalIdAndTipoEstanciaAndFechaFinIsNull(
+                            animalId, TipoEstanciaEnum.ADOPTANTE);
         }
 
         return adoptado;
@@ -53,12 +37,25 @@ public class EstanciaAnimalServiceImpl implements EstanciaAnimalService {
         boolean enAcogida = false;
 
         if (animalId != null) {
-            enAcogida = estanciaAnimalRepository.existsByAnimalIdAndTipoAndFechaFinIsNull(
-                    animalId,
-                    TipoEstanciaEnum.ACOGIDA
-            );
+            enAcogida = estanciaAnimalRepository
+                    .existsByAnimalIdAndTipoEstanciaAndFechaFinIsNull(
+                            animalId, TipoEstanciaEnum.ACOGIDA);
         }
 
         return enAcogida;
+    }
+
+    @Override
+    public List<Long> obtenerAnimalesConEstanciaVigente(
+            Set<Long> animalesIds, TipoEstanciaEnum tipo) {
+
+        List<Long> resultado = new ArrayList<>();
+
+        if (animalesIds != null && !animalesIds.isEmpty() && tipo != null) {
+            resultado = estanciaAnimalRepository
+                    .obtenerAnimalesConEstanciaVigente(animalesIds, tipo);
+        }
+
+        return resultado;
     }
 }
