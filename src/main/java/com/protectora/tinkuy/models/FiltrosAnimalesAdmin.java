@@ -4,7 +4,7 @@ import com.protectora.tinkuy.enumerations.CategoriaEdadEnum;
 import com.protectora.tinkuy.enumerations.SexoAnimalEnum;
 import com.protectora.tinkuy.enumerations.TamanoAnimalEnum;
 
-public record AnimalesFiltrosAdmin(
+public record FiltrosAnimalesAdmin(
         SexoAnimalEnum sexo,
         TamanoAnimalEnum tamano,
         CategoriaEdadEnum edad,

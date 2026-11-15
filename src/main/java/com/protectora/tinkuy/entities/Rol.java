@@ -8,6 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
+@ToString
 @Table(name = "rol")
 @Entity
 public class Rol {
@@ -21,5 +22,6 @@ public class Rol {
 
     private String descripcion;
 
+    @Column(nullable = false)
     private boolean activo;
 }

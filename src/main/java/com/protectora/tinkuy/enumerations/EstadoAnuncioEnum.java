@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 public enum EstadoAnuncioEnum {
 
     PENDIENTE("Pendiente"),
+    RECHAZADO("Rechazado"),
     PUBLICADO("Publicado"),
     RESUELTO("Resuelto"),
     CERRADO("Cerrado");

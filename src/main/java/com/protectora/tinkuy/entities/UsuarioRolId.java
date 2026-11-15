@@ -14,10 +14,10 @@ import java.io.Serializable;
 @EqualsAndHashCode
 public class UsuarioRolId implements Serializable {
 
-    @Column(name = "usuario_id")
+    @Column(name = "usuario_id", nullable = false)
     private Long usuarioId;
 
-    @Column(name="rol_id")
+    @Column(name = "rol_id", nullable = false)
     private Long rolId;
 
 }

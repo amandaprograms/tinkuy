@@ -13,40 +13,41 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
 @ToString(exclude = "animal")
-@Table(name = "ficha_animal_completa")
+@Table(name = "ficha_animal")
 @Entity
-public class FichaAnimalCompleta {
+public class FichaAnimal {
 
     @Id
     @Column(name = "animal_id")
     private Long id;
 
     @MapsId
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "animal_id", nullable = false)
     private Animal animal;
 
-    @Column(name = "num_microchip", unique = true, length = 15)
-    private String numMicrochip;
+    @Column(name = "numero_microchip", unique = true, length = 15)
+    private String numeroMicrochip;
 
     @Column(name = "fecha_alta", nullable = false)
     private LocalDateTime fechaAlta;
 
+    @Column(nullable = false)
     private boolean urgente;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "motivo_urgencia", length = 30)
-    private MotivoUrgenciaEnum motivoUrgenciaEnum;
+    private MotivoUrgenciaEnum motivoUrgencia;
 
     @Lob
     @Column(name = "detalle_urgencia")
     private String detalleUrgencia;
 
-    @Column(name = "fecha_fallec")
-    private LocalDate fechaFallec;
+    @Column(name = "fecha_fallecimiento")
+    private LocalDate fechaFallecimiento;
 
-    @Column(name = "es_fecha_fallec_estimada")
-    private Boolean esFechaFallecEstimada;
+    @Column(name = "es_fecha_fallecimiento_estimada")
+    private Boolean esFechaFallecimientoEstimada;
 
     @Lob
     @Column(name = "historia")
@@ -62,18 +63,18 @@ public class FichaAnimalCompleta {
     private Boolean vacunasAlDia;
 
     @Column(name = "compatibilidad_perros")
-    private Boolean compatibilidadEnumPerros;
+    private Boolean compatibilidadPerros;
 
     @Column(name = "compatibilidad_gatos")
-    private Boolean compatibilidadEnumGatos;
+    private Boolean compatibilidadGatos;
 
     @Column(name = "compatibilidad_ninos")
-    private Boolean compatibilidadEnumNinos;
+    private Boolean compatibilidadNinos;
 
-    @Column(name = "disponible_adopcion")
+    @Column(name = "disponible_adopcion", nullable = false)
     private boolean disponibleAdopcion;
 
-    @Column(name = "disponible_acogida")
+    @Column(name = "disponible_acogida", nullable = false)
     private boolean disponibleAcogida;
 
 }

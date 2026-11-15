@@ -35,14 +35,14 @@ public class Animal {
     @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;
 
-    @Column(name = "es_fecha_nac_estimada")
-    private Boolean esFechaNacEstimada;
+    @Column(name = "es_fecha_nacimiento_estimada")
+    private Boolean esFechaNacimientoEstimada;
 
     private Boolean esterilizado;
 
     private Boolean ppp;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "raza_id", nullable = false)
     private Raza raza;
 

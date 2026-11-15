@@ -9,9 +9,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AnimalesEstadisticasAdminDto {
+public class EstadisticasAnimalesAdminDto {
 
-    private Long totalAnimales;
+    private Long totalAnimalesRegistrados;
     private Long totalUrgentes;
     private Long totalEnAdopcion;
     private Long totalAdoptados;

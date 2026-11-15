@@ -19,12 +19,13 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 80)
-    private String username;
+    @Column(name = "nombre_usuario", nullable = false, unique = true, length = 80)
+    private String nombreUsuario;
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(nullable = false)
     private boolean activo;
 
     @Column(name = "fecha_creacion", nullable = false)
@@ -39,7 +40,7 @@ public class Usuario {
     @Column(name = "fecha_baja")
     private LocalDateTime fechaBaja;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "persona_id", unique = true, nullable = false)
     private Persona persona;
 }

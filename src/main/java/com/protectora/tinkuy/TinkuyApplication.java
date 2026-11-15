@@ -1,25 +1,17 @@
 package com.protectora.tinkuy;
 
-import com.protectora.tinkuy.entities.*;
-import com.protectora.tinkuy.enumerations.*;
-import com.protectora.tinkuy.services.*;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @SpringBootApplication
 public class TinkuyApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(TinkuyApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(TinkuyApplication.class, args);
+    }
 
 //	@Bean
-//    CommandLineRunner initData(AnimalServiceImpl animalServiceImpl, RazaServiceImpl razaServiceImpl, EspecieServiceImpl especieServiceImpl, ImagenAnimalServiceImpl imagenAnimalServiceImpl, FichaAnimalCompletaServiceImpl fichaAnimalCompletaServiceImpl){
+//    CommandLineRunner initData(AnimalServiceImpl animalServiceImpl, RazaServiceImpl razaServiceImpl, EspecieServiceImpl especieServiceImpl, ImagenAnimalServiceImpl imagenAnimalServiceImpl, FichaAnimalServiceImpl fichaAnimalCompletaServiceImpl){
 //		return args -> {
 //
 //			Especie especie1 = new Especie(null, "perro");
@@ -70,15 +62,15 @@ public class TinkuyApplication {
 //			animalServiceImpl.agregar(animal10);
 //			animalServiceImpl.agregar(animal11);
 //
-//			FichaAnimalCompleta ficha1 = new FichaAnimalCompleta(animal1.getId(), animal1, "1234", LocalDateTime.now(), false, null, null, null, null, "Una perrita muy buena que...", true, true, true, true, null, true);
-//			FichaAnimalCompleta ficha2 = new FichaAnimalCompleta(animal2.getId(), animal2, "5678", LocalDateTime.now(), true, MotivoUrgenciaEnum.SALUD, null, null, null, "Un perrito muy bueno que...", true, true, true, true, true, true);
-//			FichaAnimalCompleta ficha4 = new FichaAnimalCompleta(animal4.getId(), animal4, "9012", LocalDateTime.now(), false, null, null, null, null, "Un perro muy activo y guardián...", true, true, true, true, false, true);
-//			FichaAnimalCompleta ficha5 = new FichaAnimalCompleta(animal5.getId(), animal5, "3456", LocalDateTime.now(), true, MotivoUrgenciaEnum.SALUD, null, null, null, "Cachorrita rescatada de la calle...", true, true, true, true, true, true);
-//			FichaAnimalCompleta ficha6 = new FichaAnimalCompleta(animal6.getId(), animal6, "7890", LocalDateTime.now(), false, null, null, null, null, "Abuelete muy tranquilo y cariñoso...", true, true, true, false, false, false);
-//			FichaAnimalCompleta ficha7 = new FichaAnimalCompleta(animal7.getId(), animal7, "1122", LocalDateTime.now(), false, null, null, null, null, "Le encanta jugar con la pelota...", true, true, true, true, true, true);
-//			FichaAnimalCompleta ficha8 = new FichaAnimalCompleta(animal8.getId(), animal8, "3344", LocalDateTime.now().minusMonths(6), false, null, null, LocalDate.of(2025, 1, 15), false, "Fue una compañera excepcional...", true, true, true, true, true, true);
-//			FichaAnimalCompleta ficha9 = new FichaAnimalCompleta(animal9.getId(), animal9, "5566", LocalDateTime.now(), false, null, null, null, null, "Un gato muy casero, le encanta dormir al sol...", true, true, true, true, null, true);
-//			FichaAnimalCompleta ficha10 = new FichaAnimalCompleta(animal10.getId(), animal10, "7788", LocalDateTime.now(), true, MotivoUrgenciaEnum.SALUD, null, null, null, "Gatita rescatada necesita adopción urgente...", true, true, true, true, true, true);
+//			FichaAnimal ficha1 = new FichaAnimal(animal1.getId(), animal1, "1234", LocalDateTime.now(), false, null, null, null, null, "Una perrita muy buena que...", true, true, true, true, null, true);
+//			FichaAnimal ficha2 = new FichaAnimal(animal2.getId(), animal2, "5678", LocalDateTime.now(), true, MotivoUrgenciaEnum.SALUD, null, null, null, "Un perrito muy bueno que...", true, true, true, true, true, true);
+//			FichaAnimal ficha4 = new FichaAnimal(animal4.getId(), animal4, "9012", LocalDateTime.now(), false, null, null, null, null, "Un perro muy activo y guardián...", true, true, true, true, false, true);
+//			FichaAnimal ficha5 = new FichaAnimal(animal5.getId(), animal5, "3456", LocalDateTime.now(), true, MotivoUrgenciaEnum.SALUD, null, null, null, "Cachorrita rescatada de la calle...", true, true, true, true, true, true);
+//			FichaAnimal ficha6 = new FichaAnimal(animal6.getId(), animal6, "7890", LocalDateTime.now(), false, null, null, null, null, "Abuelete muy tranquilo y cariñoso...", true, true, true, false, false, false);
+//			FichaAnimal ficha7 = new FichaAnimal(animal7.getId(), animal7, "1122", LocalDateTime.now(), false, null, null, null, null, "Le encanta jugar con la pelota...", true, true, true, true, true, true);
+//			FichaAnimal ficha8 = new FichaAnimal(animal8.getId(), animal8, "3344", LocalDateTime.now().minusMonths(6), false, null, null, LocalDate.of(2025, 1, 15), false, "Fue una compañera excepcional...", true, true, true, true, true, true);
+//			FichaAnimal ficha9 = new FichaAnimal(animal9.getId(), animal9, "5566", LocalDateTime.now(), false, null, null, null, null, "Un gato muy casero, le encanta dormir al sol...", true, true, true, true, null, true);
+//			FichaAnimal ficha10 = new FichaAnimal(animal10.getId(), animal10, "7788", LocalDateTime.now(), true, MotivoUrgenciaEnum.SALUD, null, null, null, "Gatita rescatada necesita adopción urgente...", true, true, true, true, true, true);
 //
 //			fichaAnimalCompletaServiceImpl.agregar(ficha1);
 //			fichaAnimalCompletaServiceImpl.agregar(ficha2);

@@ -8,6 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
+@ToString(exclude = "especie")
 @Table(name = "raza", uniqueConstraints = {@UniqueConstraint(name = "uk_raza_especie_nombre", columnNames = {"especie_id", "nombre"})})
 @Entity
 public class Raza {
@@ -19,7 +20,7 @@ public class Raza {
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "especie_id", nullable = false)
     private Especie especie;
 }

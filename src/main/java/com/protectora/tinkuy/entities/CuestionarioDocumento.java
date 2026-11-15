@@ -12,29 +12,30 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
 @ToString(exclude = "solicitud")
-@Table(name = "documento_cuestionario")
+@Table(name = "cuestionario_documento")
 @Entity
-public class CuestionarioCompletoDocumento {
+public class CuestionarioDocumento {
 
     @Id
     @Column(name = "solicitud_id")
     private Long id;
 
     @MapsId
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "solicitud_id", nullable = false)
     private Solicitud solicitud;
 
-    @Column(name = "url_pdf", nullable = false, length = 500)
-    private String urlPdf;
+    @Column(name = "url_archivo", nullable = false, length = 500)
+    private String urlArchivo;
 
     @Column(name = "hash_integridad", nullable = false, length = 64)
     private String hashIntegridad;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_documento", nullable = false, length = 15)
+    private TipoDocumentoCuestionarioEnum tipoDocumento;
+
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 15)
-    private TipoDocumentoCuestionarioEnum tipo;
 }

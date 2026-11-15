@@ -14,7 +14,6 @@ public enum SituacionAnimalEnum {
     ADOPTADO("Adoptado"),
     EN_VALORACION_ACOGIDA("En valoración de acogida"),
     EN_ACOGIDA("En acogida"),
-    FALLECIDO("Fallecido"),
     NO_DISPONIBLE("No disponible");
 
     private final String etiqueta;

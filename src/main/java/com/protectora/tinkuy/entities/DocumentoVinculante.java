@@ -40,8 +40,11 @@ public abstract class DocumentoVinculante {
     @Column(name = "motivo_resolucion")
     private String motivoResolucion;
 
-    @Column(name = "url_pdf", length = 500)
-    private String urlPdf;
+    @Lob
+    private String observaciones;
+
+    @Column(name = "url_archivo", nullable = false, length = 500)
+    private String urlArchivo;
 
     @Column(name = "hash_integridad", nullable = false, length = 64)
     private String hashIntegridad;

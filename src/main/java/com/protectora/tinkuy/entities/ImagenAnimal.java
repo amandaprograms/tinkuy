@@ -9,7 +9,7 @@ import lombok.*;
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
 @ToString(exclude = "animal")
-@Table(name="imagen_animal", uniqueConstraints = { @UniqueConstraint(name = "uk_imagen_animal_orden", columnNames = {"animal_id", "orden"})})
+@Table(name = "imagen_animal", uniqueConstraints = {@UniqueConstraint(name = "uk_imagen_animal_orden", columnNames = {"animal_id", "orden"})})
 @Entity
 public class ImagenAnimal {
 
@@ -17,16 +17,16 @@ public class ImagenAnimal {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "archivo_url", nullable = false, length = 500)
-    private String archivoUrl;
+    @Column(name = "url_archivo", nullable = false, length = 500)
+    private String urlArchivo;
 
-    @Column(name = "texto_alt", nullable = false)
-    private String textoAlt;
+    @Column(name = "texto_alternativo", nullable = false)
+    private String textoAlternativo;
 
     @Column(nullable = false)
     private int orden;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "animal_id", nullable = false)
     private Animal animal;
 

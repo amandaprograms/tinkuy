@@ -5,12 +5,13 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum EstadoCandidaturaAnimalEnum {
+public enum EstadoPropuestaAcogidaEnum {
 
-    PENDIENTE("Pendiente de confirmación"),
-    ESCOGIDO("Escogido"),
-    DESCARTADO("Descartado"),
-    CANCELADO("Cancelado");
+    PENDIENTE("Pendiente"),
+    ACEPTADA("Aceptada"),
+    RECHAZADA("Rechazada"),
+    CADUCADA("Caducada"),
+    RETIRADA("Retirada");
 
     private final String etiqueta;
 }

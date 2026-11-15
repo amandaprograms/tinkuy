@@ -10,7 +10,6 @@ public enum EstadoSolicitudEnum {
     PENDIENTE("Pendiente"),
     ESPERANDO_CUESTIONARIO("Esperando cuestionario"),
     ESPERANDO_REVISION("Esperando revisión"),
-    ESPERANDO_CONFIRMACION("Esperando confirmación"),
     EN_TRAMITE("En trámite"),
     APROBADA("Aprobada"),
     RECHAZADA("Rechazada"),

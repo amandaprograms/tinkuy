@@ -12,26 +12,25 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
-@ToString(exclude = {"pais", "persona"})
-@Table(name = "datos_legales_persona", uniqueConstraints = {@UniqueConstraint(name = "uk_datos_legales_documento", columnNames = {"tipo_doc_identidad", "numero_doc_identidad"})})
+@Table(name = "ficha_persona", uniqueConstraints = {@UniqueConstraint(name = "uk_ficha_persona_documento", columnNames = {"tipo_documento_identidad", "numero_documento_identidad"})})
 @Entity
-public class DatosLegalesPersona {
+public class FichaPersona {
 
     @Id
     @Column(name = "persona_id")
     private Long id;
 
     @MapsId
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "persona_id", nullable = false)
     private Persona persona;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_doc_identidad", nullable = false, length = 15)
-    private TipoDocumentoIdentidadEnum tipoDocIdentidad;
+    @Column(name = "tipo_documento_identidad", nullable = false, length = 15)
+    private TipoDocumentoIdentidadEnum tipoDocumentoIdentidad;
 
-    @Column(name = "numero_doc_identidad", nullable = false, length = 10)
-    private String numeroDocIdentidad;
+    @Column(name = "numero_documento_identidad", nullable = false, length = 10)
+    private String numeroDocumentoIdentidad;
 
     @Column(name = "fecha_nacimiento", nullable = false)
     private LocalDate fechaNacimiento;
@@ -39,11 +38,11 @@ public class DatosLegalesPersona {
     @Column(name = "direccion_basica", nullable = false)
     private String direccionBasica;
 
-    @Column(name = "direccion_detalles")
-    private String direccionDetalles;
+    @Column(name = "detalles_direccion")
+    private String detallesDireccion;
 
-    @Column(name = "cod_postal", nullable = false, length = 20)
-    private String codPostal;
+    @Column(name = "codigo_postal", nullable = false, length = 20)
+    private String codigoPostal;
 
     @Column(nullable = false, length = 100)
     private String ciudad;
@@ -54,7 +53,7 @@ public class DatosLegalesPersona {
     @Column(name = "fecha_supresion_legal")
     private LocalDateTime fechaSupresionLegal;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "pais_id", nullable = false)
     private Pais pais;
 

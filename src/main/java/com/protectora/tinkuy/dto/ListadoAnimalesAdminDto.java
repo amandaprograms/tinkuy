@@ -1,6 +1,5 @@
 package com.protectora.tinkuy.dto;
 
-import com.protectora.tinkuy.enumerations.CategoriaEdadEnum;
 import com.protectora.tinkuy.enumerations.SexoAnimalEnum;
 import com.protectora.tinkuy.enumerations.TamanoAnimalEnum;
 import lombok.AllArgsConstructor;
@@ -12,16 +11,19 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AnimalesFiltrosAdminDto {
+public class ListadoAnimalesAdminDto {
 
+    private Long id;
+    private String archivoUrl;
+    private String textoAlt;
+    private String nombre;
+    private String especie;
     private String estado;
-    private String situacion;
     private SexoAnimalEnum sexo;
     private TamanoAnimalEnum tamano;
-    private CategoriaEdadEnum edad;
+    private Integer edad;
+    private Boolean esterilizado;
     private Boolean ppp;
-    private Boolean urgente;
-    private String esterilizado;
-    private Long especieId;
-
+    private boolean urgente;
+    private String situacion;
 }
