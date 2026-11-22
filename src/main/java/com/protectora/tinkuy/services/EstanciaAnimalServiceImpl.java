@@ -1,5 +1,6 @@
 package com.protectora.tinkuy.services;
 
+import com.protectora.tinkuy.entities.EstanciaAnimal;
 import com.protectora.tinkuy.enumerations.TipoEstanciaEnum;
 import com.protectora.tinkuy.repositories.EstanciaAnimalRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +24,7 @@ public class EstanciaAnimalServiceImpl implements EstanciaAnimalService {
         boolean adoptado = false;
 
         if (animalId != null) {
-            adoptado = estanciaAnimalRepository
-                    .existsByAnimalIdAndTipoEstanciaAndFechaFinIsNull(
-                            animalId, TipoEstanciaEnum.ADOPTANTE);
+            adoptado = estanciaAnimalRepository.existsByAnimalIdAndTipoEstanciaAndFechaFinIsNull(animalId, TipoEstanciaEnum.ADOPCION);
         }
 
         return adoptado;
@@ -37,25 +36,33 @@ public class EstanciaAnimalServiceImpl implements EstanciaAnimalService {
         boolean enAcogida = false;
 
         if (animalId != null) {
-            enAcogida = estanciaAnimalRepository
-                    .existsByAnimalIdAndTipoEstanciaAndFechaFinIsNull(
-                            animalId, TipoEstanciaEnum.ACOGIDA);
+            enAcogida = estanciaAnimalRepository.existsByAnimalIdAndTipoEstanciaAndFechaFinIsNull(animalId, TipoEstanciaEnum.ACOGIDA);
         }
 
         return enAcogida;
     }
 
     @Override
-    public List<Long> obtenerAnimalesConEstanciaVigente(
-            Set<Long> animalesIds, TipoEstanciaEnum tipo) {
+    public List<Long> obtenerAnimalesConEstanciaVigente(Set<Long> animalesIds, TipoEstanciaEnum tipo) {
 
         List<Long> resultado = new ArrayList<>();
 
         if (animalesIds != null && !animalesIds.isEmpty() && tipo != null) {
-            resultado = estanciaAnimalRepository
-                    .obtenerAnimalesConEstanciaVigente(animalesIds, tipo);
+            resultado = estanciaAnimalRepository.obtenerAnimalesConEstanciaVigente(animalesIds, tipo);
         }
 
         return resultado;
+    }
+
+    @Override
+    public List<EstanciaAnimal> obtenerHistorialEstanciasPorAnimalId(Long animalId) {
+
+        List<EstanciaAnimal> historialEstancias = new ArrayList<>();
+
+        if (animalId != null) {
+            historialEstancias = estanciaAnimalRepository.findByAnimalIdOrderByFechaInicioDesc(animalId);
+        }
+
+        return historialEstancias;
     }
 }

@@ -1,5 +1,6 @@
 package com.protectora.tinkuy.services;
 
+import com.protectora.tinkuy.entities.EstanciaAnimal;
 import com.protectora.tinkuy.enumerations.TipoEstanciaEnum;
 
 import java.util.List;
@@ -12,4 +13,7 @@ public interface EstanciaAnimalService {
     boolean estaEnAcogida(Long animalId);
 
     List<Long> obtenerAnimalesConEstanciaVigente(Set<Long> animalesIds, TipoEstanciaEnum tipo);
+
+    List<EstanciaAnimal> obtenerHistorialEstanciasPorAnimalId(Long animalId);
+    
 }

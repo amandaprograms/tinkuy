@@ -2,9 +2,22 @@ package com.protectora.tinkuy.repositories;
 
 import com.protectora.tinkuy.entities.DocumentoAdopcion;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-@Repository
-public interface DocumentoAdopcionRepository extends JpaRepository <DocumentoAdopcion, Long> {
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
+@Repository
+public interface DocumentoAdopcionRepository extends JpaRepository<DocumentoAdopcion, Long> {
+
+    @Query("SELECT d.fechaLimiteEsterilizacion FROM DocumentoAdopcion d WHERE d.custodiaAnimal.animal.id = :animalId AND d.custodiaAnimal.fechaFin IS NULL")
+    Optional<LocalDate> obtenerFechaLimiteEsterilizacionPorAnimalId(@Param("animalId") Long animalId);
+
+    @Query("SELECT d FROM DocumentoAdopcion d JOIN FETCH d.custodiaAnimal c WHERE c.animal.id = :animalId ORDER BY d.fechaFirma DESC")
+    List<DocumentoAdopcion> obtenerDocumentosPorAnimalId(@Param("animalId") Long animalId);
+
+    Optional<DocumentoAdopcion> findByIdAndCustodiaAnimal_Animal_Id(Long id, Long animalId);
 }

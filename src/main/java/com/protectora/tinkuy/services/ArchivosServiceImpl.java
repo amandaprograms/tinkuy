@@ -1,5 +1,6 @@
 package com.protectora.tinkuy.services;
 
+import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -21,49 +23,108 @@ import java.util.Map;
 @Service
 public class ArchivosServiceImpl implements ArchivosService {
 
-    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS");
-    private static final Map<String, String> TIPOS_PERMITIDOS = Map.of("jpg", "image/jpeg", "jpeg", "image/jpeg", "png", "image/png", "webp", "image/webp");
-    private final Path rootLocation = Paths.get("uploadFiles", "animales").toAbsolutePath().normalize();
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS");
+
+    private static final Map<String, String> TIPOS_IMAGEN_PERMITIDOS = Map.of(
+            "jpg", "image/jpeg",
+            "jpeg", "image/jpeg",
+            "png", "image/png",
+            "webp", "image/webp"
+    );
+
+    private final Path rootImagenesLocation =
+            Paths.get("uploadFiles", "animals").toAbsolutePath().normalize();
+
+    private final Path rootDocumentsLocation =
+            rootImagenesLocation.resolve("documents").normalize();
 
     public ArchivosServiceImpl() {
         try {
-            Files.createDirectories(rootLocation);
+            Files.createDirectories(rootImagenesLocation);
+            Files.createDirectories(rootDocumentsLocation);
         } catch (IOException e) {
-            throw new RuntimeException("No se pudo inicializar la carpeta de almacenamiento", e);
+            throw new RuntimeException(
+                    "No se pudieron inicializar las carpetas de almacenamiento", e);
         }
     }
+
+    // ALMACENAMIENTO DE IMÁGENES
 
     @Override
-    public String almacenarArchivo(MultipartFile file, Long id) {
+    public String almacenarImagen(MultipartFile file, Long id) {
 
         comprobarArchivoExiste(file);
-        String filename = comprobarArchivoCorrecto(file);
-        String extension = StringUtils.getFilenameExtension(filename).toLowerCase(Locale.ROOT);
-        comprobarExtension(extension);
-        comprobarTipoContenido(file, extension);
-        comprobarContenidoImagen(file, extension);
+        String nombreArchivo = comprobarNombreArchivoCorrecto(file);
+
+        String extensionRaw = StringUtils.getFilenameExtension(nombreArchivo);
+        if (extensionRaw == null || extensionRaw.isBlank()) {
+            throw new RuntimeException(
+                    "Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
+        }
+
+        String extension = extensionRaw.toLowerCase(Locale.ROOT);
+
+        String extensionSegura;
+        switch (extension) {
+            case "jpg":
+                extensionSegura = "jpg";
+                break;
+            case "jpeg":
+                extensionSegura = "jpeg";
+                break;
+            case "png":
+                extensionSegura = "png";
+                break;
+            case "webp":
+                extensionSegura = "webp";
+                break;
+            default:
+                throw new RuntimeException(
+                        "Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
+        }
+
+        comprobarTipoContenidoImagen(file, extensionSegura);
+        comprobarContenidoImagen(file, extensionSegura);
+
         try (InputStream inputStream = file.getInputStream()) {
-            String nombreBase = "animal-" + id + "-" + LocalDateTime.now().format(FORMATO_FECHA);
-            Path destination;
-            String storedFilename;
-            Integer contador = 0;
+
+            Path baseReal = rootImagenesLocation.toRealPath();
+            String nombreBase = "animal-" + id + "-"
+                    + LocalDateTime.now().format(FORMATO_FECHA);
+
+            Path destino;
+            String nombreGuardado;
+            int contador = 0;
+
             do {
                 String sufijo = contador == 0 ? "" : "-" + contador;
-                storedFilename = nombreBase + sufijo + "." + extension;
-                destination = rootLocation.resolve(storedFilename).normalize();
+                nombreGuardado = nombreBase + sufijo + "." + extensionSegura;
+
+                Path nombreSeguro = Paths.get(nombreGuardado).getFileName();
+                if (nombreSeguro == null) {
+                    throw new RuntimeException("Nombre de imagen no válido");
+                }
+
+                destino = baseReal.resolve(nombreSeguro).normalize();
+                if (!baseReal.equals(destino.getParent()) || !destino.startsWith(baseReal)) {
+                    throw new RuntimeException("Ruta de imagen no válida");
+                }
+
                 contador++;
-            } while (Files.exists(destination));
+            } while (Files.exists(destino));
 
-            if (!destination.startsWith(rootLocation)) {
+            //noinspection JvmTaintAnalysis
+            Files.copy(inputStream, destino);
 
-                throw new RuntimeException("Ruta de archivo no válida");
-            }
-            Files.copy(inputStream, destination);
-            return storedFilename;
+            return nombreGuardado;
+
         } catch (IOException e) {
-            throw new RuntimeException("Error al guardar el archivo", e);
+            throw new RuntimeException("Error al guardar la imagen", e);
         }
     }
+
+    // VALIDACIONES COMUNES
 
     @Override
     public void comprobarArchivoExiste(MultipartFile file) {
@@ -74,67 +135,145 @@ public class ArchivosServiceImpl implements ArchivosService {
     }
 
     @Override
-    public String comprobarArchivoCorrecto(MultipartFile file) {
+    public String comprobarNombreArchivoCorrecto(MultipartFile file) {
 
-        String filename = StringUtils.cleanPath(file.getOriginalFilename());
-        if (filename.contains("..")) {
-            throw new RuntimeException("Archivo incorrecto");
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isBlank()) {
+            throw new RuntimeException("Nombre de archivo no válido");
         }
-        return filename;
+
+        String nombreArchivo = StringUtils.cleanPath(originalFilename);
+
+        if (nombreArchivo.isBlank() || nombreArchivo.contains("..")) {
+            throw new RuntimeException("Nombre de archivo no válido");
+        }
+
+        return nombreArchivo;
     }
 
-    private void comprobarExtension(String extension) {
+    // VALIDACIONES ESPECÍFICAS DE IMÁGENES
 
-        if (!TIPOS_PERMITIDOS.containsKey(extension)) {
-            throw new RuntimeException("Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
+    private void comprobarExtensionImagen(String extension) {
+
+        if (!TIPOS_IMAGEN_PERMITIDOS.containsKey(extension)) {
+            throw new RuntimeException(
+                    "Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
         }
     }
 
-    private void comprobarTipoContenido(MultipartFile file, String extension) {
+    private void comprobarTipoContenidoImagen(
+            MultipartFile file, String extension) {
 
-        String tipoEsperado = TIPOS_PERMITIDOS.get(extension);
+        String tipoEsperado = TIPOS_IMAGEN_PERMITIDOS.get(extension);
         String tipoRecibido = file.getContentType();
 
-        if (tipoRecibido == null || !tipoEsperado.equalsIgnoreCase(tipoRecibido)) {
-            throw new RuntimeException("El tipo de archivo no coincide con su extensión");
+        if (tipoRecibido == null
+                || !tipoEsperado.equalsIgnoreCase(tipoRecibido)) {
+            throw new RuntimeException(
+                    "El tipo de imagen no coincide con su extensión");
         }
     }
 
-    private void comprobarContenidoImagen(MultipartFile file, String extension) {
+    private void comprobarContenidoImagen(
+            MultipartFile file, String extension) {
 
         try (InputStream inputStream = file.getInputStream()) {
+
             if (extension.equals("webp")) {
+
                 byte[] cabecera = inputStream.readNBytes(12);
-                boolean esWebp = cabecera.length == 12 && cabecera[0] == 'R' && cabecera[1] == 'I' && cabecera[2] == 'F' && cabecera[3] == 'F' && cabecera[8] == 'W' && cabecera[9] == 'E' && cabecera[10] == 'B' && cabecera[11] == 'P';
+
+                boolean esWebp = cabecera.length == 12
+                        && cabecera[0] == 'R'
+                        && cabecera[1] == 'I'
+                        && cabecera[2] == 'F'
+                        && cabecera[3] == 'F'
+                        && cabecera[8] == 'W'
+                        && cabecera[9] == 'E'
+                        && cabecera[10] == 'B'
+                        && cabecera[11] == 'P';
+
                 if (!esWebp) {
-                    throw new RuntimeException("El contenido del archivo no es una imagen WebP válida");
+                    throw new RuntimeException(
+                            "El contenido del archivo no es una imagen WebP válida");
                 }
+
             } else {
+
                 BufferedImage imagen = ImageIO.read(inputStream);
+
                 if (imagen == null) {
-                    throw new RuntimeException("El contenido del archivo no es una imagen válida");
+                    throw new RuntimeException(
+                            "El contenido del archivo no es una imagen válida");
                 }
             }
+
         } catch (IOException e) {
-            throw new RuntimeException("No se pudo comprobar el contenido de la imagen", e);
+            throw new RuntimeException(
+                    "No se pudo comprobar el contenido de la imagen", e);
         }
+    }
+
+    // CARGA DE IMÁGENES Y DOCUMENTOS
+
+    @Override
+    public Resource cargarImagen(String nombreImagen) {
+        return cargarRecurso(rootImagenesLocation, nombreImagen, "imagen");
     }
 
     @Override
-    public Resource cargarArchivo(String filename) {
+    public Resource cargarDocumento(String nombreDocumento) {
+        return cargarRecurso(rootDocumentsLocation, nombreDocumento, "documento");
+    }
+
+    private Resource cargarRecurso(
+            Path carpeta, String nombreArchivo, String tipo) {
+
+        if (nombreArchivo == null || nombreArchivo.isBlank()
+                || nombreArchivo.contains("..")
+                || nombreArchivo.contains("/")
+                || nombreArchivo.contains("\\")) {
+
+            throw new RecursoNoEncontradoException(
+                    "El archivo solicitado no existe");
+        }
+
+        Path baseReal;
+        try {
+            baseReal = carpeta.toRealPath();
+        } catch (IOException e) {
+            throw new RecursoNoEncontradoException(
+                    "El " + tipo + " solicitado no existe o no se puede leer.");
+        }
+
+        Path archivo = baseReal.resolve(nombreArchivo).normalize();
+
+        if (!archivo.startsWith(baseReal) || !Files.isRegularFile(archivo)) {
+            throw new RecursoNoEncontradoException(
+                    "El archivo solicitado no existe.");
+        }
 
         try {
-            Path file = rootLocation.resolve(filename).normalize();
-            if (!file.startsWith(rootLocation)) {
-                throw new RuntimeException("Ruta de archivo no válida");
+            Path archivoReal = archivo.toRealPath();
+            if (!archivoReal.startsWith(baseReal)) {
+                throw new RecursoNoEncontradoException(
+                        "El archivo solicitado no existe.");
             }
-            Resource resource = new UrlResource(file.toUri());
-            if (resource.exists() && resource.isReadable()) {
-                return resource;
+
+            Resource recurso = new UrlResource(archivoReal.toUri());
+            if (recurso.exists() && recurso.isReadable()) {
+                return recurso;
             }
-            throw new RuntimeException("El archivo no existe o no se puede leer");
+        } catch (MalformedURLException e) {
+            throw new RecursoNoEncontradoException(
+                    "No se pudo localizar el archivo solicitado.");
         } catch (IOException e) {
-            throw new RuntimeException("Error al cargar el archivo", e);
+            throw new RecursoNoEncontradoException(
+                    "El " + tipo + " solicitado no existe o no se puede leer.");
         }
+
+        throw new RecursoNoEncontradoException(
+                "El " + tipo + " solicitado no existe o no se puede leer.");
     }
+
 }

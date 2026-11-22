@@ -5,13 +5,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface ArchivosService {
 
-    String almacenarArchivo(MultipartFile file, Long id);
+    String almacenarImagen(MultipartFile file, Long id);
 
     void comprobarArchivoExiste(MultipartFile file);
 
-    String comprobarArchivoCorrecto(MultipartFile file);
+    String comprobarNombreArchivoCorrecto(MultipartFile file);
 
-    Resource cargarArchivo(String filename);
+    Resource cargarImagen(String nombreImagen);
 
+    Resource cargarDocumento(String nombreDocumento);
 
 }

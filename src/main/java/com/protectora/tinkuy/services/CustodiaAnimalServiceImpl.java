@@ -27,4 +27,16 @@ public class CustodiaAnimalServiceImpl implements CustodiaAnimalService {
 
         return resultado;
     }
+
+    @Override
+    public List<CustodiaAnimal> obtenerHistorialCustodiasPorAnimalId(Long animalId) {
+
+        List<CustodiaAnimal> historialCustodias = new ArrayList<>();
+
+        if (animalId != null) {
+            historialCustodias = custodiaAnimalRepository.obtenerHistorialPorAnimalId(animalId);
+        }
+
+        return historialCustodias;
+    }
 }

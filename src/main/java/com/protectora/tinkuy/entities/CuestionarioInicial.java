@@ -10,18 +10,13 @@ import lombok.*;
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
 @ToString(exclude = "solicitud")
-@Table(name = "cuestionario_inicial")
+@Table(name = "cuestionario_inicial", uniqueConstraints = {@UniqueConstraint(name = "uk_cuestionario_inicial_solicitud", columnNames = "solicitud_id")})
 @Entity
 public class CuestionarioInicial {
 
     @Id
-    @Column(name = "solicitud_id")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @MapsId
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "solicitud_id", nullable = false)
-    private Solicitud solicitud;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_vivienda", nullable = false, length = 20)
@@ -47,4 +42,8 @@ public class CuestionarioInicial {
 
     @Column(name = "duracion_maxima_meses")
     private Integer duracionMaximaMeses;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "solicitud_id", nullable = false)
+    private Solicitud solicitud;
 }

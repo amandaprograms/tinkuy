@@ -1,5 +1,6 @@
 package com.protectora.tinkuy.entities;
 
+import com.protectora.tinkuy.enumerations.MotivoFinCustodiaEnum;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -24,6 +25,13 @@ public class CustodiaAnimal {
 
     @Column(name = "fecha_fin")
     private LocalDateTime fechaFin;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "motivo_fin", length = 30)
+    private MotivoFinCustodiaEnum motivoFin;
+
+    @Lob
+    private String observaciones;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "animal_id", nullable = false)

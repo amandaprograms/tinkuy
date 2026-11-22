@@ -18,7 +18,7 @@ public class ArchivosController {
     public ResponseEntity<Resource> servirArchivo(@PathVariable String filename) {
 
         try {
-            Resource file = archivosServiceImpl.cargarArchivo(filename);
+            Resource file = archivosServiceImpl.cargarImagen(filename);
             return ResponseEntity.ok().body(file);
         } catch (RuntimeException ex) {
             return ResponseEntity.notFound().build();

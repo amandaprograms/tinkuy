@@ -17,4 +17,6 @@ public interface EstanciaAnimalRepository extends JpaRepository<EstanciaAnimal, 
 
     @Query("SELECT DISTINCT e.animal.id FROM EstanciaAnimal e WHERE e.animal.id IN :animalesIds AND e.tipoEstancia = :tipoEstancia AND e.fechaFin IS NULL")
     List<Long> obtenerAnimalesConEstanciaVigente(@Param("animalesIds") Set<Long> animalesIds, @Param("tipoEstancia") TipoEstanciaEnum tipoEstancia);
+
+    List<EstanciaAnimal> findByAnimalIdOrderByFechaInicioDesc(Long animalId);
 }
