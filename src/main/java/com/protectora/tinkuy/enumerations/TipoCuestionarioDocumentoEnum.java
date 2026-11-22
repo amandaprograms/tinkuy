@@ -1,5 +1,5 @@
 package com.protectora.tinkuy.enumerations;
 
-public enum TipoDocumentoCuestionarioEnum {
+public enum TipoCuestionarioDocumentoEnum {
     GENERAL, REDUCIDO
 }
