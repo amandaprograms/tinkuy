@@ -9,7 +9,7 @@ public enum TipoEstanciaEnum {
 
     PROTECTORA("Protectora"),
     ACOGIDA("Acogida"),
-    ADOPTANTE("Adoptante"),
+    ADOPCION("Casa"),
     OTRO("Otro");
 
     private final String etiqueta;

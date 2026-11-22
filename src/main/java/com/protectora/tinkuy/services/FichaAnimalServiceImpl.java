@@ -283,7 +283,7 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
                 animalesIds.add(ficha.getAnimal().getId());
             }
 
-            Set<Long> animalesAdoptados = new HashSet<>(estanciaAnimalService.obtenerAnimalesConEstanciaVigente(animalesIds, TipoEstanciaEnum.ADOPTANTE));
+            Set<Long> animalesAdoptados = new HashSet<>(estanciaAnimalService.obtenerAnimalesConEstanciaVigente(animalesIds, TipoEstanciaEnum.ADOPCION));
 
             Set<Long> animalesEnAcogida = new HashSet<>(estanciaAnimalService.obtenerAnimalesConEstanciaVigente(animalesIds, TipoEstanciaEnum.ACOGIDA));
 
@@ -384,6 +384,6 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
     @Override
     public Long obtenerTotalAdoptados() {
 
-        return fichaAnimalRepository.countAnimalesAdoptados(TipoEstanciaEnum.ADOPTANTE);
+        return fichaAnimalRepository.countAnimalesAdoptados(TipoEstanciaEnum.ADOPCION);
     }
 }

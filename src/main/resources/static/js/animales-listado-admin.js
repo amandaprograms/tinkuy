@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const miTabla = initCustomDataTable("#tablaAnimalesAdmin", {
+    let miTabla = initCustomDataTable("#tablaAnimalesAdmin", {
         searchable: true,
         perPage: 5,
         firstLast: true,
@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
         lastText: "Último",
         prevText: "‹",
         nextText: "›",
-        columns: [{select: [5, 10], sortable: false}],
+        columns: [{select: [5, 11], sortable: false}],
         labels: {
             perPage: "registros por página",
             noRows: "No se encontraron resultados",
@@ -17,15 +17,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!miTabla) return;
 
-    const inputExterno = document.querySelector("#buscadorExterno");
+    let inputExterno = document.querySelector("#buscadorExterno");
     if (inputExterno) {
         inputExterno.addEventListener("input", function (e) {
             miTabla.search(e.target.value);
 
             setTimeout(() => {
-                const wrapper = document.querySelector("#tablaAnimalesAdmin").closest(".datatable-wrapper");
+                let wrapper = document.querySelector("#tablaAnimalesAdmin").closest(".datatable-wrapper");
                 if (wrapper) {
-                    const infoDiv = wrapper.querySelector(".datatable-empty");
+                    let infoDiv = wrapper.querySelector(".datatable-empty");
                     if (infoDiv) {
                         infoDiv.textContent = "No se encontraron resultados";
                     }
@@ -35,11 +35,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 
-const modalEliminar = document.querySelector("#modalEliminar");
+let modalEliminar = document.querySelector("#modalEliminar");
 
 if (modalEliminar) {
     modalEliminar.addEventListener("show.bs.modal", function (event) {
-        const boton = event.relatedTarget;
+        let boton = event.relatedTarget;
 
         if (boton) {
             modalEliminar.querySelector("#modalEliminarNombre").textContent = boton.dataset.nombre;

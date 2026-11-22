@@ -1,9 +1,7 @@
 package com.protectora.tinkuy.mappers;
 
-import com.protectora.tinkuy.dto.ListadoAnimalesAdminDto;
-import com.protectora.tinkuy.entities.Animal;
-import com.protectora.tinkuy.entities.FichaAnimal;
-import com.protectora.tinkuy.entities.ImagenAnimal;
+import com.protectora.tinkuy.dto.*;
+import com.protectora.tinkuy.entities.*;
 import org.mapstruct.*;
 
 import java.time.LocalDate;
@@ -24,14 +22,17 @@ public abstract class AnimalMapper {
             List<ImagenAnimal> imagenesPrincipales,
             Map<Long, String> situacionesPorAnimal
     ) {
-        List<ListadoAnimalesAdminDto> listaDto = new ArrayList<>();
+
+        List<ListadoAnimalesAdminDto> listadoDto = new ArrayList<>();
 
         if (fichas != null && !fichas.isEmpty()) {
 
             Map<Long, ImagenAnimal> imagenesPorAnimal = new HashMap<>();
 
             if (imagenesPrincipales != null) {
+
                 for (ImagenAnimal imagen : imagenesPrincipales) {
+
                     if (imagen != null
                             && imagen.getAnimal() != null
                             && imagen.getAnimal().getId() != null) {
@@ -45,14 +46,14 @@ public abstract class AnimalMapper {
             }
 
             for (FichaAnimal ficha : fichas) {
+
                 if (ficha != null
                         && ficha.getAnimal() != null
                         && ficha.getAnimal().getId() != null) {
 
                     Animal animal = ficha.getAnimal();
 
-                    ImagenAnimal imagenPrincipal =
-                            imagenesPorAnimal.get(animal.getId());
+                    ImagenAnimal imagenPrincipal = imagenesPorAnimal.get(animal.getId());
 
                     String situacion = null;
 
@@ -60,17 +61,21 @@ public abstract class AnimalMapper {
                         situacion = situacionesPorAnimal.get(animal.getId());
                     }
 
-                    ListadoAnimalesAdminDto dto =
-                            toListadoDto(animal, ficha, imagenPrincipal, situacion);
+                    ListadoAnimalesAdminDto dto = toListadoDto(
+                            animal,
+                            ficha,
+                            imagenPrincipal,
+                            situacion
+                    );
 
                     if (dto != null) {
-                        listaDto.add(dto);
+                        listadoDto.add(dto);
                     }
                 }
             }
         }
 
-        return listaDto;
+        return listadoDto;
     }
 
     @Mapping(source = "animal.id", target = "id")
@@ -117,6 +122,7 @@ public abstract class AnimalMapper {
                 }
 
                 if (!fechaReferencia.isBefore(fechaNacimiento)) {
+
                     long edad = ChronoUnit.YEARS.between(
                             fechaNacimiento,
                             fechaReferencia
@@ -129,9 +135,7 @@ public abstract class AnimalMapper {
             if (animal.getRaza() != null
                     && animal.getRaza().getEspecie() != null) {
 
-                dto.setEspecie(
-                        animal.getRaza().getEspecie().getNombre()
-                );
+                dto.setEspecie(animal.getRaza().getEspecie().getNombre());
 
             } else {
                 dto.setEspecie("-");
@@ -142,5 +146,300 @@ public abstract class AnimalMapper {
             dto.setArchivoUrl(imagen.getUrlArchivo());
             dto.setTextoAlt(imagen.getTextoAlternativo());
         }
+    }
+
+    public DetalleAnimalAdminDto toDetalleDto(
+            FichaAnimal ficha,
+            String situacionActual,
+            List<ImagenAnimal> imagenes,
+            List<EstanciaAnimal> estancias,
+            List<CustodiaAnimal> custodias,
+            List<DocumentoAdopcion> documentosAdopcion,
+            List<DocumentoAcogida> documentosAcogida
+    ) {
+
+        DetalleAnimalAdminDto dto = null;
+
+        if (ficha != null) {
+
+            dto = new DetalleAnimalAdminDto();
+
+            if (ficha.getAnimal() != null) {
+
+                Animal animal = ficha.getAnimal();
+
+                dto.setId(animal.getId());
+                dto.setNombre(animal.getNombre());
+                dto.setSexo(animal.getSexo());
+                dto.setTamano(animal.getTamano());
+                dto.setEsterilizado(animal.getEsterilizado());
+                dto.setPpp(animal.getPpp());
+                dto.setFechaNacimiento(animal.getFechaNacimiento());
+                dto.setFechaNacimientoEstimada(animal.getEsFechaNacimientoEstimada());
+                dto.setEdadFormateada(calcularEdadFormateada(animal.getFechaNacimiento()));
+
+                if (animal.getRaza() != null) {
+
+                    dto.setRaza(animal.getRaza().getNombre());
+
+                    if (animal.getRaza().getEspecie() != null) {
+                        dto.setEspecie(animal.getRaza().getEspecie().getNombre());
+                    }
+                }
+            }
+
+            dto.setNumeroMicrochip(ficha.getNumeroMicrochip());
+            dto.setFechaAlta(ficha.getFechaAlta());
+
+            if (ficha.getFechaFallecimiento() != null) {
+                dto.setFallecido(true);
+                dto.setFechaFallecimiento(ficha.getFechaFallecimiento());
+                dto.setFechaFallecimientoEstimada(ficha.getEsFechaFallecimientoEstimada());
+            }
+
+            dto.setDesparasitadoInterno(ficha.getDesparasitadoInterno());
+            dto.setDesparasitadoExterno(ficha.getDesparasitadoExterno());
+            dto.setVacunasAlDia(ficha.getVacunasAlDia());
+            dto.setCompatibilidadPerros(ficha.getCompatibilidadPerros());
+            dto.setCompatibilidadGatos(ficha.getCompatibilidadGatos());
+            dto.setCompatibilidadNinos(ficha.getCompatibilidadNinos());
+            dto.setUrgente(ficha.isUrgente());
+            dto.setDetalleUrgencia(ficha.getDetalleUrgencia());
+
+            if (ficha.getMotivoUrgencia() != null) {
+                dto.setMotivoUrgencia(ficha.getMotivoUrgencia().getEtiqueta());
+            }
+
+            dto.setHistoria(ficha.getHistoria());
+            dto.setSituacionActual(situacionActual);
+            dto.setImagenes(imagenes);
+
+            dto.setHistorialEstancias(toHistorialEstanciaDtoList(estancias));
+            dto.setHistorialCustodias(toHistorialCustodiaDtoList(custodias));
+
+            dto.setLocalizacionActual(obtenerLocalizacionActual(estancias));
+            dto.setResponsableLegal(obtenerResponsableLegal(custodias));
+
+            dto.setDocumentosAdopcion(
+                    toDocumentoAdopcionDtoList(documentosAdopcion)
+            );
+
+            dto.setDocumentosAcogida(
+                    toDocumentoAcogidaDtoList(documentosAcogida)
+            );
+        }
+
+        return dto;
+    }
+
+    protected List<DocumentoAdopcionDto> toDocumentoAdopcionDtoList(
+            List<DocumentoAdopcion> documentos
+    ) {
+
+        List<DocumentoAdopcionDto> resultado = new ArrayList<>();
+
+        if (documentos != null) {
+
+            for (DocumentoAdopcion documento : documentos) {
+
+                if (documento != null) {
+
+                    DocumentoAdopcionDto dto = new DocumentoAdopcionDto();
+
+                    dto.setId(documento.getId());
+                    dto.setFechaFirma(documento.getFechaFirma());
+                    dto.setFechaLimiteEsterilizacion(documento.getFechaLimiteEsterilizacion());
+                    dto.setFechaEsterilizacionAcreditada(documento.getFechaEsterilizacionAcreditada());
+                    dto.setUrlArchivo(documento.getUrlArchivo());
+                    dto.setFechaAnulacion(documento.getFechaAnulacion());
+                    dto.setFechaResolucion(documento.getFechaResolucion());
+
+                    resultado.add(dto);
+                }
+            }
+        }
+
+        return resultado;
+    }
+
+    protected List<DocumentoAcogidaDto> toDocumentoAcogidaDtoList(
+            List<DocumentoAcogida> documentos
+    ) {
+
+        List<DocumentoAcogidaDto> resultado = new ArrayList<>();
+
+        if (documentos != null) {
+
+            for (DocumentoAcogida documento : documentos) {
+
+                if (documento != null) {
+
+                    DocumentoAcogidaDto dto = new DocumentoAcogidaDto();
+
+                    dto.setId(documento.getId());
+
+                    if (documento.getTipoDocumentoAcogida() != null) {
+                        dto.setTipoDocumentoAcogida(
+                                documento.getTipoDocumentoAcogida().name()
+                        );
+                    }
+
+                    dto.setFechaFirma(documento.getFechaFirma());
+                    dto.setFechaFinPrevista(documento.getFechaFinPrevista());
+                    dto.setUrlArchivo(documento.getUrlArchivo());
+                    dto.setFechaAnulacion(documento.getFechaAnulacion());
+                    dto.setFechaResolucion(documento.getFechaResolucion());
+
+                    resultado.add(dto);
+                }
+            }
+        }
+
+        return resultado;
+    }
+
+    protected List<HistorialEstanciaDto> toHistorialEstanciaDtoList(
+            List<EstanciaAnimal> estancias
+    ) {
+
+        List<HistorialEstanciaDto> resultado = new ArrayList<>();
+
+        if (estancias != null) {
+
+            for (EstanciaAnimal estancia : estancias) {
+
+                if (estancia != null) {
+
+                    HistorialEstanciaDto dto = new HistorialEstanciaDto();
+
+                    dto.setTipoEstancia(estancia.getTipoEstancia());
+                    dto.setFechaInicio(estancia.getFechaInicio());
+                    dto.setFechaFin(estancia.getFechaFin());
+                    dto.setMotivoFin(estancia.getMotivoFin());
+                    dto.setObservaciones(estancia.getObservaciones());
+                    dto.setActual(estancia.getFechaFin() == null);
+
+                    resultado.add(dto);
+                }
+            }
+        }
+
+        return resultado;
+    }
+
+    protected List<HistorialCustodiaDto> toHistorialCustodiaDtoList(
+            List<CustodiaAnimal> custodias
+    ) {
+
+        List<HistorialCustodiaDto> resultado = new ArrayList<>();
+
+        if (custodias != null) {
+
+            for (CustodiaAnimal custodia : custodias) {
+
+                if (custodia != null) {
+
+                    HistorialCustodiaDto dto = new HistorialCustodiaDto();
+
+                    dto.setNombreResponsable(obtenerNombreResponsable(custodia.getPersona()));
+                    dto.setFechaInicio(custodia.getFechaInicio());
+                    dto.setFechaFin(custodia.getFechaFin());
+                    dto.setMotivoFin(custodia.getMotivoFin());
+                    dto.setObservaciones(custodia.getObservaciones());
+                    dto.setActual(custodia.getFechaFin() == null);
+
+                    resultado.add(dto);
+                }
+            }
+        }
+
+        return resultado;
+    }
+
+    private String obtenerLocalizacionActual(List<EstanciaAnimal> estancias) {
+
+        if (estancias != null) {
+
+            for (EstanciaAnimal estancia : estancias) {
+
+                if (estancia != null
+                        && estancia.getFechaFin() == null
+                        && estancia.getTipoEstancia() != null) {
+
+                    switch (estancia.getTipoEstancia()) {
+
+                        case PROTECTORA:
+                            return "Protectora de Tinkuy";
+
+                        case ACOGIDA:
+                            return "Casa de acogida";
+
+                        case ADOPCION:
+                            return "Casa";
+
+                        case OTRO:
+                            return "Otra ubicación";
+
+                        default:
+                            return "Sin ubicación registrada";
+                    }
+                }
+            }
+        }
+
+        return "Sin ubicación registrada";
+    }
+
+    private String obtenerResponsableLegal(List<CustodiaAnimal> custodias) {
+
+        String responsableLegal = "Protectora";
+
+        if (custodias != null) {
+
+            for (CustodiaAnimal custodia : custodias) {
+
+                if (custodia != null && custodia.getFechaFin() == null && custodia.getPersona() != null) {
+                    responsableLegal = obtenerNombreResponsable(custodia.getPersona());
+                }
+            }
+        }
+
+        return responsableLegal;
+    }
+
+    private String obtenerNombreResponsable(Persona persona) {
+
+        String nombreCompleto = null;
+
+        if (persona != null) {
+
+            nombreCompleto = persona.getNombre() + " " + persona.getApellido1();
+
+            if (persona.getApellido2() != null && !persona.getApellido2().isBlank()) {
+                nombreCompleto = nombreCompleto + " " + persona.getApellido2();
+            }
+        }
+
+        return nombreCompleto;
+    }
+
+    private String calcularEdadFormateada(LocalDate fechaNacimiento) {
+
+        String edadFormateada = "-";
+
+        if (fechaNacimiento != null) {
+
+            long years = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now());
+
+            if (years < 1) {
+                edadFormateada = "Cachorro";
+            } else if (years == 1) {
+                edadFormateada = "1 año";
+            } else {
+                edadFormateada = years + " años";
+            }
+        }
+
+        return edadFormateada;
     }
 }

@@ -4,11 +4,13 @@
     --color-principal-oscuro: #255D5E;
 
     --color-acento: #9E1B4A;
-    --color-acento-claro: #F7E4E9;
+    --color-acento-claro: rgb(245 42 115 / 0.26);
+    --color-acento-muy-claro: #F7E4E9;
 
     --color-oscuro: #1C1917;
     --color-claro: #FDFDFC;
-    --color-logo: #404040;
+    --color-muy-claro: #fefefe;
+    --color-texto: #404040;
 
     --color-gris: #D7D8D9;
     --color-gris-oscuro: #6B6B6B;
@@ -53,10 +55,11 @@
 
 body {
     background-color: var(--color-beige);
+    color: var(--color-texto);
 }
 
 h1 {
-    color: var(--color-oscuro);
+    /*color: var(--color-texto);*/
 }
 
 
@@ -72,18 +75,25 @@ h1 {
 }
 
 div.menu-admin {
-    width: 260px;
-    min-width: 220px;
+    width: 16.25rem;
+    min-width: 13.75rem;
 }
 
 .icono-menu {
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.texto-icono-pdf {
+    fill: #ffffff;
+    font-family: Arial, sans-serif;
+    font-size: 5.5px;
+    font-weight: 700;
 }
 
 .switch-admin,
 div.filtros-admin {
-    height: 38px;
+    height: 2.375rem;
 }
 
 .switch-admin-cursor {
@@ -102,13 +112,13 @@ div.filtros-admin {
             var(--color-gris),
             transparent 99%
     );
-    height: 1px;
+    height: 0.0625rem;
     border: 0;
 }
 
 .fondo-item-menu:hover {
     background-color: var(--color-principal-claro);
-    border-radius: 4px;
+    border-radius: 0.25rem;
 }
 
 .fondo-item-menu:hover .nav-link {
@@ -118,16 +128,45 @@ div.filtros-admin {
 .fondo-selec-item-menu {
     background-color: var(--color-principal);
     color: var(--color-claro);
-    border-radius: 4px;
+    border-radius: 0.25rem;
     font-weight: bold;
 }
 
 .fondo-selec-item-menu:hover .nav-link {
-    color: var(--color-logo);
+    color: var(--color-texto);
 }
 
 .nav-link {
     transition: none;
+}
+
+
+/* IMAGENES CON MINIATURAS */
+
+.miniatura-btn {
+    width: 4rem;
+    height: 4rem;
+    opacity: 0.65;
+    cursor: pointer;
+}
+
+.miniatura-btn.activa {
+    opacity: 1;
+    border: 0.125rem solid var(--color-gris-oscuro) !important;
+}
+
+.contenedor-foto-principal {
+    aspect-ratio: 16 / 11;
+}
+
+.boton-abrir-galeria {
+    width: 4rem;
+    height: 4rem;
+}
+
+.imagen-carrusel-galeria {
+    max-height: 70vh;
+    object-fit: contain;
 }
 
 
@@ -143,9 +182,9 @@ div.filtros-admin {
 }
 
 button.color-acento:hover {
-    background-color: var(--color-acento-claro);
+    background-color: var(--color-acento-muy-claro);
     color: var(--color-acento);
-    border: 1px solid var(--color-gris);
+    border: 0.0625rem solid var(--color-gris);
 }
 
 .color-contraste {
@@ -158,26 +197,64 @@ button.color-acento:hover {
     color: var(--color-gris-claro);
 }
 
-
 .color-suave {
     background-color: var(--color-beige-oscuro);
-    color: var(--color-oscuro);
+    color: var(--color-texto);
 }
 
 .color-suave:hover {
     background-color: var(--color-claro);
-    border: 1px solid var(--color-gris);
+    border: 0.0625rem solid var(--color-gris);
 }
 
 .color-muy-suave {
     background-color: var(--color-beige-oscuro);
-    color: var(--color-oscuro);
-    border: 1px solid var(--color-gris);
+    color: var(--color-texto);
+    border: 0.0625rem solid var(--color-gris);
 }
 
 .color-muy-suave:hover {
     background-color: var(--color-beige);
-    border: 1px solid var(--color-gris);
+    border: 0.0625rem solid var(--color-gris);
+}
+
+.color-sencillo {
+    color: var(--color-texto);
+    border: 0.0625rem solid var(--color-gris);
+}
+
+
+.color-sencillo:hover {
+    color: var(--color-texto);
+    border: 0.0625rem solid var(--color-gris);
+}
+
+.color-texto {
+    color: var(--color-texto);
+}
+
+.texto-suave {
+    color: var(--color-gris-oscuro);
+}
+
+.texto-muy-suave {
+    color: var(--color-gris);
+}
+
+.texto-acento {
+    color: var(--color-acento);
+}
+
+.fondo-principal {
+    background-color: var(--color-principal);
+}
+
+.fondo-gris {
+    background-color: var(--color-gris);
+}
+
+.fondo-claro {
+    background-color: var(--color-claro);
 }
 
 .botones-accion,
@@ -190,20 +267,93 @@ button.color-acento:hover {
 }
 
 .botones-accion-eliminar:hover {
-    background-color: var(--color-acento-claro);
+    background-color: var(--color-acento-muy-claro);
 }
 
 .borde-controles-form {
-    border: 1px solid var(--color-gris);
+    border: 0.0625rem solid var(--color-gris);
 }
 
-.tarjetas-color-claro {
+.tarjeta-estandar {
     background-color: var(--color-claro);
+}
+
+.tarjeta-urgente {
+    background-color: var(--color-acento-muy-claro);
+    border-color: var(--color-acento-claro) !important;
+}
+
+.titulo-tarjeta-urgente {
+    color: var(--color-acento);
+    border-color: var(--color-acento-claro) !important;
+}
+
+.tarjeta-desactivada {
+    color: var(--color-gris-oscuro);
+    background-color: var(--color-beige-oscuro);
 }
 
 .estadisticas {
     color: var(--color-gris);
 }
+
+.historia-animal {
+    white-space: pre-line;
+    text-align: justify;
+}
+
+.texto-contador-doc,
+.texto-detalle-historial {
+    font-size: 0.75rem;
+}
+
+.linea-historial {
+    border-left: 0.125rem solid #dee2e6;
+}
+
+.punto-historial {
+    width: 0.625rem;
+    height: 0.625rem;
+    left: -1.0625rem !important;
+    top: 0.25rem;
+}
+
+.punto-estancia-protectora {
+    background-color: var(--color-principal-claro);
+}
+
+.punto-estancia-acogida {
+    background-color: var(--color-acento);
+}
+
+.punto-estancia-adopcion {
+    background-color: var(--color-principal);
+}
+
+.punto-estancia-otro {
+    background-color: var(--color-gris-oscuro);
+}
+
+/* MODAL GALERÍA */
+
+.modal-galeria {
+    background-color: var(--color-claro);
+    color: var(--color-texto);
+    border: 0.0625rem solid var(--color-gris-claro);
+}
+
+.modal-galeria .modal-header {
+    border-bottom-color: var(--color-gris-claro);
+}
+
+.modal-galeria .modal-title {
+    color: var(--color-texto);
+}
+
+.modal-galeria .btn-close {
+    filter: none;
+}
+
 
 /* IMÁGENES Y ENLACES */
 
@@ -216,85 +366,120 @@ button.color-acento:hover {
     opacity: 1;
 }
 
-.imagen-animal-tabla {
-    width: 40px;
-    height: 40px;
+.imagen-mini-tabla {
+    width: 2.5rem;
+    height: 2.5rem;
 }
 
-.icono-animal-tabla {
-    width: 20px;
-    height: 20px;
+.icono-tabla {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
-.icono-mini-tabla {
-    width: 18px;
-    height: 18px;
+.icono-mini {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.icono-boton {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+}
+
+.icono-boton-texto {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+    position: relative;
+    top: 0.125rem;
 }
 
 .enlace-volver {
-    color: var(--color-principal);
+    color: var(--color-gris-oscuro);
 }
 
+.icono-svg {
+    display: block;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.color-acento:hover .icono-svg {
+    color: inherit !important;
+}
+
+/*.transicion-icono {*/
+/*    transition: transform 0.2s ease;*/
+/*}*/
+
+/*.icono-rotado {*/
+/*    transform: rotate(180deg);*/
+/*}*/
 
 /* BADGES */
 
 .badge-suave {
-    border: 1px solid var(--color-gris-claro);
+    border: 0.0625rem solid var(--color-gris-claro);
     color: var(--color-gris-oscuro);
 }
 
 .badge-normal {
-    border: 1px solid var(--color-verde-claro);
+    border: 0.0625rem solid var(--color-verde-claro);
     color: var(--color-verde);
 }
 
+.badge-neutro {
+    border: 0.0625rem solid var(--color-gris);
+    color: var(--color-gris-oscuro);
+}
+
 .badge-resaltado {
-    background-color: var(--color-acento-claro);
+    background-color: var(--color-acento-muy-claro);
     color: var(--color-acento);
 }
 
 .badge-resaltado-oscuro {
-    border: 1px solid var(--color-acento-claro);
-    color: var(--color-logo);
+    border: 0.0625rem solid var(--color-acento-muy-claro);
+    color: var(--color-texto);
 }
 
 .badge-resaltado-suave {
-    border: 1px solid var(--color-acento);
+    border: 0.0625rem solid var(--color-acento);
     color: var(--color-gris-oscuro);
 }
 
 .badge-naranja {
     background-color: var(--color-gris-claro);
     color: var(--color-naranja);
-    border: 1px solid var(--color-naranja-claro);
+    border: 0.0625rem solid var(--color-naranja-claro);
 }
 
 .badge-verde {
     background-color: var(--color-gris-claro);
     color: var(--color-verde);
-    border: 1px solid var(--color-verde-claro);
+    border: 0.0625rem solid var(--color-verde-claro);
 }
 
 .badge-azul {
     background-color: var(--color-gris-claro);
     color: var(--color-azul);
-    border: 1px solid var(--color-azul-claro);
+    border: 0.0625rem solid var(--color-azul-claro);
 }
 
 .badge-violeta {
     background-color: var(--color-gris-claro);
     color: var(--color-violeta);
-    border: 1px solid var(--color-violeta-claro);
+    border: 0.0625rem solid var(--color-violeta-claro);
 }
 
 .badge-amarillo {
     background-color: var(--color-gris-claro);
     color: var(--color-amarillo);
-    border: 1px solid var(--color-amarillo-claro);
+    border: 0.0625rem solid var(--color-amarillo-claro);
 }
 
 .badge-rosa {
-    border: 1px solid var(--color-rosa-claro);
+    border: 0.0625rem solid var(--color-rosa-claro);
     color: var(--color-rosa);
     background-color: var(--color-gris-claro);
 }
@@ -302,7 +487,7 @@ button.color-acento:hover {
 .badge-turquesa {
     background-color: var(--color-gris-claro);
     color: var(--color-turquesa);
-    border: 1px solid var(--color-turquesa-claro);
+    border: 0.0625rem solid var(--color-turquesa-claro);
 }
 
 
@@ -355,7 +540,7 @@ button.color-acento:hover {
 
 .datatable-wrapper .datatable-container {
     background-color: var(--color-beige) !important;
-    border: 1px solid var(--color-gris);
+    border: 0.0625rem solid var(--color-gris);
     border-radius: 1rem;
     overflow-x: auto;
     overflow-y: auto;
@@ -407,7 +592,7 @@ button.color-acento:hover {
     position: sticky;
     top: 0;
     z-index: 2;
-    box-shadow: inset 0 -1px 0 var(--color-gris);
+    box-shadow: inset 0 -0.0625rem 0 var(--color-gris);
 }
 
 .datatable-wrapper .datatable-table > thead > tr > th.text-start {
@@ -450,7 +635,7 @@ button.color-acento:hover {
     position: static !important;
     transform: none !important;
     margin-left: 0.4rem !important;
-    margin-right: -1rem !important;
+    margin-right: 0 !important;
     flex-shrink: 0 !important;
     width: auto !important;
     height: auto !important;
@@ -519,7 +704,7 @@ button.color-acento:hover {
 /* Columna situación */
 
 .col-situacion {
-    min-width: 170px;
+    min-width: 10.625rem;
     white-space: nowrap;
 }
 
@@ -534,7 +719,7 @@ button.color-acento:hover {
 }
 
 .datatable-pagination li {
-    margin: 0 2px;
+    margin: 0 0.125rem;
 }
 
 .datatable-pagination a,
@@ -542,9 +727,9 @@ button.color-acento:hover {
     display: block;
     padding: 0.375rem 0.75rem;
     font-size: 0.875rem;
-    color: var(--color-oscuro);
+    color: var(--color-texto);
     background-color: var(--color-claro);
-    border: 1px solid var(--color-gris);
+    border: 0.0625rem solid var(--color-gris);
     border-radius: 0.375rem;
     text-decoration: none;
     cursor: pointer;
@@ -597,8 +782,8 @@ button.color-acento:hover {
 
 .datatable-pagination a:focus-visible,
 .datatable-pagination button:focus-visible {
-    outline: 2px solid var(--color-acento);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--color-acento);
+    outline-offset: 0.125rem;
 }
 
 /* Elementos de paginación */
@@ -640,7 +825,7 @@ button.color-acento:hover {
 
 /* RESPONSIVE */
 
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
 
     .datatable-wrapper .datatable-table {
         width: max-content !important;
