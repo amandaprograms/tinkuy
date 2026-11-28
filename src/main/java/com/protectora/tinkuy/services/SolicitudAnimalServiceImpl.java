@@ -22,6 +22,7 @@ public class SolicitudAnimalServiceImpl implements SolicitudAnimalService {
         List<CandidaturaAdopcion> resultado = new ArrayList<>();
 
         if (animalId != null) {
+
             resultado = candidaturaAdopcionService.findByAnimalId(animalId);
         }
 
@@ -57,4 +58,5 @@ public class SolicitudAnimalServiceImpl implements SolicitudAnimalService {
 
         return resultado;
     }
+
 }

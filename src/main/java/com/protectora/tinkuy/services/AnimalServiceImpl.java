@@ -2,6 +2,7 @@ package com.protectora.tinkuy.services;
 
 import com.protectora.tinkuy.entities.Animal;
 import com.protectora.tinkuy.entities.ImagenAnimal;
+import com.protectora.tinkuy.exceptions.AnimalNoEncontradoException;
 import com.protectora.tinkuy.repositories.AnimalRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,14 +21,14 @@ public class AnimalServiceImpl implements AnimalService {
 
     @Override
     public List<Animal> obtenerTodos() {
+
         return animalRepository.findAll();
     }
 
     @Override
     public Animal obtenerPorId(Long id) {
 
-        Animal animal = animalRepository.findById(id).orElseThrow(() -> new RuntimeException("No se ha encontrado el animal"));
-        return animal;
+        return animalRepository.findById(id).orElseThrow(() -> new AnimalNoEncontradoException("No se ha encontrado el animal"));
     }
 
     @Override
@@ -52,14 +53,16 @@ public class AnimalServiceImpl implements AnimalService {
     }
 
     @Override
+    public List<ImagenAnimal> obtenerImagenesPorAnimalId(Long animalId) {
+
+        return imagenAnimalService.obtenerPorAnimalId(animalId);
+    }
+
+    @Override
     public List<ImagenAnimal> obtenerImagenesPrincipalesPorAnimalIds(Set<Long> animalIds) {
 
         return imagenAnimalService.obtenerPrincipalesPorAnimalIds(animalIds);
     }
 
-    @Override
-    public List<ImagenAnimal> obtenerImagenesPorAnimalId(Long animalId) {
 
-        return imagenAnimalService.obtenerPorAnimalId(animalId);
-    }
 }

@@ -28,7 +28,6 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
     public FichaAnimal obtenerPorId(Long id) {
 
         FichaAnimal ficha = fichaAnimalRepository.findByIdConRelaciones(id).orElseThrow(() -> new AnimalNoEncontradoException("No se ha encontrado el animal"));
-
         return ficha;
     }
 
@@ -42,11 +41,14 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
     public List<FichaAnimal> obtenerResultadoFiltros(FiltrosAnimalesAdmin filtros) {
 
         List<FichaAnimal> animalesFiltrados = new ArrayList<>();
+        List<FichaAnimal> animalesConFicha = obtenerAnimalesConFicha();
 
         if (filtros == null) {
-
-            animalesFiltrados = obtenerAnimalesConFicha();
-
+            for (FichaAnimal ficha : animalesConFicha) {
+                if (ficha != null) {
+                    animalesFiltrados.add(ficha);
+                }
+            }
         } else {
 
             SexoAnimalEnum sexo = filtros.sexo();
@@ -59,8 +61,6 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
             String situacion = filtros.situacion();
             Long especieId = filtros.especieId();
 
-            List<FichaAnimal> animalesConFicha = obtenerAnimalesConFicha();
-
             Map<Long, String> situacionesPorAnimal = new HashMap<>();
 
             if (situacion != null && !situacion.isBlank()) {
@@ -70,11 +70,31 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
             for (FichaAnimal ficha : animalesConFicha) {
 
                 boolean pasaFiltro = true;
-                Animal animal = ficha.getAnimal();
+
+                if (ficha == null) {
+                    pasaFiltro = false;
+                }
+
+                Animal animal = null;
+
+                if (pasaFiltro) {
+
+                    animal = ficha.getAnimal();
+
+                    if (animal == null) {
+                        pasaFiltro = false;
+                    }
+                }
 
                 if (pasaFiltro && especieId != null) {
 
-                    if (!especieId.equals(animal.getRaza().getEspecie().getId())) {
+                    Long especieAnimalId = null;
+
+                    if (animal.getRaza() != null && animal.getRaza().getEspecie() != null) {
+                        especieAnimalId = animal.getRaza().getEspecie().getId();
+                    }
+
+                    if (especieAnimalId == null || !especieId.equals(especieAnimalId)) {
                         pasaFiltro = false;
                     }
                 }
@@ -95,42 +115,10 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
 
                 if (pasaFiltro && edad != null) {
 
-                    LocalDate fechaNacimiento = animal.getFechaNacimiento();
-                    LocalDate fechaReferencia = LocalDate.now();
+                    boolean cumpleEdad = evaluarFiltroEdad(ficha, animal, edad);
 
-                    if (ficha.getFechaFallecimiento() != null) {
-                        fechaReferencia = ficha.getFechaFallecimiento();
-                    }
-
-                    if (fechaNacimiento == null || fechaNacimiento.isAfter(fechaReferencia)) {
-
+                    if (!cumpleEdad) {
                         pasaFiltro = false;
-
-                    } else {
-
-                        long anios = ChronoUnit.YEARS.between(
-                                fechaNacimiento, fechaReferencia);
-
-                        switch (edad) {
-
-                            case CACHORRO:
-                                if (anios >= 1) {
-                                    pasaFiltro = false;
-                                }
-                                break;
-
-                            case ADULTO:
-                                if (anios < 1 || anios > 7) {
-                                    pasaFiltro = false;
-                                }
-                                break;
-
-                            case SENIOR:
-                                if (anios < 8) {
-                                    pasaFiltro = false;
-                                }
-                                break;
-                        }
                     }
                 }
 
@@ -148,54 +136,35 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
                     }
                 }
 
-                if (pasaFiltro && esterilizado != null && !esterilizado.isBlank()) {
+                if (pasaFiltro) {
 
-                    Boolean esEsterilizado = animal.getEsterilizado();
+                    boolean cumpleEsterilizado = evaluarFiltroEsterilizado(animal, esterilizado);
 
-                    if (esterilizado.equalsIgnoreCase("true")
-                            && !Boolean.TRUE.equals(esEsterilizado)) {
-
-                        pasaFiltro = false;
-
-                    } else if (esterilizado.equalsIgnoreCase("false")
-                            && !Boolean.FALSE.equals(esEsterilizado)) {
-
-                        pasaFiltro = false;
-
-                    } else if (esterilizado.equalsIgnoreCase("desconocido")
-                            && esEsterilizado != null) {
-
-                        pasaFiltro = false;
-                    }
-                }
-
-                if (pasaFiltro && estado != null && !estado.isBlank()) {
-
-                    boolean fallecido = false;
-
-                    if (ficha.getFechaFallecimiento() != null) {
-                        fallecido = true;
-                    }
-
-                    if ((estado.equalsIgnoreCase("activo") && fallecido)
-                            || (estado.equalsIgnoreCase("fallecido") && !fallecido)) {
-
-                        pasaFiltro = false;
-                    }
-                }
-
-                if (pasaFiltro && situacion != null && !situacion.isBlank()) {
-
-                    String situacionCalculada = situacionesPorAnimal.get(animal.getId());
-
-                    if (situacionCalculada == null
-                            || !situacionCalculada.equalsIgnoreCase(situacion.trim())) {
-
+                    if (!cumpleEsterilizado) {
                         pasaFiltro = false;
                     }
                 }
 
                 if (pasaFiltro) {
+
+                    boolean cumpleEstado = evaluarFiltroEstado(ficha, estado);
+
+                    if (!cumpleEstado) {
+                        pasaFiltro = false;
+                    }
+                }
+
+                if (pasaFiltro) {
+
+                    boolean cumpleSituacion = evaluarFiltroSituacion(animal, situacion, situacionesPorAnimal);
+
+                    if (!cumpleSituacion) {
+                        pasaFiltro = false;
+                    }
+                }
+
+                if (pasaFiltro) {
+
                     animalesFiltrados.add(ficha);
                 }
             }
@@ -205,35 +174,12 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
     }
 
     @Override
-    public String obtenerSituacionAnimal(FichaAnimal ficha) {
+    @Transactional
+    public FichaAnimal agregar(FichaAnimal fichaAnimal) {
 
-        String situacion = null;
-
-        if (ficha != null && ficha.getFechaFallecimiento() == null) {
-
-            Long animalId = ficha.getAnimal().getId();
-
-            Set<Long> animalesIds = new HashSet<>();
-            animalesIds.add(animalId);
-
-            Set<Long> animalesAdoptados = new HashSet<>();
-            Set<Long> animalesEnAcogida = new HashSet<>();
-
-            if (estanciaAnimalService.estaAdoptado(animalId)) {
-                animalesAdoptados.add(animalId);
-            }
-
-            if (estanciaAnimalService.estaEnAcogida(animalId)) {
-                animalesEnAcogida.add(animalId);
-            }
-
-            Map<Long, Solicitud> ultimasSolicitudesActivas = solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
-
-            situacion = calcularSituacionAnimal(ficha, animalesAdoptados, animalesEnAcogida, ultimasSolicitudesActivas);
-        }
-
-        return situacion;
+        return fichaAnimalRepository.save(fichaAnimal);
     }
+
 
     @Override
     public String obtenerSituacionAnimal(FichaAnimal ficha, Set<Long> animalesAdoptados, Set<Long> animalesEnAcogida, Map<Long, Solicitud> ultimasSolicitudesActivas) {
@@ -241,34 +187,42 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
         return calcularSituacionAnimal(ficha, animalesAdoptados, animalesEnAcogida, ultimasSolicitudesActivas);
     }
 
-    private String calcularSituacionAnimal(FichaAnimal ficha, Set<Long> animalesAdoptados, Set<Long> animalesEnAcogida, Map<Long, Solicitud> ultimasSolicitudesActivas) {
+    @Override
+    public String obtenerSituacionAnimal(FichaAnimal ficha) {
 
         String situacion = null;
 
-        if (ficha != null && ficha.getFechaFallecimiento() == null) {
+        if (ficha != null && ficha.getFechaFallecimiento() == null && ficha.getAnimal() != null) {
 
             Long animalId = ficha.getAnimal().getId();
 
-            situacion = SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta();
+            if (animalId != null) {
+                Set<Long> animalesIds = new HashSet<>();
+                animalesIds.add(animalId);
 
-            if (animalesAdoptados.contains(animalId)) {
+                Set<Long> animalesAdoptados = new HashSet<>();
+                Set<Long> animalesEnAcogida = new HashSet<>();
 
-                situacion = SituacionAnimalEnum.ADOPTADO.getEtiqueta();
+                if (estanciaAnimalService.estaAdoptado(animalId)) {
+                    animalesAdoptados.add(animalId);
+                }
 
-            } else if (animalesEnAcogida.contains(animalId)) {
+                if (estanciaAnimalService.estaEnAcogida(animalId)) {
+                    animalesEnAcogida.add(animalId);
+                }
 
-                situacion = SituacionAnimalEnum.EN_ACOGIDA.getEtiqueta();
+                Map<Long, Solicitud> ultimasSolicitudesActivas =
+                        solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
 
-            } else if (ficha.isDisponibleAdopcion() || ficha.isDisponibleAcogida()) {
-
-                Solicitud ultimaSolicitud = ultimasSolicitudesActivas.get(animalId);
-
-                situacion = calcularSituacionPorSolicitud(ultimaSolicitud);
+                situacion = calcularSituacionAnimal(
+                        ficha, animalesAdoptados, animalesEnAcogida, ultimasSolicitudesActivas
+                );
             }
         }
 
         return situacion;
     }
+
 
     @Override
     public Map<Long, String> obtenerSituacionesAnimales(List<FichaAnimal> fichas) {
@@ -280,87 +234,46 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
             Set<Long> animalesIds = new HashSet<>();
 
             for (FichaAnimal ficha : fichas) {
-                animalesIds.add(ficha.getAnimal().getId());
+
+                if (ficha != null && ficha.getAnimal() != null && ficha.getAnimal().getId() != null) {
+
+                    animalesIds.add(ficha.getAnimal().getId());
+
+                }
             }
 
-            Set<Long> animalesAdoptados = new HashSet<>(estanciaAnimalService.obtenerAnimalesConEstanciaVigente(animalesIds, TipoEstanciaEnum.ADOPCION));
+            List<Long> listaAdoptados = estanciaAnimalService.obtenerAnimalesConEstanciaVigente(animalesIds, TipoEstanciaEnum.ADOPCION);
 
-            Set<Long> animalesEnAcogida = new HashSet<>(estanciaAnimalService.obtenerAnimalesConEstanciaVigente(animalesIds, TipoEstanciaEnum.ACOGIDA));
+            Set<Long> animalesAdoptados = new HashSet<>();
+
+            for (Long id : listaAdoptados) {
+                animalesAdoptados.add(id);
+            }
+
+            List<Long> listaAcogida = estanciaAnimalService.obtenerAnimalesConEstanciaVigente(animalesIds, TipoEstanciaEnum.ACOGIDA);
+
+            Set<Long> animalesEnAcogida = new HashSet<>();
+
+            for (Long id : listaAcogida) {
+                animalesEnAcogida.add(id);
+            }
+
 
             Map<Long, Solicitud> ultimasSolicitudesActivas = solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
 
             for (FichaAnimal ficha : fichas) {
 
-                Long animalId = ficha.getAnimal().getId();
+                if (ficha != null && ficha.getAnimal() != null && ficha.getAnimal().getId() != null) {
 
-                String situacion = calcularSituacionAnimal(ficha, animalesAdoptados, animalesEnAcogida, ultimasSolicitudesActivas);
+                    Long animalId = ficha.getAnimal().getId();
+                    String situacion = calcularSituacionAnimal(ficha, animalesAdoptados, animalesEnAcogida, ultimasSolicitudesActivas);
 
-                situacionesPorAnimal.put(animalId, situacion);
+                    situacionesPorAnimal.put(animalId, situacion);
+                }
             }
         }
 
         return situacionesPorAnimal;
-    }
-
-
-    private String calcularSituacionPorSolicitud(Solicitud solicitud) {
-
-        String situacionCalculada = SituacionAnimalEnum.DISPONIBLE.getEtiqueta();
-
-        if (solicitud != null && solicitud.getEstadoSolicitud() != null) {
-
-            EstadoSolicitudEnum estado = solicitud.getEstadoSolicitud();
-            TipoSolicitudEnum tipo = solicitud.getTipoSolicitud();
-
-            boolean esAcogida = tipo == TipoSolicitudEnum.ACOGIDA;
-
-            switch (estado) {
-
-                case PENDIENTE:
-                case ESPERANDO_CUESTIONARIO:
-                    situacionCalculada = SituacionAnimalEnum.SOLICITADO.getEtiqueta();
-                    break;
-
-                case EN_TRAMITE:
-                case ESPERANDO_REVISION:
-
-                    if (esAcogida) {
-
-                        situacionCalculada =
-                                SituacionAnimalEnum.EN_VALORACION_ACOGIDA.getEtiqueta();
-
-                    } else if (estado == EstadoSolicitudEnum.EN_TRAMITE) {
-
-                        situacionCalculada =
-                                SituacionAnimalEnum.EN_TRAMITE_ADOPCION.getEtiqueta();
-
-                    } else {
-
-                        situacionCalculada =
-                                SituacionAnimalEnum.EN_REVISION_ADOPCION.getEtiqueta();
-                    }
-                    break;
-
-                case APROBADA:
-
-                    if (esAcogida) {
-
-                        situacionCalculada =
-                                SituacionAnimalEnum.EN_ACOGIDA.getEtiqueta();
-
-                    } else {
-
-                        situacionCalculada =
-                                SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta();
-                    }
-                    break;
-
-                default:
-                    break;
-            }
-        }
-
-        return situacionCalculada;
     }
 
     @Override
@@ -386,4 +299,252 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
 
         return fichaAnimalRepository.countAnimalesAdoptados(TipoEstanciaEnum.ADOPCION);
     }
+
+    private String calcularSituacionAnimal(FichaAnimal ficha, Set<Long> animalesAdoptados, Set<Long> animalesEnAcogida, Map<Long, Solicitud> ultimasSolicitudesActivas) {
+
+        String situacion = null;
+
+        if (ficha != null && ficha.getFechaFallecimiento() == null && ficha.getAnimal() != null) {
+
+            Long animalId = ficha.getAnimal().getId();
+
+            situacion = SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta();
+
+            boolean estaAdoptado = false;
+
+            if (animalesAdoptados != null && animalId != null && animalesAdoptados.contains(animalId)) {
+
+                estaAdoptado = true;
+            }
+
+            boolean estaEnAcogida = false;
+
+            if (animalesEnAcogida != null && animalId != null && animalesEnAcogida.contains(animalId)) {
+
+                estaEnAcogida = true;
+            }
+
+            if (estaAdoptado) {
+
+                situacion = SituacionAnimalEnum.ADOPTADO.getEtiqueta();
+
+            } else if (estaEnAcogida) {
+
+                situacion = SituacionAnimalEnum.EN_ACOGIDA.getEtiqueta();
+
+            } else if (ficha.isDisponibleAdopcion() || ficha.isDisponibleAcogida()) {
+
+                Solicitud ultimaSolicitud = null;
+
+                if (ultimasSolicitudesActivas != null && animalId != null) {
+
+                    ultimaSolicitud = ultimasSolicitudesActivas.get(animalId);
+                }
+
+                situacion = calcularSituacionPorSolicitud(ultimaSolicitud, ficha);
+            }
+        }
+
+        return situacion;
+    }
+
+    private String calcularSituacionPorSolicitud(Solicitud solicitud, FichaAnimal ficha) {
+
+        String situacionCalculada = obtenerSituacionDisponibilidad(ficha);
+
+        if (solicitud != null && solicitud.getEstadoSolicitud() != null) {
+
+            EstadoSolicitudEnum estado = solicitud.getEstadoSolicitud();
+            TipoSolicitudEnum tipo = solicitud.getTipoSolicitud();
+
+            boolean esAcogida = false;
+
+            if (tipo == TipoSolicitudEnum.ACOGIDA) {
+                esAcogida = true;
+            }
+
+            if (estado == EstadoSolicitudEnum.PENDIENTE || estado == EstadoSolicitudEnum.ESPERANDO_CUESTIONARIO) {
+
+                situacionCalculada = SituacionAnimalEnum.SOLICITADO.getEtiqueta();
+
+            } else if (estado == EstadoSolicitudEnum.EN_TRAMITE || estado == EstadoSolicitudEnum.ESPERANDO_REVISION) {
+
+                if (esAcogida) {
+
+                    situacionCalculada = SituacionAnimalEnum.EN_VALORACION_ACOGIDA.getEtiqueta();
+
+                } else if (estado == EstadoSolicitudEnum.EN_TRAMITE) {
+
+                    situacionCalculada = SituacionAnimalEnum.EN_TRAMITE_ADOPCION.getEtiqueta();
+
+                } else {
+
+                    situacionCalculada = SituacionAnimalEnum.EN_REVISION_ADOPCION.getEtiqueta();
+                }
+
+            } else if (estado == EstadoSolicitudEnum.APROBADA) {
+
+                if (esAcogida) {
+
+                    situacionCalculada = SituacionAnimalEnum.EN_ACOGIDA.getEtiqueta();
+
+                } else {
+
+                    situacionCalculada = SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta();
+
+                }
+            }
+        }
+
+        return situacionCalculada;
+    }
+
+    private String obtenerSituacionDisponibilidad(FichaAnimal ficha) {
+
+        String situacion = SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta();
+
+        if (ficha.isDisponibleAdopcion() && ficha.isDisponibleAcogida()) {
+
+            situacion = SituacionAnimalEnum.DISPONIBLE_ADOPCION_Y_ACOGIDA.getEtiqueta();
+
+        } else if (ficha.isDisponibleAdopcion()) {
+
+            situacion = SituacionAnimalEnum.DISPONIBLE_ADOPCION.getEtiqueta();
+
+        } else if (ficha.isDisponibleAcogida()) {
+
+            situacion = SituacionAnimalEnum.DISPONIBLE_ACOGIDA.getEtiqueta();
+        }
+
+        return situacion;
+    }
+
+    private boolean evaluarFiltroEdad(FichaAnimal ficha, Animal animal, CategoriaEdadEnum edad) {
+
+        boolean valido = true;
+
+        LocalDate fechaNacimiento = animal.getFechaNacimiento();
+        LocalDate fechaReferencia = LocalDate.now();
+
+        if (ficha.getFechaFallecimiento() != null) {
+            fechaReferencia = ficha.getFechaFallecimiento();
+        }
+
+        if (fechaNacimiento == null || fechaNacimiento.isAfter(fechaReferencia)) {
+
+            valido = false;
+
+        } else {
+
+            long anios = ChronoUnit.YEARS.between(fechaNacimiento, fechaReferencia);
+
+            switch (edad) {
+                case CACHORRO:
+                    if (anios >= 1) {
+                        valido = false;
+                    }
+                    break;
+                case ADULTO:
+                    if (anios < 1 || anios > 7) {
+                        valido = false;
+                    }
+                    break;
+                case SENIOR:
+                    if (anios < 8) {
+                        valido = false;
+                    }
+                    break;
+            }
+        }
+
+        return valido;
+    }
+
+    private boolean evaluarFiltroEsterilizado(Animal animal, String esterilizado) {
+
+        boolean valido = true;
+
+        if (esterilizado != null && !esterilizado.isBlank()) {
+
+            Boolean esEsterilizado = animal.getEsterilizado();
+
+            if (esterilizado.equalsIgnoreCase("true")) {
+
+                if (!Boolean.TRUE.equals(esEsterilizado)) {
+
+                    valido = false;
+                }
+
+            } else if (esterilizado.equalsIgnoreCase("false")) {
+
+                if (!Boolean.FALSE.equals(esEsterilizado)) {
+                    valido = false;
+
+                }
+            } else if (esterilizado.equalsIgnoreCase("desconocido")) {
+
+                if (esEsterilizado != null) {
+                    valido = false;
+                }
+
+            }
+        }
+
+        return valido;
+    }
+
+    private boolean evaluarFiltroEstado(FichaAnimal ficha, String estado) {
+
+        boolean valido = true;
+
+        if (estado != null && !estado.isBlank()) {
+
+            boolean fallecido = false;
+
+            if (ficha.getFechaFallecimiento() != null) {
+
+                fallecido = true;
+            }
+
+            if (estado.equalsIgnoreCase("activo") && fallecido) {
+
+                valido = false;
+
+            } else if (estado.equalsIgnoreCase("fallecido") && !fallecido) {
+
+                valido = false;
+            }
+        }
+
+        return valido;
+
+    }
+
+    private boolean evaluarFiltroSituacion(Animal animal, String situacion, Map<Long, String> situacionesPorAnimal) {
+
+        boolean valido = true;
+
+        if (situacion != null && !situacion.isBlank()) {
+
+            Long animalId = animal.getId();
+            String situacionCalculada = null;
+
+            if (animalId != null) {
+
+                situacionCalculada = situacionesPorAnimal.get(animalId);
+            }
+
+            if (situacionCalculada != null && situacion != null && situacionCalculada.equalsIgnoreCase(situacion.trim())) {
+
+                valido = true;
+
+            } else {
+
+                valido = false;
+            }
+        }
+
+        return valido;
+    }
+
 }

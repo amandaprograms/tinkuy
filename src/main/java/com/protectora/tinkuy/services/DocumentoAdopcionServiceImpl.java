@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,7 +29,7 @@ public class DocumentoAdopcionServiceImpl implements DocumentoAdopcionService {
     @Override
     public List<DocumentoAdopcion> obtenerDocumentosPorAnimalId(Long animalId) {
 
-        List<DocumentoAdopcion> documentos = Collections.emptyList();
+        List<DocumentoAdopcion> documentos = new ArrayList<>();
 
         if (animalId != null) {
             documentos = documentoAdopcionRepository.obtenerDocumentosPorAnimalId(animalId);

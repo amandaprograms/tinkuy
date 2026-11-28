@@ -1,6 +1,7 @@
 package com.protectora.tinkuy.services;
 
 import com.protectora.tinkuy.entities.ImagenAnimal;
+import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
 import com.protectora.tinkuy.repositories.ImagenAnimalRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,7 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
     @Override
     public ImagenAnimal obtenerPorId(Long id) {
 
-        return imagenAnimalRepository.findById(id).orElseThrow(() -> new RuntimeException("No se ha encontrado la imagen del animal"));
+        return imagenAnimalRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado la imagen del animal"));
     }
 
     @Override
@@ -41,7 +42,6 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
     public ImagenAnimal editar(ImagenAnimal imagenAnimal) {
 
         obtenerPorId(imagenAnimal.getId());
-
         return imagenAnimalRepository.save(imagenAnimal);
     }
 
@@ -50,7 +50,6 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
     public void borrar(Long id) {
 
         obtenerPorId(id);
-
         imagenAnimalRepository.deleteById(id);
     }
 
@@ -60,6 +59,7 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
         List<ImagenAnimal> resultado = new ArrayList<>();
 
         if (animalIds != null && !animalIds.isEmpty()) {
+
             resultado = imagenAnimalRepository.findByAnimalIdInOrderByAnimalIdAscOrdenAsc(animalIds);
         }
 
@@ -72,6 +72,7 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
         List<ImagenAnimal> resultado = new ArrayList<>();
 
         if (animalIds != null && !animalIds.isEmpty()) {
+
             resultado = imagenAnimalRepository.findImagenesPrincipalesPorAnimalIds(animalIds);
         }
 
@@ -89,4 +90,11 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
 
         return resultado;
     }
+
+    @Override
+    public List<String> obtenerNombresArchivos() {
+
+        return imagenAnimalRepository.findAllNombresArchivos();
+    }
+
 }

@@ -1,6 +1,7 @@
 package com.protectora.tinkuy.services;
 
 import com.protectora.tinkuy.entities.Especie;
+import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
 import com.protectora.tinkuy.repositories.EspecieRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,13 +17,13 @@ public class EspecieServiceImpl implements EspecieService {
     @Override
     public List<Especie> obtenerTodos() {
 
-        return especieRepository.findAll();
+        return especieRepository.findAllOrdenadas();
     }
 
     @Override
-    public Especie obtenerPorId(Long id) throws RuntimeException {
+    public Especie obtenerPorId(Long id) {
 
-        return especieRepository.findById(id).orElseThrow(() -> new RuntimeException("No se ha encontrado la especie"));
+        return especieRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado la especie"));
     }
 
     @Override
@@ -32,14 +33,14 @@ public class EspecieServiceImpl implements EspecieService {
     }
 
     @Override
-    public Especie editar(Especie especie) throws RuntimeException {
+    public Especie editar(Especie especie) {
 
         obtenerPorId(especie.getId());
         return especieRepository.save(especie);
     }
 
     @Override
-    public void borrar(Long id) throws RuntimeException {
+    public void borrar(Long id) {
 
         obtenerPorId(id);
         especieRepository.deleteById(id);

@@ -22,4 +22,6 @@ public interface ImagenAnimalService {
     List<ImagenAnimal> obtenerPrincipalesPorAnimalIds(Set<Long> animalIds);
 
     List<ImagenAnimal> obtenerPorAnimalId(Long animalId);
+
+    List<String> obtenerNombresArchivos();
 }

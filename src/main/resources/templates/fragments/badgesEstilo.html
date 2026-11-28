@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="situacion(valor)">
+    <th:block th:if="${valor != null and !#strings.isEmpty(valor)}" th:switch="${valor}">
+        <span class="badge badge-verde" th:case="'Disponible para adopción'" th:text="${valor}"></span>
+        <span class="badge badge-oliva" th:case="'Disponible para acogida'" th:text="${valor}"></span>
+        <span class="badge badge-salvia" th:case="'Disponible total'" th:text="${valor}"></span>
+        <span class="badge badge-azul" th:case="'Solicitado'" th:text="${valor}"></span>
+        <span class="badge badge-violeta" th:case="'En revisión de adopción'" th:text="${valor}"></span>
+        <span class="badge badge-violeta" th:case="'En revisión de acogida'" th:text="${valor}"></span>
+        <span class="badge badge-amarillo" th:case="'En trámite de adopción'" th:text="${valor}"></span>
+        <span class="badge badge-amarillo" th:case="'En trámite de acogida'" th:text="${valor}"></span>
+        <span class="badge badge-rosa" th:case="'En acogida'" th:text="${valor}"></span>
+        <span class="badge badge-turquesa" th:case="'Adoptado'" th:text="${valor}"></span>
+        <span class="badge badge-suave" th:case="*" th:text="${valor}"></span>
+    </th:block>
+
+    <span class="texto-muy-suave"
+          th:unless="${valor != null and !#strings.isEmpty(valor)}">-</span>
+</th:block>
+
+</body>
+</html>

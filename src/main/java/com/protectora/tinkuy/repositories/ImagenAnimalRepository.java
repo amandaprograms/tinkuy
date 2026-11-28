@@ -18,4 +18,7 @@ public interface ImagenAnimalRepository extends JpaRepository<ImagenAnimal, Long
     List<ImagenAnimal> findImagenesPrincipalesPorAnimalIds(@Param("animalIds") Set<Long> animalIds);
 
     List<ImagenAnimal> findByAnimalIdOrderByOrdenAsc(Long animalId);
+
+    @Query("SELECT i.urlArchivo FROM ImagenAnimal i")
+    List<String> findAllNombresArchivos();
 }

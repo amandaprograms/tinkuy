@@ -1,27 +1,24 @@
 package com.protectora.tinkuy.controllers;
 
-import com.protectora.tinkuy.dto.DetalleAnimalAdminDto;
-import com.protectora.tinkuy.dto.EstadisticasAnimalesAdminDto;
-import com.protectora.tinkuy.dto.FiltrosAnimalesAdminDto;
-import com.protectora.tinkuy.dto.ListadoAnimalesAdminDto;
+import com.protectora.tinkuy.dto.*;
 import com.protectora.tinkuy.entities.*;
 import com.protectora.tinkuy.enumerations.*;
 import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
+import com.protectora.tinkuy.exceptions.ValidacionException;
 import com.protectora.tinkuy.mappers.AnimalMapper;
 import com.protectora.tinkuy.mappers.AnimalesFiltrosAdminMapper;
 import com.protectora.tinkuy.models.FiltrosAnimalesAdmin;
 import com.protectora.tinkuy.services.*;
+import com.protectora.tinkuy.web.DescargaRespuestaHelper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -30,85 +27,58 @@ import java.util.*;
 @Controller
 public class FichaAnimalController {
 
+    private static final String RUTA_VISTA = "animales/";
+    private static final String VISTA_LISTADO = RUTA_VISTA + "animalListadoAdminView";
+    private static final String VISTA_DETALLE = RUTA_VISTA + "animalDetalleAdminView";
+    private static final String VISTA_NUEVO = RUTA_VISTA + "animalNuevoAdminView";
+
     private final FichaAnimalService fichaAnimalService;
     private final AnimalService animalService;
+    private final AnimalCompletoNuevoService animalCompletoNuevoService;
     private final EspecieService especieService;
+    private final RazaService razaService;
     private final EstanciaAnimalService estanciaAnimalService;
     private final CustodiaAnimalService custodiaAnimalService;
     private final DocumentoAdopcionService documentoAdopcionService;
     private final DocumentoAcogidaService documentoAcogidaService;
-
+    private final ArchivosService archivosService;
     private final AnimalMapper animalMapper;
     private final AnimalesFiltrosAdminMapper animalesFiltrosAdminMapper;
-
-    private final ArchivosService archivosService;
-
-    private final String rutaVista = "animales/";
+    private final DescargaRespuestaHelper descargaRespuestaHelper;
 
     @ModelAttribute
     public void cargarDatosComunes(Model model) {
-        model.addAttribute("seccionActiva", "animales");
-    }
 
-    private void cargarDatosFiltros(Model model) {
-        model.addAttribute("situaciones", SituacionAnimalEnum.values());
-        model.addAttribute("sexos", SexoAnimalEnum.values());
-        model.addAttribute("tamanos", TamanoAnimalEnum.values());
-        model.addAttribute("edades", CategoriaEdadEnum.values());
-        model.addAttribute("especies", especieService.obtenerTodos());
-        model.addAttribute("estados", EstadoAnimalEnum.values());
+        model.addAttribute("seccionActiva", "animales");
     }
 
     @GetMapping("/")
     public String showListadoAnimalAdminConFiltros(Model model) {
 
-        FiltrosAnimalesAdminDto animalesFiltrosInicialesDto = new FiltrosAnimalesAdminDto();
+        FiltrosAnimalesAdminDto filtrosInicialesDto = new FiltrosAnimalesAdminDto();
+        filtrosInicialesDto.setEstado("Activo");
 
-        animalesFiltrosInicialesDto.setEstado("Activo");
+        List<FichaAnimal> animalesFiltrados = obtenerAnimalesConFichaFiltrados(filtrosInicialesDto);
 
-        List<FichaAnimal> animalesConFichaFiltrados = obtenerAnimalesConFichaFiltrados(animalesFiltrosInicialesDto);
-
-        cargarDatosFiltros(model);
-
-        cargarAnimalesConFichaConImagenEnTabla(model, animalesConFichaFiltrados, animalesFiltrosInicialesDto);
-
-        cargarEstadisticas(model);
-
-        return rutaVista + "animalListadoAdminView";
+        return renderizarListado(model, animalesFiltrados, filtrosInicialesDto);
     }
 
     @GetMapping("/sinfiltros")
-    public String showLIstadoAnimalAdminSinFiltros(Model model) {
+    public String showListadoAnimalAdminSinFiltros(Model model) {
 
         List<FichaAnimal> animalesConFicha = fichaAnimalService.obtenerAnimalesConFicha();
+        FiltrosAnimalesAdminDto filtrosVaciosDto = new FiltrosAnimalesAdminDto();
 
-        cargarDatosFiltros(model);
-
-        cargarAnimalesConFichaConImagenEnTabla(
-                model,
-                animalesConFicha,
-                new FiltrosAnimalesAdminDto()
-        );
-
-        cargarEstadisticas(model);
-
-        return rutaVista + "animalListadoAdminView";
+        return renderizarListado(model, animalesConFicha, filtrosVaciosDto);
     }
 
     @PostMapping("/filtros")
     public String procesarFiltros(FiltrosAnimalesAdminDto animalesFiltradosDto, Model model) {
 
-        List<FichaAnimal> animalesConFichaFiltrados = obtenerAnimalesConFichaFiltrados(animalesFiltradosDto);
+        List<FichaAnimal> animalesFiltrados = obtenerAnimalesConFichaFiltrados(animalesFiltradosDto);
 
-        cargarDatosFiltros(model);
-
-        cargarAnimalesConFichaConImagenEnTabla(model, animalesConFichaFiltrados, animalesFiltradosDto);
-
-        cargarEstadisticas(model);
-
-        return rutaVista + "animalListadoAdminView";
+        return renderizarListado(model, animalesFiltrados, animalesFiltradosDto);
     }
-
 
     @GetMapping("/{id}")
     public String showFichaAnimal(@PathVariable Long id, Model model) {
@@ -116,7 +86,10 @@ public class FichaAnimalController {
         FichaAnimal ficha = fichaAnimalService.obtenerPorId(id);
         String situacionActual = fichaAnimalService.obtenerSituacionAnimal(ficha);
 
-        Long animalId = ficha.getAnimal().getId();
+        Long animalId = null;
+        if (ficha != null && ficha.getAnimal() != null) {
+            animalId = ficha.getAnimal().getId();
+        }
 
         List<ImagenAnimal> imagenes = animalService.obtenerImagenesPorAnimalId(animalId);
         List<EstanciaAnimal> estancias = estanciaAnimalService.obtenerHistorialEstanciasPorAnimalId(animalId);
@@ -126,29 +99,129 @@ public class FichaAnimalController {
 
         DetalleAnimalAdminDto detalleDto = animalMapper.toDetalleDto(ficha, situacionActual, imagenes, estancias, custodias, documentosAdopcion, documentosAcogida);
 
-        Optional<LocalDate> fechaLimiteEsterilizacion = Optional.empty();
+        LocalDate fechaLimiteEsterilizacion = null;
 
-        if ("Adoptado".equals(situacionActual)) {
-
-            fechaLimiteEsterilizacion =
-                    documentoAdopcionService.obtenerFechaLimiteEsterilizacionPorAnimalId(animalId);
+        if ("Adoptado".equals(situacionActual) && animalId != null) {
+            Optional<LocalDate> fechaOptional = documentoAdopcionService.obtenerFechaLimiteEsterilizacionPorAnimalId(animalId);
+            if (fechaOptional.isPresent()) {
+                fechaLimiteEsterilizacion = fechaOptional.get();
+            }
         }
 
-        detalleDto.setFechaLimiteEsterilizacion(fechaLimiteEsterilizacion.orElse(null));
+        detalleDto.setFechaLimiteEsterilizacion(fechaLimiteEsterilizacion);
         model.addAttribute("ficha", detalleDto);
 
-        return rutaVista + "animalDetalleAdminView";
+        return VISTA_DETALLE;
     }
 
+    @GetMapping("/{animalId}/documentos/{tipo}/{documentoId}/descargar")
+    public ResponseEntity<Resource> descargarDocumento(@PathVariable Long animalId, @PathVariable String tipo, @PathVariable Long documentoId) {
+
+        String nombreArchivo = resolverNombreDocumento(animalId, tipo, documentoId);
+
+        if (nombreArchivo == null || nombreArchivo.isBlank()) {
+            throw new RecursoNoEncontradoException("El documento solicitado no existe.");
+        }
+
+        Resource recurso = archivosService.cargarDocumento(nombreArchivo);
+        ResponseEntity<Resource> response = descargaRespuestaHelper.crearRespuestaDescarga(nombreArchivo, recurso);
+
+        return response;
+    }
+
+    @GetMapping("/nuevo")
+    public String agregarFichaAnimal(Model model) {
+
+        model.addAttribute("animalCompletoDto", new AnimalCompletoNuevoDTO());
+
+        return prepararVistaFormularioNuevo(model);
+    }
+
+    @PostMapping("/nuevo")
+    public String guardarAnimalNuevo(@Valid @ModelAttribute("animalCompletoDto") AnimalCompletoNuevoDTO animalCompletoDto, BindingResult bindingResult, Model model) {
+
+        String vista = "redirect:/animales/";
+
+        if (bindingResult.hasErrors()) {
+            vista = prepararVistaFormularioNuevo(model);
+        } else {
+            try {
+                animalCompletoNuevoService.agregarAnimalCompleto(animalCompletoDto);
+            } catch (ValidacionException e) {
+                bindingResult.reject("animalCompletoDto", e.getMessage());
+                vista = prepararVistaFormularioNuevo(model);
+            } catch (IllegalArgumentException e) {
+                bindingResult.reject("animalCompletoDto", e.getMessage());
+                vista = prepararVistaFormularioNuevo(model);
+            }
+        }
+
+        return vista;
+    }
+
+    private String renderizarListado(Model model, List<FichaAnimal> animalesConFicha, FiltrosAnimalesAdminDto filtrosDto) {
+
+        cargarDatosFiltros(model);
+        cargarAnimalesConFichaConImagenEnTabla(model, animalesConFicha, filtrosDto);
+        cargarEstadisticas(model);
+
+        return VISTA_LISTADO;
+    }
+
+    private String prepararVistaFormularioNuevo(Model model) {
+
+        cargarDatosFormularioNuevo(model);
+        return VISTA_NUEVO;
+    }
+
+    private String resolverNombreDocumento(Long animalId, String tipo, Long documentoId) {
+
+        String nombreArchivo = null;
+
+        if ("adopcion".equals(tipo)) {
+
+            Optional<DocumentoAdopcion> documento = documentoAdopcionService.obtenerPorIdYAnimalId(documentoId, animalId);
+            if (documento.isPresent()) {
+                nombreArchivo = documento.get().getUrlArchivo();
+            }
+        } else if ("acogida".equals(tipo)) {
+
+            Optional<DocumentoAcogida> documento = documentoAcogidaService.obtenerPorIdYAnimalId(documentoId, animalId);
+            if (documento.isPresent()) {
+                nombreArchivo = documento.get().getUrlArchivo();
+            }
+        }
+
+        return nombreArchivo;
+    }
+
+    private void cargarDatosFiltros(Model model) {
+
+        cargarDatosComunesFormulario(model);
+        model.addAttribute("situaciones", SituacionAnimalEnum.values());
+        model.addAttribute("edades", CategoriaEdadEnum.values());
+        model.addAttribute("estados", EstadoAnimalEnum.values());
+    }
+
+    private void cargarDatosFormularioNuevo(Model model) {
+
+        cargarDatosComunesFormulario(model);
+        model.addAttribute("motivosUrgencia", MotivoUrgenciaEnum.values());
+    }
+
+    private void cargarDatosComunesFormulario(Model model) {
+
+        model.addAttribute("sexos", SexoAnimalEnum.values());
+        model.addAttribute("tamanos", TamanoAnimalEnum.values());
+        model.addAttribute("especies", especieService.obtenerTodos());
+        model.addAttribute("razas", razaService.obtenerTodos());
+    }
 
     private void cargarAnimalesConFichaConImagenEnTabla(Model model, List<FichaAnimal> animalesConFicha, FiltrosAnimalesAdminDto filtrosDto) {
 
         Set<Long> animalesIds = obtenerIdsAnimales(animalesConFicha);
-
         Map<Long, String> situacionesPorAnimal = fichaAnimalService.obtenerSituacionesAnimales(animalesConFicha);
-
         List<ImagenAnimal> imagenesAnimal = animalService.obtenerImagenesPrincipalesPorAnimalIds(animalesIds);
-
         List<ListadoAnimalesAdminDto> animalesTablaDto = animalMapper.toListadoDtoList(animalesConFicha, imagenesAnimal, situacionesPorAnimal);
 
         model.addAttribute("animalesTablaDto", animalesTablaDto);
@@ -185,63 +258,9 @@ public class FichaAnimalController {
 
     private void cargarEstadisticas(Model model) {
 
-        EstadisticasAnimalesAdminDto estadisticas = new EstadisticasAnimalesAdminDto(
-                fichaAnimalService.obtenerTotalAnimalesRegistrados(),
-                fichaAnimalService.obtenerTotalUrgentes(),
-                fichaAnimalService.obtenerTotalEnAdopcion(),
-                fichaAnimalService.obtenerTotalAdoptados()
-        );
+        EstadisticasAnimalesAdminDto estadisticas = new EstadisticasAnimalesAdminDto(fichaAnimalService.obtenerTotalAnimalesRegistrados(), fichaAnimalService.obtenerTotalUrgentes(), fichaAnimalService.obtenerTotalEnAdopcion(), fichaAnimalService.obtenerTotalAdoptados());
 
         model.addAttribute("estadisticas", estadisticas);
     }
 
-    @GetMapping("/{animalId}/documentos/{tipo}/{documentoId}/descargar")
-    public ResponseEntity<Resource> descargarDocumento(
-            @PathVariable Long animalId,
-            @PathVariable String tipo,
-            @PathVariable Long documentoId) {
-
-        String nombreArchivo = null;
-        ResponseEntity<Resource> response;
-
-        if ("adopcion".equals(tipo)) {
-
-            Optional<DocumentoAdopcion> documento =
-                    documentoAdopcionService.obtenerPorIdYAnimalId(
-                            documentoId, animalId);
-
-            if (documento.isPresent()) {
-                nombreArchivo = documento.get().getUrlArchivo();
-            }
-
-        } else if ("acogida".equals(tipo)) {
-
-            Optional<DocumentoAcogida> documento =
-                    documentoAcogidaService.obtenerPorIdYAnimalId(
-                            documentoId, animalId);
-
-            if (documento.isPresent()) {
-                nombreArchivo = documento.get().getUrlArchivo();
-            }
-        }
-
-        if (nombreArchivo == null || nombreArchivo.isBlank()) {
-            throw new RecursoNoEncontradoException(
-                    "El documento solicitado no existe.");
-        }
-
-        Resource recurso = archivosService.cargarDocumento(nombreArchivo);
-
-        response = ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.attachment()
-                                .filename(nombreArchivo, StandardCharsets.UTF_8)
-                                .build().toString())
-                .body(recurso);
-
-        return response;
-    }
-
-    
 }

@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface CustodiaAnimalRepository extends JpaRepository<CustodiaAnimal, Long> {
 
-    List<CustodiaAnimal> findByAnimalId(Long animalId);
+    //List<CustodiaAnimal> findByAnimalId(Long animalId);
 
     @Query("SELECT c FROM CustodiaAnimal c LEFT JOIN FETCH c.persona WHERE c.animal.id = :animalId ORDER BY c.fechaInicio DESC")
     List<CustodiaAnimal> obtenerHistorialPorAnimalId(@Param("animalId") Long animalId);

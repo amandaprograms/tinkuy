@@ -8,6 +8,8 @@ public interface RazaService {
 
     List<Raza> obtenerTodos();
 
+    List<Raza> obtenerPorEspecieId(Long especieId);
+
     Raza obtenerPorId(Long id);
 
     Raza agregar(Raza raza);

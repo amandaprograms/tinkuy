@@ -175,7 +175,8 @@
                                     <span class="col-6 fw-semibold color-texto text-start"
                                           th:text="${ficha.fechaAlta != null ? #temporals.format(ficha.fechaAlta, 'dd/MM/yyyy') : '-'}">-</span>
                                 </li>
-                                <li class="row align-items-center g-0 py-1">
+                                <li class="row align-items-center g-0 py-1"
+                                    th:if="${ficha.especie == 'Perro'}">
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: escudo_alerta(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
@@ -192,46 +193,43 @@
                     </div>
 
                     <div class="col-12 col-xl-4 d-flex">
-                        <div class="d-flex flex-column flex-lg-row flex-xl-column align-items-stretch gap-3 w-100 h-100">
+                        <div class="row g-4 flex-grow-1 align-items-stretch">
 
-                            <div class="d-flex flex-grow-1">
+                            <div class="col-12 col-lg-6 col-xl-12 d-flex">
                                 <div class="p-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm w-100 h-100 d-flex flex-column justify-content-start">
                                     <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
                                         <th:block
-                                                th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg', color='currentColor')}"></th:block>
+                                                th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-tabla', color='currentColor')}"></th:block>
                                         <h2 class="h6 fw-bold mb-0">Situación actual</h2>
                                     </div>
                                     <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
                                         <li class="row align-items-center g-0 py-1">
-                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
-                                                <th:block
-                                                        th:replace="~{fragments/iconos :: etiqueta(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Situación
-                                            </span>
+                        <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: etiqueta(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                            Situación
+                        </span>
                                             <span class="col-6 text-start">
-                                                <span class="badge"
-                                                      th:classappend="${ficha.situacionActual == 'Disponible' ? 'badge-verde' : ficha.situacionActual == 'Solicitado' ? 'badge-azul' : (ficha.situacionActual == 'En revisión de adopción' or ficha.situacionActual == 'En revisión de acogida') ? 'badge-violeta' : (ficha.situacionActual == 'En trámite de adopción' or ficha.situacionActual == 'En trámite de acogida') ? 'badge-amarillo' : ficha.situacionActual == 'En acogida' ? 'badge-rosa' : ficha.situacionActual == 'Adoptado' ? 'badge-turquesa' : 'badge-suave'}"
-                                                      th:if="${ficha.situacionActual != null and !#strings.isEmpty(ficha.situacionActual)}"
-                                                      th:text="${ficha.situacionActual}"></span>
-                                                <span class="texto-suave"
-                                                      th:unless="${ficha.situacionActual != null and !#strings.isEmpty(ficha.situacionActual)}">-</span>
-                                            </span>
+                            <th:block
+                                    th:replace="~{fragments/badgesEstilo :: situacion(valor=${ficha.situacionActual})}">
+                            </th:block>
+                        </span>
                                         </li>
                                         <li class="row align-items-center g-0 py-1">
-                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
-                                                <th:block
-                                                        th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Localización
-                                            </span>
+                        <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                            Localización
+                        </span>
                                             <span class="col-6 fw-semibold color-texto text-start"
                                                   th:text="${ficha.localizacionActual != null ? ficha.localizacionActual : 'Sin ubicación registrada'}">Sin ubicación registrada</span>
                                         </li>
                                         <li class="row align-items-center g-0 py-1">
-                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
-                                                <th:block
-                                                        th:replace="~{fragments/iconos :: responsable(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Responsable legal
-                                            </span>
+                        <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: responsable(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                            Responsable legal
+                        </span>
                                             <span class="col-6 fw-semibold color-texto text-start"
                                                   th:text="${ficha.responsableLegal != null ? ficha.responsableLegal : 'Sin asignar'}">Sin asignar</span>
                                         </li>
@@ -239,13 +237,13 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex flex-grow-1">
+                            <div class="col-12 col-lg-6 col-xl-12 d-flex">
                                 <div class="p-3 rounded-4 borde-controles-form shadow-sm w-100 h-100 d-flex"
                                      th:classappend="${ficha.urgente} ? ' tarjeta-urgente flex-column justify-content-start' : 'tarjeta-desactivada align-items-center justify-content-center'">
                                     <div class="w-100" th:if="${ficha.urgente}">
                                         <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta-urgente">
                                             <th:block
-                                                    th:replace="~{fragments/iconos :: urgencia(clase='icono-svg', color='currentColor')}"></th:block>
+                                                    th:replace="~{fragments/iconos :: urgencia(clase='icono-svg icono-tabla', color='currentColor')}"></th:block>
                                             <h2 class="h6 fw-bold mb-0"
                                                 th:text="${ficha.motivoUrgencia != null ? 'Urgente: ' + ficha.motivoUrgencia : 'Urgente'}">
                                                 Urgente
@@ -266,11 +264,11 @@
                     </div>
                 </section>
 
-                <section aria-label="Historia y estado sanitario" class="row g-3 mb-4 align-items-stretch"
+                <section aria-label="Historia y estado sanitario" class="row g-4 mb-4 align-items-stretch"
                          role="region">
 
                     <div class="col-12 col-xl-8 d-flex flex-column">
-                        <div class="p-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                        <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
                             <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
                                 <th:block
                                         th:replace="~{fragments/iconos :: historia(clase='icono-svg', color='currentColor')}"></th:block>
@@ -289,7 +287,7 @@
                     </div>
 
                     <div class="col-12 col-xl-4">
-                        <div class="row g-3 h-100">
+                        <div class="row g-4 h-100">
 
                             <div class="col-12 col-lg-6 col-xl-12 d-flex">
                                 <div class="p-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm w-100">
@@ -387,7 +385,6 @@
                                 </div>
                             </div>
 
-                            <!-- Compatibilidad -->
                             <div class="col-12 col-lg-6 col-xl-12 d-flex">
                                 <div class="p-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm w-100">
                                     <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
@@ -438,7 +435,7 @@
                 </section>
 
                 <section aria-label="Estancias, custodias y documentación"
-                         class="row g-3 mb-4 align-items-stretch" role="region">
+                         class="row g-4 mb-4 align-items-stretch" role="region">
 
                     <div class="col-12 col-lg-4 col-xl-4 d-flex flex-column">
                         <div class="p-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
@@ -454,7 +451,8 @@
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <div>
                                             <div class="fw-semibold color-texto small"
-                                                 th:text="${estancia.tipoEstancia.etiqueta}">Tipo de estancia
+                                                 th:text="${estancia.tipoEstancia != null ? estancia.tipoEstancia.etiqueta : '-'}">
+                                                Tipo de estancia
                                             </div>
                                             <div class="texto-suave texto-detalle-historial">
                                                 <span th:text="${estancia.fechaInicio != null ? #temporals.format(estancia.fechaInicio, 'dd/MM/yyyy') : '-'}"></span>
@@ -481,7 +479,6 @@
                         </div>
                     </div>
 
-                    <!-- Columna central: Custodias -->
                     <div class="col-12 col-lg-4 col-xl-4 d-flex flex-column">
                         <div class="p-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
                             <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
@@ -518,7 +515,6 @@
                         </div>
                     </div>
 
-                    <!-- Columna derecha: Documentos -->
                     <div class="col-12 col-lg-4 col-xl-4 d-flex flex-column">
                         <div class="p-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
                             <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
@@ -720,7 +716,7 @@
     </div>
 </div>
 
-<script th:src="@{/js/galeria-fotos-admin.js}"></script>
+<script th:src="@{/js/visor-galeria-admin.js}"></script>
 <script th:src="@{/js/descarga-documentos-admin.js}"></script>
 </body>
 </html>

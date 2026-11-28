@@ -65,4 +65,5 @@ public class EstanciaAnimalServiceImpl implements EstanciaAnimalService {
 
         return historialEstancias;
     }
+
 }

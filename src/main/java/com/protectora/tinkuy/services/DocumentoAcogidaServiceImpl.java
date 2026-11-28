@@ -5,7 +5,7 @@ import com.protectora.tinkuy.repositories.DocumentoAcogidaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,7 +18,7 @@ public class DocumentoAcogidaServiceImpl implements DocumentoAcogidaService {
     @Override
     public List<DocumentoAcogida> obtenerDocumentosPorAnimalId(Long animalId) {
 
-        List<DocumentoAcogida> documentos = Collections.emptyList();
+        List<DocumentoAcogida> documentos = new ArrayList<>();
 
         if (animalId != null) {
             documentos = documentoAcogidaRepository.obtenerDocumentosPorAnimalId(animalId);
@@ -38,4 +38,5 @@ public class DocumentoAcogidaServiceImpl implements DocumentoAcogidaService {
 
         return documento;
     }
+
 }

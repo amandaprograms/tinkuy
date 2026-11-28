@@ -1,6 +1,8 @@
 package com.protectora.tinkuy.services;
 
+import com.protectora.tinkuy.exceptions.AlmacenamientoArchivoException;
 import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
+import com.protectora.tinkuy.exceptions.ValidacionException;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -13,19 +15,22 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 @Service
 public class ArchivosServiceImpl implements ArchivosService {
 
-    private static final DateTimeFormatter FORMATO_FECHA =
-            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS");
-
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmssSSS");
+    private static final Pattern PATRON_IMAGEN_ANIMAL = Pattern.compile("^\\d{8}-\\d{9}(?:-\\d+)?\\.(jpg|jpeg|png|webp)$");
     private static final Map<String, String> TIPOS_IMAGEN_PERMITIDOS = Map.of(
             "jpg", "image/jpeg",
             "jpeg", "image/jpeg",
@@ -33,39 +38,34 @@ public class ArchivosServiceImpl implements ArchivosService {
             "webp", "image/webp"
     );
 
-    private final Path rootImagenesLocation =
-            Paths.get("uploadFiles", "animals").toAbsolutePath().normalize();
+    private final Path rootImagenesLocation = Paths.get("uploadFiles", "animals").toAbsolutePath().normalize();
+    private final Path rootDocumentsLocation = rootImagenesLocation.resolve("documents").normalize();
 
-    private final Path rootDocumentsLocation =
-            rootImagenesLocation.resolve("documents").normalize();
 
     public ArchivosServiceImpl() {
+
         try {
             Files.createDirectories(rootImagenesLocation);
             Files.createDirectories(rootDocumentsLocation);
         } catch (IOException e) {
-            throw new RuntimeException(
-                    "No se pudieron inicializar las carpetas de almacenamiento", e);
+            throw new AlmacenamientoArchivoException("No se pudieron inicializar las carpetas de almacenamiento", e);
         }
     }
 
-    // ALMACENAMIENTO DE IMÁGENES
-
     @Override
-    public String almacenarImagen(MultipartFile file, Long id) {
+    public String almacenarImagen(MultipartFile file) {
 
         comprobarArchivoExiste(file);
         String nombreArchivo = comprobarNombreArchivoCorrecto(file);
 
         String extensionRaw = StringUtils.getFilenameExtension(nombreArchivo);
         if (extensionRaw == null || extensionRaw.isBlank()) {
-            throw new RuntimeException(
-                    "Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
+            throw new ValidacionException("Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
         }
 
         String extension = extensionRaw.toLowerCase(Locale.ROOT);
-
         String extensionSegura;
+
         switch (extension) {
             case "jpg":
                 extensionSegura = "jpg";
@@ -80,8 +80,7 @@ public class ArchivosServiceImpl implements ArchivosService {
                 extensionSegura = "webp";
                 break;
             default:
-                throw new RuntimeException(
-                        "Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
+                throw new ValidacionException("Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
         }
 
         comprobarTipoContenidoImagen(file, extensionSegura);
@@ -90,47 +89,84 @@ public class ArchivosServiceImpl implements ArchivosService {
         try (InputStream inputStream = file.getInputStream()) {
 
             Path baseReal = rootImagenesLocation.toRealPath();
-            String nombreBase = "animal-" + id + "-"
-                    + LocalDateTime.now().format(FORMATO_FECHA);
+            String nombreBase = LocalDateTime.now().format(FORMATO_FECHA);
 
             Path destino;
             String nombreGuardado;
+
             int contador = 0;
 
             do {
-                String sufijo = contador == 0 ? "" : "-" + contador;
+                String sufijo;
+
+                if (contador == 0) {
+                    sufijo = "";
+                } else {
+                    sufijo = "-" + contador;
+                }
+
                 nombreGuardado = nombreBase + sufijo + "." + extensionSegura;
 
                 Path nombreSeguro = Paths.get(nombreGuardado).getFileName();
                 if (nombreSeguro == null) {
-                    throw new RuntimeException("Nombre de imagen no válido");
+                    throw new ValidacionException("Nombre de imagen no válido");
                 }
 
                 destino = baseReal.resolve(nombreSeguro).normalize();
+
                 if (!baseReal.equals(destino.getParent()) || !destino.startsWith(baseReal)) {
-                    throw new RuntimeException("Ruta de imagen no válida");
+                    throw new ValidacionException("Ruta de imagen no válida");
                 }
 
                 contador++;
+
             } while (Files.exists(destino));
 
-            //noinspection JvmTaintAnalysis
             Files.copy(inputStream, destino);
 
             return nombreGuardado;
 
         } catch (IOException e) {
-            throw new RuntimeException("Error al guardar la imagen", e);
+            throw new AlmacenamientoArchivoException("Error al guardar la imagen", e);
         }
     }
 
-    // VALIDACIONES COMUNES
+    @Override
+    public void eliminarImagen(String nombreImagen) {
+
+        if (nombreImagen == null || nombreImagen.isBlank() || nombreImagen.contains("..") || nombreImagen.contains("/") || nombreImagen.contains("\\")) {
+            throw new ValidacionException("Nombre de imagen no válido");
+        }
+
+        try {
+            Path baseReal = rootImagenesLocation.toRealPath();
+            Path archivo = baseReal.resolve(nombreImagen).normalize();
+
+            if (!archivo.startsWith(baseReal) || !baseReal.equals(archivo.getParent())) {
+                throw new ValidacionException("Ruta de imagen no válida");
+            }
+
+            if (Files.exists(archivo)) {
+
+                Path archivoReal = archivo.toRealPath();
+
+                if (!archivoReal.startsWith(baseReal) || !Files.isRegularFile(archivoReal)) {
+                    throw new ValidacionException("El archivo no es una imagen válida");
+                }
+
+                Files.deleteIfExists(archivoReal);
+            }
+
+        } catch (IOException e) {
+            throw new AlmacenamientoArchivoException("No se pudo eliminar la imagen", e);
+        }
+    }
 
     @Override
     public void comprobarArchivoExiste(MultipartFile file) {
 
         if (file == null || file.isEmpty()) {
-            throw new RuntimeException("El archivo está vacío");
+            throw new ValidacionException("El archivo está vacío");
         }
     }
 
@@ -138,44 +174,31 @@ public class ArchivosServiceImpl implements ArchivosService {
     public String comprobarNombreArchivoCorrecto(MultipartFile file) {
 
         String originalFilename = file.getOriginalFilename();
+
         if (originalFilename == null || originalFilename.isBlank()) {
-            throw new RuntimeException("Nombre de archivo no válido");
+            throw new ValidacionException("Nombre de archivo no válido");
         }
 
         String nombreArchivo = StringUtils.cleanPath(originalFilename);
 
         if (nombreArchivo.isBlank() || nombreArchivo.contains("..")) {
-            throw new RuntimeException("Nombre de archivo no válido");
+            throw new ValidacionException("Nombre de archivo no válido");
         }
 
         return nombreArchivo;
     }
 
-    // VALIDACIONES ESPECÍFICAS DE IMÁGENES
-
-    private void comprobarExtensionImagen(String extension) {
-
-        if (!TIPOS_IMAGEN_PERMITIDOS.containsKey(extension)) {
-            throw new RuntimeException(
-                    "Formato no permitido. Utiliza JPG, JPEG, PNG o WebP");
-        }
-    }
-
-    private void comprobarTipoContenidoImagen(
-            MultipartFile file, String extension) {
+    private void comprobarTipoContenidoImagen(MultipartFile file, String extension) {
 
         String tipoEsperado = TIPOS_IMAGEN_PERMITIDOS.get(extension);
         String tipoRecibido = file.getContentType();
 
-        if (tipoRecibido == null
-                || !tipoEsperado.equalsIgnoreCase(tipoRecibido)) {
-            throw new RuntimeException(
-                    "El tipo de imagen no coincide con su extensión");
+        if (tipoRecibido == null || !tipoEsperado.equalsIgnoreCase(tipoRecibido)) {
+            throw new ValidacionException("El tipo de imagen no coincide con su extensión");
         }
     }
 
-    private void comprobarContenidoImagen(
-            MultipartFile file, String extension) {
+    private void comprobarContenidoImagen(MultipartFile file, String extension) {
 
         try (InputStream inputStream = file.getInputStream()) {
 
@@ -194,8 +217,7 @@ public class ArchivosServiceImpl implements ArchivosService {
                         && cabecera[11] == 'P';
 
                 if (!esWebp) {
-                    throw new RuntimeException(
-                            "El contenido del archivo no es una imagen WebP válida");
+                    throw new ValidacionException("El contenido del archivo no es una imagen WebP válida");
                 }
 
             } else {
@@ -203,77 +225,103 @@ public class ArchivosServiceImpl implements ArchivosService {
                 BufferedImage imagen = ImageIO.read(inputStream);
 
                 if (imagen == null) {
-                    throw new RuntimeException(
-                            "El contenido del archivo no es una imagen válida");
+                    throw new ValidacionException("El contenido del archivo no es una imagen válida");
                 }
             }
 
         } catch (IOException e) {
-            throw new RuntimeException(
-                    "No se pudo comprobar el contenido de la imagen", e);
+            throw new AlmacenamientoArchivoException("No se pudo comprobar el contenido de la imagen", e);
         }
     }
 
-    // CARGA DE IMÁGENES Y DOCUMENTOS
-
     @Override
     public Resource cargarImagen(String nombreImagen) {
-        return cargarRecurso(rootImagenesLocation, nombreImagen, "imagen");
+
+        Resource resource = cargarRecurso(rootImagenesLocation, nombreImagen, "imagen");
+        return resource;
     }
 
     @Override
     public Resource cargarDocumento(String nombreDocumento) {
-        return cargarRecurso(rootDocumentsLocation, nombreDocumento, "documento");
+
+        Resource resource = cargarRecurso(rootDocumentsLocation, nombreDocumento, "documento");
+        return resource;
     }
 
-    private Resource cargarRecurso(
-            Path carpeta, String nombreArchivo, String tipo) {
+    private Resource cargarRecurso(Path carpeta, String nombreArchivo, String tipo) {
 
-        if (nombreArchivo == null || nombreArchivo.isBlank()
-                || nombreArchivo.contains("..")
-                || nombreArchivo.contains("/")
-                || nombreArchivo.contains("\\")) {
+        if (nombreArchivo == null || nombreArchivo.isBlank() || nombreArchivo.contains("..") || nombreArchivo.contains("/") || nombreArchivo.contains("\\")) {
 
-            throw new RecursoNoEncontradoException(
-                    "El archivo solicitado no existe");
+            throw new RecursoNoEncontradoException("El archivo solicitado no existe");
         }
 
         Path baseReal;
+
         try {
             baseReal = carpeta.toRealPath();
         } catch (IOException e) {
-            throw new RecursoNoEncontradoException(
-                    "El " + tipo + " solicitado no existe o no se puede leer.");
+            throw new RecursoNoEncontradoException("El " + tipo + " solicitado no existe o no se puede leer.", e);
         }
 
         Path archivo = baseReal.resolve(nombreArchivo).normalize();
 
         if (!archivo.startsWith(baseReal) || !Files.isRegularFile(archivo)) {
-            throw new RecursoNoEncontradoException(
-                    "El archivo solicitado no existe.");
+            throw new RecursoNoEncontradoException("El archivo solicitado no existe.");
         }
 
         try {
             Path archivoReal = archivo.toRealPath();
+
             if (!archivoReal.startsWith(baseReal)) {
-                throw new RecursoNoEncontradoException(
-                        "El archivo solicitado no existe.");
+                throw new RecursoNoEncontradoException("El archivo solicitado no existe.");
             }
 
             Resource recurso = new UrlResource(archivoReal.toUri());
+
             if (recurso.exists() && recurso.isReadable()) {
                 return recurso;
             }
         } catch (MalformedURLException e) {
-            throw new RecursoNoEncontradoException(
-                    "No se pudo localizar el archivo solicitado.");
+            throw new RecursoNoEncontradoException("No se pudo localizar el archivo solicitado.", e);
         } catch (IOException e) {
-            throw new RecursoNoEncontradoException(
-                    "El " + tipo + " solicitado no existe o no se puede leer.");
+            throw new RecursoNoEncontradoException("El " + tipo + " solicitado no existe o no se puede leer.", e);
+        }
+        throw new RecursoNoEncontradoException("El " + tipo + " solicitado no existe o no se puede leer.");
+    }
+
+    @Override
+    public List<String> obtenerImagenesAntiguas(Instant fechaLimite) {
+
+        List<String> imagenesAntiguas = new ArrayList<>();
+
+        try {
+            Path baseReal = rootImagenesLocation.toRealPath();
+
+            try (Stream<Path> archivos = Files.list(baseReal)) {
+
+                Iterator<Path> iterador = archivos.iterator();
+
+                while (iterador.hasNext()) {
+
+                    Path archivo = iterador.next();
+                    String nombreArchivo = archivo.getFileName().toString();
+
+                    if (PATRON_IMAGEN_ANIMAL.matcher(nombreArchivo).matches() && Files.isRegularFile(archivo, LinkOption.NOFOLLOW_LINKS)) {
+
+                        FileTime fechaModificacion = Files.getLastModifiedTime(archivo, LinkOption.NOFOLLOW_LINKS);
+
+                        if (fechaModificacion.toInstant().isBefore(fechaLimite)) {
+                            imagenesAntiguas.add(nombreArchivo);
+                        }
+                    }
+                }
+            }
+
+        } catch (IOException e) {
+            throw new AlmacenamientoArchivoException("No se pudieron consultar las imágenes almacenadas", e);
         }
 
-        throw new RecursoNoEncontradoException(
-                "El " + tipo + " solicitado no existe o no se puede leer.");
+        return imagenesAntiguas;
     }
 
 }

@@ -7,7 +7,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum SituacionAnimalEnum {
 
-    DISPONIBLE("Disponible"),
+    DISPONIBLE_ADOPCION("Disponible para adopción"),
+    DISPONIBLE_ACOGIDA("Disponible para acogida"),
+    DISPONIBLE_ADOPCION_Y_ACOGIDA("Disponible total"),
     SOLICITADO("Solicitado"),
     EN_TRAMITE_ADOPCION("En trámite de adopción"),
     EN_REVISION_ADOPCION("En revisión de adopción"),

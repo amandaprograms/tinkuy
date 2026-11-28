@@ -16,6 +16,8 @@ public interface FichaAnimalService {
 
     List<FichaAnimal> obtenerResultadoFiltros(FiltrosAnimalesAdmin filtros);
 
+    FichaAnimal agregar(FichaAnimal fichaAnimal);
+
     String obtenerSituacionAnimal(FichaAnimal ficha);
 
     String obtenerSituacionAnimal(FichaAnimal ficha, Set<Long> animalesAdoptados, Set<Long> animalesEnAcogida, Map<Long, Solicitud> ultimasSolicitudesActivas);
@@ -29,5 +31,4 @@ public interface FichaAnimalService {
     Long obtenerTotalEnAdopcion();
 
     Long obtenerTotalAdoptados();
-
 }
