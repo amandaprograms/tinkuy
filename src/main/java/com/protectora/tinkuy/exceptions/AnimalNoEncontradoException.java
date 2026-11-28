@@ -1,8 +1,9 @@
 package com.protectora.tinkuy.exceptions;
 
-public class AnimalNoEncontradoException extends RuntimeException {
+public class AnimalNoEncontradoException extends RecursoNoEncontradoException {
 
-    public AnimalNoEncontradoException(String message) {
-        super(message);
+    public AnimalNoEncontradoException(String mensaje) {
+
+        super(mensaje);
     }
 }

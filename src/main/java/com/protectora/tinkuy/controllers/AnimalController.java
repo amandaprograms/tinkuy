@@ -12,7 +12,7 @@ public class AnimalController {
 
     private final AnimalService animalService;
 
-    private String rutaVista = "animales/";
+    private final String rutaVista = "animales/";
 
 //    @GetMapping("/")
 //    public String listarAnimalesBase(Model model) {

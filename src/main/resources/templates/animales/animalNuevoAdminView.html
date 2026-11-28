@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+        <div class="col overflow-x-hidden">
+            <main class="py-2 px-3 p-sm-4">
+                <header class="pb-4">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-3">
+                        <a class="texto-suave d-inline-flex align-items-center justify-content-center justify-content-sm-start gap-2 text-decoration-none fw-semibold w-100 p-3 p-sm-0 pb-2 pb-sm-0"
+                           th:href="@{/animales/}">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                            <span>Volver al listado</span>
+                        </a>
+
+                        <div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end">
+                            <a class="btn color-suave py-2 px-4 text-decoration-none text-center flex-fill flex-sm-grow-0"
+                               th:href="@{/animales/}">
+                                Cancelar
+                            </a>
+
+                            <button class="btn color-acento py-2 px-4 d-inline-flex align-items-center justify-content-center gap-2 flex-fill flex-sm-grow-0"
+                                    form="formularioNuevoAnimal"
+                                    type="submit">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: guardar(clase='icono-boton', color='currentColor')}"></th:block>
+                                <span>Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <form class="formulario-nuevo-animal"
+                      enctype="multipart/form-data"
+                      id="formularioNuevoAnimal"
+                      method="post"
+                      th:action="@{/animales/nuevo}"
+                      th:object="${animalCompletoDto}">
+
+                    <div class="alerta-problema small"
+                         role="alert"
+                         th:if="${#fields.hasGlobalErrors()}">
+                        <p class="small"
+                           th:each="error : ${#fields.globalErrors()}"
+                           th:text="${error}">
+                        </p>
+                    </div>
+
+                    <section aria-label="Datos generales y disponibilidad"
+                             class="row g-4 mb-4 align-items-stretch">
+
+                        <div class="col-12 col-xl-8 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: informacion(clase='icono-svg', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Datos generales</h2>
+                                </div>
+
+                                <div class="row g-3 small">
+                                    <div class="col-12 col-md-6">
+                                        <div>
+                                            <label class="form-label fw-semibold color-texto" for="nombre">
+                                                Nombre
+                                            </label>
+                                            <input class="form-control"
+                                                   id="nombre"
+                                                   placeholder="Ej. Merlín"
+                                                   th:field="*{nombre}"
+                                                   type="text">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <div>
+                                            <label class="form-label fw-semibold color-texto" for="numeroMicrochip">
+                                                Microchip
+                                            </label>
+                                            <input class="form-control"
+                                                   id="numeroMicrochip"
+                                                   placeholder="Número de chip"
+                                                   th:field="*{numeroMicrochip}"
+                                                   type="text">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <div>
+                                            <label class="form-label fw-semibold color-texto" for="especie">
+                                                Especie *
+                                            </label>
+                                            <select class="form-select"
+                                                    id="especie"
+                                                    th:classappend="${#fields.hasErrors('especieId')} ? ' campo-error' : ''"
+                                                    th:field="*{especieId}">
+                                                <option value="">Selecciona una especie</option>
+                                                <option th:attr="data-especie-perro=${esp.nombre == 'Perro'}"
+                                                        th:each="esp : ${especies}"
+                                                        th:text="${esp.nombre}"
+                                                        th:value="${esp.id}"></option>
+                                            </select>
+                                            <div class="mensaje-error-campo"
+                                                 id="errorEspecie"
+                                                 th:errors="*{especieId}"
+                                                 th:if="${#fields.hasErrors('especieId')}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <div>
+                                            <label class="form-label fw-semibold color-texto" for="raza">
+                                                Raza *
+                                            </label>
+                                            <select class="form-select"
+                                                    disabled
+                                                    id="raza"
+                                                    th:classappend="${#fields.hasErrors('razaId')} ? ' campo-error' : ''"
+                                                    th:field="*{razaId}">
+                                                <option value="">Selecciona primero una especie</option>
+                                                <option th:attr="data-especie-id=${raza.especie.id}"
+                                                        th:each="raza : ${razas}"
+                                                        th:text="${raza.nombre}"
+                                                        th:value="${raza.id}">
+                                                </option>
+                                            </select>
+                                            <div class="mensaje-error-campo"
+                                                 id="errorRaza"
+                                                 th:errors="*{razaId}"
+                                                 th:if="${#fields.hasErrors('razaId')}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <div>
+                                            <label class="form-label fw-semibold color-texto" for="sexo">
+                                                Sexo *
+                                            </label>
+                                            <select class="form-select"
+                                                    id="sexo"
+                                                    th:classappend="${#fields.hasErrors('sexo')} ? ' campo-error' : ''"
+                                                    th:field="*{sexo}">
+                                                <option value="">Selecciona el sexo</option>
+                                                <option th:each="s : ${sexos}"
+                                                        th:text="${s.etiqueta}"
+                                                        th:value="${s}"></option>
+                                            </select>
+                                            <div class="mensaje-error-campo"
+                                                 id="errorSexo"
+                                                 th:errors="*{sexo}"
+                                                 th:if="${#fields.hasErrors('sexo')}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <div>
+                                            <label class="form-label fw-semibold color-texto" for="tamano">
+                                                Tamaño *
+                                            </label>
+                                            <select class="form-select"
+                                                    id="tamano"
+                                                    th:classappend="${#fields.hasErrors('tamano')} ? ' campo-error' : ''"
+                                                    th:field="*{tamano}">
+                                                <option value="">Selecciona el tamaño</option>
+                                                <option th:each="t : ${tamanos}"
+                                                        th:text="${t.etiqueta}"
+                                                        th:value="${t}"></option>
+                                            </select>
+                                            <div class="mensaje-error-campo"
+                                                 id="errorTamano"
+                                                 th:errors="*{tamano}"
+                                                 th:if="${#fields.hasErrors('tamano')}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="fechaNacimientoVisible">
+                                            Fecha de nacimiento
+                                        </label>
+
+                                        <div th:replace="~{fragments/calendarioFecha :: campoFecha('fechaNacimiento','fechaNacimiento','hoy',null)}">
+
+                                        </div>
+
+                                        <div class="form-check form-switch mt-3">
+                                            <input class="form-check-input"
+                                                   disabled
+                                                   id="fechaNacimientoEstimada"
+                                                   th:field="*{fechaNacimientoEstimada}"
+                                                   type="checkbox">
+
+                                            <label class="form-check-label color-texto"
+                                                   for="fechaNacimientoEstimada">
+                                                Fecha de nacimiento estimada
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <div class="d-none" id="contenedorPpp">
+                                            <label class="form-label fw-semibold color-texto" for="ppp">
+                                                ¿Es considerado PPP?
+                                            </label>
+                                            <select class="form-select" id="ppp" th:field="*{ppp}">
+                                                <option value="">No consta</option>
+                                                <option value="true">Sí</option>
+                                                <option value="false">No</option>
+                                            </select>
+                                            <div class="form-text texto-suave">
+                                                Indica si está catalogado como PPP
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-xl-4">
+                            <div class="row g-4 h-100">
+
+                                <div class="col-12 col-lg-6 col-xl-12 d-flex">
+                                    <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 w-100">
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                            <h2 class="h6 fw-bold mb-0">Disponibilidad</h2>
+                                        </div>
+
+                                        <div class="d-flex flex-column gap-3">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input"
+                                                       id="disponibleAdopcion"
+                                                       th:field="*{disponibleAdopcion}"
+                                                       type="checkbox">
+                                                <label class="form-check-label color-texto"
+                                                       for="disponibleAdopcion">
+                                                    Disponible para adopción
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input"
+                                                       id="disponibleAcogida"
+                                                       th:field="*{disponibleAcogida}"
+                                                       type="checkbox">
+                                                <label class="form-check-label color-texto"
+                                                       for="disponibleAcogida">
+                                                    Disponible para acogida
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-lg-6 col-xl-12 d-flex">
+                                    <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 w-100 d-flex flex-column"
+                                         id="tarjetaUrgencia">
+                                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                                            <div class="d-flex align-items-center gap-2 fw-bold titulo-tarjeta">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: urgencia(clase='icono-svg', color='currentColor')}"></th:block>
+                                                <h2 class="h6 fw-bold mb-0">Caso urgente</h2>
+                                            </div>
+
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input"
+                                                       id="urgente"
+                                                       th:field="*{urgente}"
+                                                       type="checkbox">
+                                                <label class="visually-hidden" for="urgente">
+                                                    Marcar como urgente
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex flex-column gap-3 small" id="camposUrgencia">
+                                            <div>
+                                                <label class="form-label fw-semibold color-texto"
+                                                       for="motivoUrgencia">
+                                                    Motivo de urgencia
+                                                </label>
+                                                <select class="form-select"
+                                                        id="motivoUrgencia"
+                                                        th:classappend="${#fields.hasErrors('motivoUrgencia')} ? ' campo-error' : ''"
+                                                        th:field="*{motivoUrgencia}">
+                                                    <option value="">Selecciona un motivo</option>
+                                                    <option th:each="motivo : ${motivosUrgencia}"
+                                                            th:text="${motivo.etiqueta}"
+                                                            th:value="${motivo}"></option>
+                                                </select>
+                                                <div class="mensaje-error-campo"
+                                                     id="errorMotivoUrgencia"
+                                                     th:errors="*{motivoUrgencia}"
+                                                     th:if="${#fields.hasErrors('motivoUrgencia')}">
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label class="form-label fw-semibold color-texto"
+                                                       for="detalleUrgencia">
+                                                    Detalle
+                                                </label>
+                                                <textarea class="form-control"
+                                                          id="detalleUrgencia"
+                                                          placeholder="Explica brevemente por qué requiere atención o salida urgente..."
+                                                          rows="3"
+                                                          th:field="*{detalleUrgencia}"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </section>
+
+                    <section aria-label="Estado sanitario, compatibilidad, fotografías e historia"
+                             class="row g-4 mb-4 align-items-stretch">
+
+                        <div class="col-12 col-xl-8">
+                            <div class="row g-4">
+
+                                <div class="col-12 col-lg-6 d-flex flex-column">
+                                    <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: salud(clase='icono-svg', color='currentColor')}"></th:block>
+                                            <h2 class="h6 fw-bold mb-0">Estado sanitario</h2>
+                                        </div>
+
+                                        <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
+                                            <li class="d-flex justify-content-between align-items-center py-1">
+                                                <label class="d-inline-flex align-items-center gap-2 mb-0"
+                                                       for="esterilizado">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: tirita(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Esterilizado</span>
+                                                </label>
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="esterilizado"
+                                                        th:field="*{esterilizado}">
+                                                    <option value="">No consta</option>
+                                                    <option value="true">Sí</option>
+                                                    <option value="false">No</option>
+                                                </select>
+                                            </li>
+
+                                            <li class="d-flex justify-content-between align-items-center py-1">
+                                                <label class="d-inline-flex align-items-center gap-2 mb-0"
+                                                       for="desparasitadoInterno">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: pastilla(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Desparasitación interna</span>
+                                                </label>
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="desparasitadoInterno"
+                                                        th:field="*{desparasitadoInterno}">
+                                                    <option value="">No consta</option>
+                                                    <option value="true">Sí</option>
+                                                    <option value="false">No</option>
+                                                </select>
+                                            </li>
+
+                                            <li class="d-flex justify-content-between align-items-center py-1">
+                                                <label class="d-inline-flex align-items-center gap-2 mb-0"
+                                                       for="desparasitadoExterno">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: gota(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Desparasitación externa</span>
+                                                </label>
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="desparasitadoExterno"
+                                                        th:field="*{desparasitadoExterno}">
+                                                    <option value="">No consta</option>
+                                                    <option value="true">Sí</option>
+                                                    <option value="false">No</option>
+                                                </select>
+                                            </li>
+
+                                            <li class="d-flex justify-content-between align-items-center py-1">
+                                                <label class="d-inline-flex align-items-center gap-2 mb-0"
+                                                       for="vacunasAlDia">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: vacuna(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Vacunas al día</span>
+                                                </label>
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="vacunasAlDia"
+                                                        th:field="*{vacunasAlDia}">
+                                                    <option value="">No consta</option>
+                                                    <option value="true">Sí</option>
+                                                    <option value="false">No</option>
+                                                </select>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-lg-6 d-flex flex-column">
+                                    <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: compatibilidad(clase='icono-svg', color='currentColor')}"></th:block>
+                                            <h2 class="h6 fw-bold mb-0">Compatibilidad</h2>
+                                        </div>
+
+                                        <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
+                                            <li class="d-flex justify-content-between align-items-center py-1">
+                                                <label class="d-inline-flex align-items-center gap-2 mb-0"
+                                                       for="compatibilidadPerros">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: perro(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Perros</span>
+                                                </label>
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="compatibilidadPerros"
+                                                        th:field="*{compatibilidadPerros}">
+                                                    <option value="">Desconocida</option>
+                                                    <option value="true">Compatible</option>
+                                                    <option value="false">No compatible</option>
+                                                </select>
+                                            </li>
+
+                                            <li class="d-flex justify-content-between align-items-center py-1">
+                                                <label class="d-inline-flex align-items-center gap-2 mb-0"
+                                                       for="compatibilidadGatos">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: gato(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Gatos</span>
+                                                </label>
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="compatibilidadGatos"
+                                                        th:field="*{compatibilidadGatos}">
+                                                    <option value="">Desconocida</option>
+                                                    <option value="true">Compatible</option>
+                                                    <option value="false">No compatible</option>
+                                                </select>
+                                            </li>
+
+                                            <li class="d-flex justify-content-between align-items-center py-1">
+                                                <label class="d-inline-flex align-items-center gap-2 mb-0"
+                                                       for="compatibilidadNinos">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: nino(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Niños</span>
+                                                </label>
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="compatibilidadNinos"
+                                                        th:field="*{compatibilidadNinos}">
+                                                    <option value="">Desconocida</option>
+                                                    <option value="true">Compatible</option>
+                                                    <option value="false">No compatible</option>
+                                                </select>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 d-flex flex-column">
+                                    <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm d-flex flex-column h-100">
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: historia(clase='icono-svg', color='currentColor')}"></th:block>
+                                            <h2 class="h6 fw-bold mb-0">Historia</h2>
+                                        </div>
+
+                                        <div class="d-flex flex-column small">
+                                            <label class="visually-hidden" for="historia">
+                                                Historia del animal
+                                            </label>
+                                            <textarea class="form-control"
+                                                      id="historia"
+                                                      placeholder="Escribe aquí el rescate, carácter, necesidades especiales o historia del animal..."
+                                                      rows="5"
+                                                      th:field="*{historia}"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-xl-4 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: corazon(clase='icono-svg', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Galería de fotos</h2>
+                                </div>
+
+                                <div class="flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center p-4 rounded-3 border"
+                                     id="zonaArrastreFotos">
+                                    <p class="fw-semibold color-texto mb-1 small">
+                                        Selecciona o arrastra los archivos
+                                    </p>
+                                    <p class="texto-suave small mb-3">
+                                        Formatos admitidos: JPG, PNG o WEBP.
+                                        Podrás elegir la fotografía principal.
+                                    </p>
+
+                                    <label class="btn btn-sm color-sencillo px-3 py-2"
+                                           for="imagenesInput">
+                                        Elegir archivos
+                                    </label>
+
+                                    <input id="imagenPrincipal" name="imagenPrincipal" type="hidden" value="0">
+
+                                    <input accept="image/jpeg,image/png,image/webp"
+                                           class="d-none"
+                                           id="imagenesInput"
+                                           multiple
+                                           name="imagenesArchivos"
+                                           type="file">
+                                </div>
+
+                                <div class="alerta-problema small mt-3 mb-0 d-none"
+                                     id="avisoFotos"
+                                     role="alert">
+                                </div>
+
+                                <div class="d-flex gap-2 overflow-x-auto pt-3 d-none"
+                                     id="previsualizacionFotos"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="d-flex flex-row flex-sm-row justify-content-end gap-2 pt-2">
+                        <a class="btn color-suave py-2 px-4 text-decoration-none text-center flex-fill flex-sm-grow-0"
+                           th:href="@{/animales/}">
+                            Cancelar
+                        </a>
+
+                        <button class="btn color-acento py-2 px-4 d-inline-flex align-items-center justify-content-center gap-2 flex-fill flex-sm-grow-0"
+                                type="submit">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: guardar(clase='icono-boton', color='currentColor')}"></th:block>
+                            <span>Guardar</span>
+                        </button>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/calendario-fecha.js}"></script>
+<script th:src="@{/js/animales-nuevo-admin.js}"></script>
+<script th:src="@{/js/selector-fotos-nuevo-admin.js}"></script>
+<script th:src="@{/js/validacion-formulario-animal.js}"></script>
+
+</body>
+</html>

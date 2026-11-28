@@ -1,3 +1,5 @@
+/* VARIABLES Y PALETA DE COLORES */
+
 :root {
     --color-principal: #47B1B3;
     --color-principal-claro: #A4D9DA;
@@ -32,14 +34,20 @@
     --color-violeta: #594875;
     --color-violeta-claro: #F0ECF5;
 
-    --color-amarillo-claro: #F5EDDA;
     --color-amarillo: #80652B;
+    --color-amarillo-claro: #F5EDDA;
 
-    --color-rosa-claro: #F3E3E9;
     --color-rosa: #873B55;
+    --color-rosa-claro: #F3E3E9;
 
     --color-turquesa: #286663;
     --color-turquesa-claro: #E0F1EF;
+
+    --color-oliva: #829447;
+    --color-oliva-claro: #EDF2D5;
+
+    --color-salvia: #66875A;
+    --color-salvia-claro: #EAF0E6;
 }
 
 
@@ -170,6 +178,27 @@ div.filtros-admin {
 }
 
 
+/* MODAL GALERÍA */
+
+.modal-galeria {
+    background-color: var(--color-claro);
+    color: var(--color-texto);
+    border: 0.0625rem solid var(--color-gris-claro);
+}
+
+.modal-galeria .modal-header {
+    border-bottom-color: var(--color-gris-claro);
+}
+
+.modal-galeria .modal-title {
+    color: var(--color-texto);
+}
+
+.modal-galeria .btn-close {
+    filter: none;
+}
+
+
 /* BOTONES Y COLORES */
 
 .error {
@@ -223,7 +252,6 @@ button.color-acento:hover {
     border: 0.0625rem solid var(--color-gris);
 }
 
-
 .color-sencillo:hover {
     color: var(--color-texto);
     border: 0.0625rem solid var(--color-gris);
@@ -257,6 +285,10 @@ button.color-acento:hover {
     background-color: var(--color-claro);
 }
 
+.borde-principal-oscuro {
+    border: 2px solid var(--color-principal-oscuro);
+}
+
 .botones-accion,
 .botones-accion-eliminar {
     background-color: var(--color-gris-claro);
@@ -273,6 +305,9 @@ button.color-acento:hover {
 .borde-controles-form {
     border: 0.0625rem solid var(--color-gris);
 }
+
+
+/* TARJETAS, FICHA E HISTORIAL */
 
 .tarjeta-estandar {
     background-color: var(--color-claro);
@@ -332,26 +367,6 @@ button.color-acento:hover {
 
 .punto-estancia-otro {
     background-color: var(--color-gris-oscuro);
-}
-
-/* MODAL GALERÍA */
-
-.modal-galeria {
-    background-color: var(--color-claro);
-    color: var(--color-texto);
-    border: 0.0625rem solid var(--color-gris-claro);
-}
-
-.modal-galeria .modal-header {
-    border-bottom-color: var(--color-gris-claro);
-}
-
-.modal-galeria .modal-title {
-    color: var(--color-texto);
-}
-
-.modal-galeria .btn-close {
-    filter: none;
 }
 
 
@@ -415,6 +430,7 @@ button.color-acento:hover {
 /*.icono-rotado {*/
 /*    transform: rotate(180deg);*/
 /*}*/
+
 
 /* BADGES */
 
@@ -490,6 +506,18 @@ button.color-acento:hover {
     border: 0.0625rem solid var(--color-turquesa-claro);
 }
 
+.badge-oliva {
+    background-color: var(--color-gris-claro);
+    color: var(--color-oliva);
+    border: 0.0625rem solid var(--color-oliva-claro);
+}
+
+.badge-salvia {
+    background-color: var(--color-gris-claro);
+    color: var(--color-salvia);
+    border: 0.0625rem solid var(--color-salvia-claro);
+}
+
 
 /* FORMULARIOS */
 
@@ -526,6 +554,160 @@ button.color-acento:hover {
 .form-switch .form-check-input:checked:disabled {
     background-color: #9E1B4A !important;
     border-color: #9E1B4A !important;
+}
+
+.formulario-nuevo-animal .form-select:disabled,
+.formulario-nuevo-animal .form-control:disabled {
+    color: var(--color-gris) !important;
+    background-color: var(--color-gris-claro) !important;
+    opacity: 1;
+}
+
+.formulario-nuevo-animal .form-control::placeholder {
+    color: var(--color-gris);
+    opacity: 1;
+}
+
+.zona-arrastre-activa {
+    background-color: var(--color-principal-claro) !important;
+    border-color: var(--color-principal-oscuro) !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.alerta-problema {
+    color: var(--color-acento);
+    background-color: var(--color-acento-muy-claro);
+    border: 1px solid var(--color-acento-claro);
+    font-size: 0.8rem;
+    border-radius: 8px;
+    padding: 0.8rem;
+}
+
+.campo-error {
+    border: 1px solid var(--color-acento) !important;
+}
+
+.mensaje-error-campo {
+    color: var(--color-acento);
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+
+/* CALENDARIO DEL CAMPO FECHA */
+
+[data-calendario] > [data-calendario-boton] {
+    top: 0 !important;
+    transform: none !important;
+    height: 2.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.calendario-fecha {
+    z-index: 1050;
+    min-width: 290px;
+    border-color: var(--color-gris) !important;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.calendario-fecha h2 {
+    color: var(--color-gris-oscuro);
+    font-size: 1rem;
+}
+
+.calendario-fecha [data-calendario-anterior],
+.calendario-fecha [data-calendario-siguiente] {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    color: var(--color-gris-oscuro);
+}
+
+.calendario-fecha [data-calendario-anterior]:hover,
+.calendario-fecha [data-calendario-siguiente]:hover {
+    background-color: var(--color-gris-claro);
+}
+
+.calendario-fecha button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.calendario-fecha button:focus-visible {
+    outline: 2px solid var(--color-principal);
+    outline-offset: 2px;
+}
+
+.calendario-fecha thead th {
+    color: var(--color-gris-oscuro);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding-bottom: 0.5rem;
+}
+
+.calendario-fecha tbody td {
+    padding: 2px;
+}
+
+.dia-calendario {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-gris-oscuro);
+    font-size: 0.85rem;
+    transition: background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.dia-calendario:not(:disabled):hover {
+    background-color: var(--color-principal-claro);
+    color: var(--color-gris-oscuro);
+}
+
+.dia-calendario-otro-mes {
+    color: var(--color-gris);
+}
+
+.dia-calendario[aria-current="date"]:not(.dia-calendario-seleccionado) {
+    border-color: var(--color-principal);
+    color: var(--color-principal-oscuro);
+}
+
+.dia-calendario-seleccionado[aria-current="date"] {
+    background-color: var(--color-principal);
+    border-color: var(--color-principal);
+    color: var(--color-claro);
+}
+
+.dia-calendario-seleccionado {
+    background-color: var(--color-principal);
+    color: var(--color-claro);
+    font-weight: 600;
+}
+
+.dia-calendario-seleccionado:not(:disabled):hover {
+    background-color: var(--color-principal);
+    color: var(--color-claro);
+}
+
+.dia-calendario-activo:not(.dia-calendario-seleccionado) {
+    outline: 2px solid var(--color-principal);
+    outline-offset: 1px;
+}
+
+.dia-calendario:disabled {
+    color: var(--color-gris);
+    cursor: not-allowed;
 }
 
 
@@ -567,7 +749,6 @@ button.color-acento:hover {
     white-space: nowrap;
     vertical-align: middle;
 }
-
 
 /* Cabecera */
 
@@ -679,16 +860,13 @@ button.color-acento:hover {
     border-bottom: 0;
 }
 
-
 .datatable-wrapper .datatable-table > tbody > tr > td:first-child {
     padding-left: 1.25rem !important;
 }
 
-
 .datatable-wrapper .datatable-table > tbody > tr > td:last-child {
     padding-right: 1.25rem !important;
 }
-
 
 /* Tabla Animales en Admin */
 
@@ -707,7 +885,6 @@ button.color-acento:hover {
     min-width: 10.625rem;
     white-space: nowrap;
 }
-
 
 /* Paginación */
 
@@ -793,14 +970,28 @@ button.color-acento:hover {
     visibility: visible !important;
 }
 
-
-/* PIE DE TABLA */
+/* Pie de tabla */
 
 .datatable-bottom .datatable-dropdown,
 .datatable-bottom .datatable-info,
 .datatable-bottom .datatable-pagination {
     margin: 0;
     padding: 0;
+}
+
+.datatable-wrapper .datatable-bottom {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.datatable-wrapper .datatable-bottom .datatable-dropdown {
+    padding-left: 0 !important;
+}
+
+.datatable-wrapper .datatable-bottom .datatable-info {
+    padding-right: 0 !important;
 }
 
 .custom-dt-text,
@@ -810,8 +1001,7 @@ button.color-acento:hover {
     font-family: inherit;
 }
 
-
-/* CARGA Y TRANSICIONES */
+/* Carga y transiciones */
 
 .cargando-tabla tbody tr {
     opacity: 0 !important;
@@ -822,11 +1012,77 @@ button.color-acento:hover {
     transition: opacity 0.05s ease-in-out;
 }
 
+/* Evitar destello blanco al cargar la tabla */
 
-/* RESPONSIVE */
+.cargando-tabla table > thead,
+.datatable-wrapper .datatable-table > thead {
+    background-color: var(--color-beige-oscuro) !important;
+}
+
+.cargando-tabla table > thead > tr > th,
+.datatable-wrapper .datatable-table > thead > tr > th,
+.datatable-wrapper .datatable-table > thead > tr > th .datatable-sorter {
+    background-color: var(--color-beige-oscuro) !important;
+    background: var(--color-beige-oscuro) !important;
+}
+
+.cargando-tabla table {
+    visibility: visible;
+}
+
+.cargando-tabla table > thead > tr > th {
+    background-color: var(--color-beige-oscuro) !important;
+}
+
+/* ICONOS */
+
+.icono-svg,
+.icono-tarjeta {
+    display: block;
+    flex-shrink: 0;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.icono-svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.icono-tarjeta {
+    width: clamp(3rem, 2.5rem + 1vw, 4rem);
+    height: clamp(3rem, 2.5rem + 1vw, 4rem);
+}
+
+.icono-menu {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.icono-tabla {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.icono-mini {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.icono-boton {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.icono-boton-texto {
+    width: 1.15rem;
+    height: 1.15rem;
+    position: relative;
+    top: 0.125rem;
+}
+
+/* Responsive */
 
 @media (max-width: 48rem) {
-
     .datatable-wrapper .datatable-table {
         width: max-content !important;
         min-width: 100%;
@@ -843,47 +1099,4 @@ button.color-acento:hover {
     .datatable-bottom .datatable-pagination {
         justify-content: center;
     }
-}
-
-/* EVITAR DESTELLO BLANCO AL CARGAR LA TABLA */
-
-/* Cabecera original y tabla generada */
-
-.cargando-tabla table > thead,
-.datatable-wrapper .datatable-table > thead {
-    background-color: var(--color-beige-oscuro) !important;
-}
-
-.cargando-tabla table > thead > tr > th,
-.datatable-wrapper .datatable-table > thead > tr > th,
-.datatable-wrapper .datatable-table > thead > tr > th .datatable-sorter {
-    background-color: var(--color-beige-oscuro) !important;
-    background: var(--color-beige-oscuro) !important;
-}
-
-/* Mantener el color durante la inicialización */
-
-.cargando-tabla table {
-    visibility: visible;
-}
-
-.cargando-tabla table > thead > tr > th {
-    background-color: var(--color-beige-oscuro) !important;
-}
-
-/* Tabla */
-
-.datatable-wrapper .datatable-bottom {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-}
-
-.datatable-wrapper .datatable-bottom .datatable-dropdown {
-    padding-left: 0 !important;
-}
-
-.datatable-wrapper .datatable-bottom .datatable-info {
-    padding-right: 0 !important;
 }

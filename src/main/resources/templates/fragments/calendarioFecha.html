@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="campoFecha(id, campo, fechaMaxima, fechaMinima)">
+
+    <div class="position-relative" data-calendario>
+
+        <input autocomplete="off"
+               class="form-control pe-5"
+               data-calendario-campo
+               inputmode="numeric"
+               placeholder="dd/mm/aaaa"
+               th:attr="aria-describedby=${id + 'Ayuda'}"
+               th:id="${id + 'Visible'}"
+               type="text">
+
+        <input data-calendario-valor
+               th:attr="data-fecha-maxima=${fechaMaxima},
+                        data-fecha-minima=${fechaMinima}"
+               th:field="*{__${campo}__}"
+               type="hidden">
+
+        <button class="btn position-absolute top-50 end-0 translate-middle-y me-2 p-0"
+                data-calendario-boton
+                th:attr="aria-controls=${id + 'Calendario'},
+                         aria-expanded='false',
+                         aria-haspopup='dialog',
+                         aria-label='Abrir calendario'"
+                th:id="${id + 'Boton'}"
+                type="button">
+            <th:block
+                    th:replace="~{fragments/iconos :: calendarioCampo(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+        </button>
+
+        <div aria-label="Calendario"
+             class="calendario-fecha d-none position-absolute bg-white border rounded-3 shadow p-3"
+             role="dialog"
+             th:id="${id + 'Calendario'}">
+
+            <div class="d-flex align-items-center justify-content-between gap-2">
+
+                <button aria-label="Mes anterior"
+                        class="btn btn-outline-secondary btn-sm"
+                        data-calendario-anterior
+                        type="button">
+                    <th:block
+                            th:replace="~{fragments/iconos :: anterior(clase='icono-svg', color='currentColor')}"></th:block>
+                </button>
+
+                <h2 class="h6 fw-semibold text-capitalize mb-0"
+                    data-calendario-mes
+                    th:id="${id + 'Mes'}"></h2>
+
+                <button aria-label="Mes siguiente"
+                        class="btn btn-outline-secondary btn-sm"
+                        data-calendario-siguiente
+                        type="button">
+                    <th:block
+                            th:replace="~{fragments/iconos :: siguiente(clase='icono-svg',color='currentColor')}"></th:block>
+                </button>
+
+            </div>
+
+            <table class="table table-sm table-borderless text-center align-middle mb-0 mt-2"
+                   role="presentation">
+                <thead aria-hidden="true">
+                <tr>
+                    <th abbr="Lunes" scope="col">L</th>
+                    <th abbr="Martes" scope="col">M</th>
+                    <th abbr="Miércoles" scope="col">X</th>
+                    <th abbr="Jueves" scope="col">J</th>
+                    <th abbr="Viernes" scope="col">V</th>
+                    <th abbr="Sábado" scope="col">S</th>
+                    <th abbr="Domingo" scope="col">D</th>
+                </tr>
+                </thead>
+
+                <tbody data-calendario-dias></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <small class="texto-suave" th:id="${id + 'Ayuda'}">
+        Introduce la fecha en formato día/mes/año
+    </small>
+
+</div>
+
+</body>
+</html>
