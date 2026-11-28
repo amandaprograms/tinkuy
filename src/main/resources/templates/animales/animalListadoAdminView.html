@@ -13,10 +13,10 @@
 
                 <header class="pb-4">
                     <div class="row align-items-center g-3">
-                        <div class="col-12 col-sm-auto me-auto text-center text-sm-start p-3 p-sm-2">
-                            <span class="h2">Gestión de animales</span>
+                        <div class="col-12 col-lg-auto me-lg-auto text-center text-lg-start p-3 p-lg-2">
+                            <span class="h2 color-texto fw-bold">Gestión de animales</span>
                         </div>
-                        <div class="col-12 col-sm-auto d-flex justify-content-sm-end gap-2">
+                        <div class="col-12 col-lg-auto d-flex justify-content-center justify-content-lg-end gap-2">
                             <button aria-controls="seccionEstadisticas"
                                     aria-expanded="true"
                                     class="btn color-suave w-100 w-sm-auto py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
@@ -61,7 +61,7 @@
                                 <div class="fw-bold h4 mb-0"
                                      th:text="${estadisticas.totalAnimalesRegistrados}">0
                                 </div>
-                                <div class="small texto-suave">Animales registrados</div>
+                                <div class="small texto-suave">Registrados</div>
                             </div>
                         </div>
                     </div>
@@ -225,7 +225,7 @@
                                             <option value="">Todos</option>
                                             <option value="true">Sí</option>
                                             <option value="false">No</option>
-                                            <option value="DESCONOCIDO">Desconocido</option>
+                                            <option value="desconocido">Desconocido</option>
                                         </select>
                                     </div>
 
@@ -258,17 +258,13 @@
                                     </div>
 
                                     <div class="col-6 col-md-4 col-xxl-2">
-                                        <label class="form-label small texto-suave fw-semibold mb-1 d-block"
-                                               for="ppp">
-                                            Sólo PPP
-                                        </label>
-                                        <div class="form-check form-switch ps-0 mb-1 d-flex align-items-center switch-admin">
-                                            <input class="form-check-input ms-0 switch-admin-cursor"
-                                                   id="ppp"
-                                                   role="switch"
-                                                   th:field="*{ppp}"
-                                                   type="checkbox">
-                                        </div>
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="ppp">PPP</label>
+                                        <select class="form-select filtros-admin" id="ppp" th:field="*{ppp}">
+                                            <option value="">Todos</option>
+                                            <option value="true">Sí</option>
+                                            <option value="false">No</option>
+                                        </select>
                                     </div>
 
                                     <div class="col-6 col-md-4 col-xxl-2">
@@ -397,21 +393,24 @@
                                                     th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
                                         </span>
                                     </div>
-                                    <span class="texto-muy-suave"
-                                          th:if="${animal.esterilizado == null}">-</span>
+                                    <span th:if="${animal.esterilizado == null}">-</span>
                                 </td>
 
                                 <td th:text="${animal.especie}"></td>
 
                                 <td>
                                     <div class="d-flex justify-content-center"
-                                         th:if="${animal.ppp != null}">
+                                         th:if="${animal.especie == 'Perro' and animal.ppp != null}">
                                         <span class="badge"
                                               th:classappend="${animal.ppp} ? 'badge-naranja' : 'badge-suave'"
-                                              th:text="${animal.ppp} ? 'Sí' : 'No'"></span>
+                                              th:text="${animal.ppp} ? 'Sí' : 'No'">
+                                        </span>
                                     </div>
-                                    <span class="texto-muy-suave"
-                                          th:if="${animal.ppp == null}">-</span>
+
+                                    <div class="d-flex justify-content-center"
+                                         th:unless="${animal.especie == 'Perro' and animal.ppp != null}">
+                                        <span>-</span>
+                                    </div>
                                 </td>
 
                                 <td>
@@ -430,12 +429,9 @@
                                 </td>
 
                                 <td>
-                                    <span class="badge"
-                                          th:classappend="${animal.situacion == 'Disponible' ? 'badge-verde' : animal.situacion == 'Solicitado' ? 'badge-azul' : (animal.situacion == 'En revisión de adopción' or animal.situacion == 'En revisión de acogida') ? 'badge-violeta' : (animal.situacion == 'En trámite de adopción' or animal.situacion == 'En trámite de acogida') ? 'badge-amarillo' : animal.situacion == 'En acogida' ? 'badge-rosa' : animal.situacion == 'Adoptado' ? 'badge-turquesa' : 'badge-suave'}"
-                                          th:if="${animal.situacion != null and !#strings.isEmpty(animal.situacion)}"
-                                          th:text="${animal.situacion}"></span>
-                                    <span class="texto-muy-suave"
-                                          th:unless="${animal.situacion != null and !#strings.isEmpty(animal.situacion)}">-</span>
+                                    <th:block
+                                            th:replace="~{fragments/badgesEstilo :: situacion(valor=${animal.situacion})}">
+                                    </th:block>
                                 </td>
 
                                 <td>
@@ -476,10 +472,8 @@
     </div>
 </div>
 
-<script th:src="@{/webjars/simple-datatables/10.2.0/dist/umd/simple-datatables.js}"></script>
-<script th:src="@{/js/datatable-config.js}"></script>
+<th:block th:replace="~{fragments/datatable :: datatable}"></th:block>
 <script th:src="@{/js/animales-listado-admin.js}"></script>
-<script th:src="@{/js/filtros-admin.js}"></script>
-<script th:src="@{/js/estadisticas-admin.js}"></script>
+<script th:src="@{/js/paneles-listado-admin.js}"></script>
 </body>
 </html>
