@@ -2,9 +2,59 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Adoptados (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="64" th:class="${clase}" th:fragment="adoptados(clase)" viewBox="0 0 64 64"
-     width="64">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="inicio(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M3 11.2 12 4.6l9 6.6"/>
+    <path d="M5.5 9.8V19a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 18.5 19V9.8"/>
+    <path d="M12 16.8l-2.3-2.2a1.6 1.6 0 0 1 2.2-2.2l.1.1.1-.1a1.6 1.6 0 0 1 2.2 2.2l-2.3 2.2Z"
+          stroke-width="1.8"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="1.75" th:class="${clase}" th:fragment="animales_menu(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <ellipse cx="7.2" cy="11.4" rx="1.4" ry="1.9" transform="rotate(-14 7.2 11.4)"/>
+    <ellipse cx="10.3" cy="8.4" rx="1.4" ry="1.9" transform="rotate(-5 10.3 8.4)"/>
+    <ellipse cx="13.7" cy="8.4" rx="1.4" ry="1.9" transform="rotate(5 13.7 8.4)"/>
+    <ellipse cx="16.8" cy="11.4" rx="1.4" ry="1.9" transform="rotate(14 16.8 11.4)"/>
+    <path d="M7.6 16.4c0-2 2-3.5 4.4-3.5s4.4 1.5 4.4 3.5c0 1.6-1.2 2.8-2.7 2.8-.6 0-1.1-.3-1.7-.3s-1.1.3-1.7.3c-1.5 0-2.7-1.2-2.7-2.8z"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="anuncios_menu(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="14.4" rx="2.2" width="12.8" x="5.6" y="5.8"/>
+    <circle cx="12" cy="4.4" r="1.4"/>
+    <path d="M12 5.8v1.6"/>
+    <path d="M8.8 11.4h6.4"/>
+    <path d="M8.8 15h4.2"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="personas_menu(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <circle cx="12" cy="9.6" r="3.3"/>
+    <path d="M6 19.6c.4-3.1 2.8-4.8 6-4.8s5.6 1.7 6 4.8c0 .4-.3.7-.7.7H6.7c-.4 0-.7-.3-.7-.7z"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="usuarios_menu(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <circle cx="12" cy="10.2" r="2.7"/>
+    <path d="M6.9 17.6c.6-2.2 2.5-2.7 5.1-2.7s4.5.5 5.1 2.7"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="solicitudes_menu(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M14.2 4.5H7.8A1.3 1.3 0 0 0 6.5 5.8v12.4a1.3 1.3 0 0 0 1.3 1.3h8.4a1.3 1.3 0 0 0 1.3-1.3V7.8l-3.3-3.3z"/>
+    <path d="M14.2 4.5v3.3h3.3"/>
+    <path d="m10 14.5 1.4 1.4 2.8-3.1" stroke-width="1.8"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="adoptados(clase)" viewBox="0 0 64 64">
     <circle cx="32" cy="32" fill="#E6F1DF" r="32"/>
     <g fill="none" stroke="#4E9650" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
        transform="translate(16 16) scale(1.3333)">
@@ -12,27 +62,8 @@
     </g>
 </svg>
 
-<!-- Agregar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="agregar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M12 5v14M5 12h14"/>
-</svg>
-
-<!-- Animales (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="animales(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <circle cx="5.8" cy="10.3" r="2.1"/>
-    <circle cx="10" cy="5.8" r="2.1"/>
-    <circle cx="14" cy="5.8" r="2.1"/>
-    <circle cx="18.2" cy="10.3" r="2.1"/>
-    <path d="M12 12.2c-3.2 0-6 3.6-6 6 0 1.7 1.3 2.6 2.8 2.6 1.2 0 2-.6 3.2-.6s2 .6 3.2.6c1.5 0 2.8-.9 2.8-2.6 0-2.4-2.8-6-6-6z"/>
-</svg>
-
-<!-- Animales registrados (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="64" th:class="${clase}" th:fragment="animales_registrados(clase)"
-     viewBox="0 0 64 64" width="64">
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="animales_registrados(clase)"
+     viewBox="0 0 64 64">
     <circle cx="32" cy="32" fill="#DDF1F1" r="32"/>
     <g fill="none" stroke="#2B7E80" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
        transform="translate(16 16) scale(1.3333)">
@@ -47,48 +78,7 @@
     </g>
 </svg>
 
-<!-- Anuncios (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="anuncios(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M3.5 10.2v3.6a1 1 0 0 0 1 1h2.7l8.3 3.9V5.3L7.2 9.2H4.5a1 1 0 0 0-1 1z"/>
-    <path d="M19.2 9.3a4.3 4.3 0 0 1 0 5.4"/>
-    <path d="M7.4 15l1.1 4.4a1 1 0 0 0 .8.8h1.3a1 1 0 0 0 1-1.2l-.7-3"/>
-</svg>
-
-<!-- Check (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="#2B7375" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="check(clase)" viewBox="0 0 24 24" width="24">
-    <path d="M4.5 12.5l5 5 10-11"/>
-</svg>
-
-<!-- Cross (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="#9E1B4A" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="cross(clase)" viewBox="0 0 24 24" width="24">
-    <path d="M6 6l12 12M18 6L6 18"/>
-</svg>
-
-<!-- Editar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="editar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M4 20l.9-4.1L16.2 4.6a2.2 2.2 0 0 1 3.1 3.1L8 19z"/>
-    <path d="M14.5 6.4l3.1 3.1"/>
-</svg>
-
-<!-- Eliminar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="eliminar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M4 7h16"/>
-    <path d="M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7"/>
-    <path d="M6.2 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.4h6.8a1.5 1.5 0 0 0 1.5-1.4L17.8 7"/>
-    <path d="M10 11v6M14 11v6"/>
-</svg>
-
-<!-- En adopción (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="64" th:class="${clase}" th:fragment="en_adopcion(clase)" viewBox="0 0 64 64"
-     width="64">
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="en_adopcion(clase)" viewBox="0 0 64 64">
     <circle cx="32" cy="32" fill="#F8E8DA" r="32"/>
     <g fill="none" stroke="#CC6A2C" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
        transform="translate(16 16) scale(1.3333)">
@@ -98,9 +88,7 @@
     </g>
 </svg>
 
-<!-- Urgentes (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="64" th:class="${clase}" th:fragment="urgentes(clase)" viewBox="0 0 64 64"
-     width="64">
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="urgentes(clase)" viewBox="0 0 64 64">
     <circle cx="32" cy="32" fill="#F8E3EA" r="32"/>
     <g fill="none" stroke="#B32250" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
        transform="translate(16 16) scale(1.3333)">
@@ -110,173 +98,195 @@
     </g>
 </svg>
 
-<!-- Personas (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="personas(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <circle cx="12" cy="8" r="4"/>
-    <path d="M4.5 20.5c.5-4 3.5-6.3 7.5-6.3s7 2.3 7.5 6.3"/>
+<svg aria-hidden="true"
+     fill="none"
+     th:class="${clase}"
+     th:fragment="error(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''"
+     viewBox="0 0 64 64">
+    <g fill="none"
+       stroke="currentColor"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       stroke-width="2.4">
+        <circle cx="32" cy="32" r="29"/>
+        <path d="M32 17.5v13.5"/>
+        <path d="M32 40.5h.01" stroke-width="3"/>
+    </g>
 </svg>
 
-<!-- Usuarios (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="usuarios(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M2.2 12S5.6 5.5 12 5.5 21.8 12 21.8 12 18.4 18.5 12 18.5 2.2 12 2.2 12z"/>
-    <circle cx="12" cy="12" r="3"/>
+<svg aria-hidden="true"
+     fill="none"
+     th:class="${clase}"
+     th:fragment="menu(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''"
+     viewBox="0 0 24 24">
+    <g stroke="currentColor"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       stroke-width="2">
+        <path d="M3 6h18"/>
+        <path d="M3 12h18"/>
+        <path d="M3 18h18"/>
+    </g>
 </svg>
 
-<!-- Solicitudes (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="solicitudes(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/>
-    <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
-    <path d="M9 14.5l2 2 4-4.2"/>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="agregar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
 </svg>
 
-<!-- Calendario (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="calendario(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <rect height="18" rx="2" ry="2" width="18" x="3" y="4"/>
-    <path d="M16 2v4M8 2v4M3 10h18"/>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="editar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M4 20l.9-4.1L16.2 4.6a2.2 2.2 0 0 1 3.1 3.1L8 19z"/>
+    <path d="M14.5 6.4l3.1 3.1"/>
 </svg>
 
-<!-- Informes (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="informes(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-    <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="eliminar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M4 7h16"/>
+    <path d="M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7"/>
+    <path d="M6.2 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.4h6.8a1.5 1.5 0 0 0 1.5-1.4L17.8 7"/>
+    <path d="M10 11v6M14 11v6"/>
 </svg>
 
-<!-- Sexo indeterminado (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="indeterminado(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <circle cx="10" cy="12.5" r="4.5"/>
-    <path d="m13.2 9.3 5.4-5.4"/>
-    <path d="M15.4 3.9h3.2v3.2"/>
-    <path d="M10 17v5.2"/>
-    <path d="M7.6 19.6h4.8"/>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2"
+     th:class="${clase}" th:fragment="guardar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''"
+     viewBox="0 0 24 24">
+    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+    <path d="M17 21v-8H7v8"/>
+    <path d="M7 3v5h8V3"/>
 </svg>
 
-<!-- Hembra (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="#9E1B4A" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="hembra(clase)" viewBox="0 0 24 24" width="24">
-    <circle cx="12" cy="9" r="6"/>
-    <path d="M12 15v7M9 19h6"/>
+<svg aria-hidden="true" fill="none" stroke="#2B7375" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="check(clase)" viewBox="0 0 24 24">
+    <path d="M4.5 12.5l5 5 10-11"/>
 </svg>
 
-<!-- Macho (Color fijo original) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="#2B7375" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="macho(clase)" viewBox="0 0 24 24" width="24">
-    <circle cx="10" cy="14" r="6"/>
-    <path d="M14.2 9.8L20 4M15 4h5v5"/>
+<svg aria-hidden="true" fill="none" stroke="#9E1B4A" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="cross(clase)" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6L6 18"/>
 </svg>
 
-<!-- Ver ficha (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="ver_ficha(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M2.2 12S5.6 5.5 12 5.5 21.8 12 21.8 12 18.4 18.5 12 18.5 2.2 12 2.2 12z"/>
     <circle cx="12" cy="12" r="3"/>
 </svg>
 
-<!-- Buscar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="buscar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <circle cx="11" cy="11" r="7"/>
-    <path d="M20 20l-4-4"/>
-</svg>
-
-<!-- Desplegar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="desplegar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M6 9l6 6 6-6"/>
-</svg>
-
-<!-- Plegar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="plegar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M6 15l6-6 6 6"/>
-</svg>
-
-<!-- Filtrar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="filtrar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M3 5h18l-7 8v6l-4 2v-8z"/>
-</svg>
-
-<!-- Filtros (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="filtros(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M4 7h16M4 17h16"/>
-    <circle cx="15" cy="7" r="2.5"/>
-    <circle cx="9" cy="17" r="2.5"/>
-</svg>
-
-<!-- Ocultar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="ocultar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M3 3l18 18"/>
     <path d="M10.6 5.7A10.7 10.7 0 0 1 12 5.5c6.4 0 9.8 6.5 9.8 6.5a18.5 18.5 0 0 1-3.2 4.3"/>
     <path d="M6.6 6.6A18.3 18.3 0 0 0 2.2 12s3.4 6.5 9.8 6.5a10.6 10.6 0 0 0 5.4-1.5"/>
     <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
 </svg>
 
-<!-- Reiniciar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="buscar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7"/>
+    <path d="M20 20l-4-4"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="filtrar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M3 5h18l-7 8v6l-4 2v-8z"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="filtros(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M4 7h16M4 17h16"/>
+    <circle cx="15" cy="7" r="2.5"/>
+    <circle cx="9" cy="17" r="2.5"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="reiniciar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
     <path d="M3 3v5h5"/>
 </svg>
 
-<!-- Limpiar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="limpiar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <g transform="rotate(-45 12 12)">
         <rect height="11" rx="2" ry="2" width="18" x="3" y="6.5"/>
         <path d="M15 6.5v11"/>
     </g>
 </svg>
 
-<!-- Volver (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="desplegar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M6 9l6 6 6-6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="plegar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M6 15l6-6 6 6"/>
+</svg>
+
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="2"
+     th:class="${clase}"
+     th:fragment="anterior(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''"
+     viewBox="0 0 24 24">
+    <path d="m15 18-6-6 6-6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="siguiente(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="m9 18 6-6-6-6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="volver(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M19 12H5.5"/>
     <path d="M11.2 6.8L5.5 12l5.7 5.2"/>
 </svg>
 
-<!-- Corazón (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="corazon(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M20.8 8.6c0 4.2-8.8 10.4-8.8 10.4S3.2 12.8 3.2 8.6A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4z"/>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="descargar(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M12 3v12M7 10l5 5 5-5"/>
+    <path d="M5 17v3h14v-3"/>
 </svg>
 
-<!-- Información (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="informacion(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="9"/>
     <path d="M12 11v5M12 7h.01"/>
 </svg>
 
-<!-- Especie (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="corazon(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M20.8 8.6c0 4.2-8.8 10.4-8.8 10.4S3.2 12.8 3.2 8.6A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4z"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="especie(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <ellipse cx="12" cy="15.5" rx="5" ry="4"/>
     <ellipse cx="5.5" cy="9" rx="1.7" ry="2.2"/>
     <ellipse cx="10" cy="5.8" rx="1.7" ry="2.2"/>
@@ -284,94 +294,83 @@
     <ellipse cx="18.5" cy="9" rx="1.7" ry="2.2"/>
 </svg>
 
-<!-- Raza (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="raza(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M7.5 8.5c0-1.6 1.8-2.7 4.5-2.7s4.5 1.1 4.5 2.7c0 1.8-2.8 4.1-4.5 4.1s-4.5-2.3-4.5-4.1z"/>
     <path d="M12 12.6v2.1"/>
     <path d="M12 14.7c-1.8 2.4-5.2 2.4-7 .6"/>
     <path d="M12 14.7c1.8 2.4 5.2 2.4 7 .6"/>
 </svg>
 
-<!-- Tamaño (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="tamano(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M3 17 17 3l4 4L7 21z"/>
     <path d="m14 6 4 4M11 9l2 2M8 12l2 2M5 15l2 2"/>
 </svg>
 
-<!-- Microchip (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="microchip(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <rect height="12" rx="2" width="12" x="6" y="6"/>
     <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>
     <path d="M10 10h4v4h-4z"/>
 </svg>
 
-<!-- PPP (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="escudo_alerta(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
     <path d="M12 8v5M12 16h.01"/>
 </svg>
 
-<!-- Ubicación (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="ubicacion(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/>
     <circle cx="12" cy="10" r="2.5"/>
 </svg>
 
-<!-- Situación (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="etiqueta(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M20 13 13 20 3 10V4h6z"/>
     <circle cx="7.5" cy="8" r="1"/>
 </svg>
 
-<!-- Responsable (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="responsable(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <circle cx="10" cy="8" r="3.5"/>
     <path d="M3 20v-1a7 7 0 0 1 14 0v1z"/>
     <path d="m17 11 2 2 3-4"/>
 </svg>
 
-<!-- Urgencia (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="urgencia(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M10.3 4.5 2.7 18a2 2 0 0 0 1.8 3h15a2 2 0 0 0 1.8-3L13.7 4.5a2 2 0 0 0-3.4 0z"/>
     <path d="M12 9v5M12 17h.01"/>
 </svg>
 
-<!-- Historia (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="historia(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M12 7v14"/>
     <path d="M3 5a2 2 0 0 1 2-2h4a3 3 0 0 1 3 3 3 3 0 0 1 3-3h4a2 2 0 0 1 2 2v14h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3z"/>
 </svg>
 
-<!-- Salud (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="salud(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M20.8 8.6c0 4.2-8.8 10.4-8.8 10.4S3.2 12.8 3.2 8.6A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4z"/>
     <path d="M5 12h4l2-3 3 6 2-3h3"/>
 </svg>
 
-<!-- Tirita (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="tirita(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <g transform="rotate(-45 12 12)">
         <rect height="8" rx="4" ry="4" width="20" x="2" y="8"/>
         <rect height="8" rx="1.5" ry="1.5" width="7" x="8.5" y="8"/>
@@ -379,10 +378,9 @@
     </g>
 </svg>
 
-<!-- Pastilla (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="pastilla(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <g transform="rotate(-35 12 12)">
         <rect height="9" rx="4.5" ry="4.5" width="18" x="3" y="7.5"/>
         <path d="M12 7.5v3M12 13.5v3"/>
@@ -390,18 +388,16 @@
     </g>
 </svg>
 
-<!-- Gota (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="gota(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M12 3s7 8 7 12a7 7 0 0 1-14 0c0-4 7-12 7-12z"/>
     <path d="M9 16a3 3 0 0 0 3 3"/>
 </svg>
 
-<!-- Vacunas (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="vacuna(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="m8.5 15.5-4.5 4.5"/>
     <path d="M7 14l6-6 3 3-6 6z"/>
     <path d="m10 12.5 1.5 1.5M12 10.5l1.5 1.5"/>
@@ -409,18 +405,16 @@
     <path d="m16.5 4.5 3 3"/>
 </svg>
 
-<!-- Compatibilidad (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="compatibilidad(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
     <path d="m8.5 12 2.3 2.3 4.7-4.8"/>
 </svg>
 
-<!-- Gato (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="gato(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M5.5 9.5V5.4a.8.8 0 0 1 1.3-.6l3 2.3a8.5 8.5 0 0 1 4.4 0l3-2.3a.8.8 0 0 1 1.3.6v4.1c0 5-3.1 8.5-6.5 8.5s-6.5-3.5-6.5-8.5z"/>
     <path d="M9.5 11.8h.01"/>
     <path d="M14.5 11.8h.01"/>
@@ -431,10 +425,9 @@
     <path d="M17.5 15h3"/>
 </svg>
 
-<!-- Perro (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="perro(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M7 8.5c0-1.8 2.2-3 5-3s5 1.2 5 3v2.7c0 1.4 1.3 2.5 1.3 4.2 0 2-2.7 4.1-6.3 4.1s-6.3-2.1-6.3-4.1c0-1.7 1.3-2.8 1.3-4.2V8.5z"/>
     <path d="M7.3 7.4 4.2 4.2l-.6 4.6"/>
     <path d="M16.7 7.4l3.1-3.2.6 4.6"/>
@@ -443,9 +436,9 @@
     <path d="M10.5 15.2h3l-1.5 1.8z"/>
 </svg>
 
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="nino(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <circle cx="12" cy="12.2" r="8"/>
     <path d="M12 4.2l1.6 3.1-2.4 1.4"/>
     <path d="M9.6 12.2h.01"/>
@@ -453,54 +446,87 @@
     <path d="M9.6 15.2c1.2 1.4 3.6 1.4 4.8 0"/>
 </svg>
 
-<!-- Estancia (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="estancia(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>
     <path d="M9 21v-7h6v7"/>
 </svg>
 
-<!-- Custodia (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="custodia(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
     <rect height="5" rx="1" width="6" x="9" y="10"/>
     <path d="M10 10V8a2 2 0 0 1 4 0v2"/>
 </svg>
 
-<!-- Documento (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="2" th:class="${clase}" th:fragment="documento(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
     <path d="M14 3v5h5M8 13h8M8 17h8"/>
 </svg>
 
-<!-- Documento PDF (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
      stroke-width="1.8" th:class="${clase}" th:fragment="pdf(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
     <path d="M14 2v5h5"/>
     <rect fill="currentColor" height="7" rx="1.5" stroke="currentColor" width="18" x="3" y="11.3"/>
     <text class="texto-icono-pdf" stroke="none" text-anchor="middle" x="12" y="16.5">PDF</text>
 </svg>
 
-<!-- Descargar (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="descargar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="M12 3v12M7 10l5 5 5-5"/>
-    <path d="M5 17v3h14v-3"/>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="calendario(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="18" rx="2" ry="2" width="18" x="3" y="4"/>
+    <path d="M16 2v4M8 2v4M3 10h18"/>
 </svg>
 
-<!-- Siguiente (Dinámico) -->
-<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-     stroke-width="2" th:class="${clase}" th:fragment="siguiente(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24" width="24">
-    <path d="m9 18 6-6-6-6"/>
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="calendarioCampo(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''"
+     viewBox="0 0 24 24">
+    <rect height="17" rx="2" width="18" x="3" y="4"/>
+    <path d="M16 2v4M8 2v4M3 9h18"/>
+    <path d="M8 13h.01M12 13h.01M16 13h.01"/>
+    <path d="M8 17h.01M12 17h.01M16 17h.01"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="informes(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="indeterminado(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <circle cx="10" cy="12.5" r="4.5"/>
+    <path d="m13.2 9.3 5.4-5.4"/>
+    <path d="M15.4 3.9h3.2v3.2"/>
+    <path d="M10 17v5.2"/>
+    <path d="M7.6 19.6h4.8"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="#9E1B4A" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="hembra(clase)" viewBox="0 0 24 24">
+    <circle cx="12" cy="9" r="6"/>
+    <path d="M12 15v7M9 19h6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="#2B7375" stroke-linecap="round" stroke-linejoin="round"
+     stroke-width="2" th:class="${clase}" th:fragment="macho(clase)" viewBox="0 0 24 24">
+    <circle cx="10" cy="14" r="6"/>
+    <path d="M14.2 9.8L20 4M15 4h5v5"/>
 </svg>
 
 </body>

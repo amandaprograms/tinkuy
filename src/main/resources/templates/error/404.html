@@ -7,15 +7,19 @@
     <div class="row justify-content-center text-center">
         <div class="col-md-6">
             <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 tarjetas-color-claro borde-controles-form">
-                <div class="mb-4 text-muted">
-                    <i class="bi bi-exclamation-circle display-1 error"></i>
+
+                <div class="mb-3">
+                    <div class="mb-3 d-flex justify-content-center">
+                        <th:block
+                                th:replace="~{fragments/iconos :: error(clase='icono-error', color='var(--color-acento)')}"></th:block>
+                    </div>
                 </div>
 
                 <h1 class="h3 fw-bold mb-3">Ups...</h1>
 
                 <p class="text-secondary mb-4"
-                   th:text="${error != null} ? error != null ? error : 'Error 404'">
-                    Error interno
+                   th:text="${error != null and !#strings.isEmpty(error)} ? ${error} : 'Error 404'">
+                    Error 404
                 </p>
 
                 <div class="d-flex justify-content-center gap-2">

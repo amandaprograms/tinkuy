@@ -3,6 +3,7 @@
 -- Base de datos: H2
 -- ============================================================
 
+
 -- ============================================================
 -- 1. CATALOGOS
 -- ============================================================
@@ -12,26 +13,121 @@ VALUES (1, 'ES', 'España'),
        (2, 'PT', 'Portugal'),
        (3, 'FR', 'Francia');
 
+
+-- ============================================================
+-- ESPECIES
+-- ============================================================
+
 INSERT INTO especie (id, nombre)
 VALUES (1, 'Perro'),
        (2, 'Gato'),
-       (3, 'Conejo');
+       (3, 'Conejo'),
+       (4, 'Cobaya'),
+       (5, 'Hurón'),
+       (6, 'Otro');
+
+
+-- ============================================================
+-- RAZAS DE PERRO
+-- ============================================================
 
 INSERT INTO raza (id, especie_id, nombre)
 VALUES (1, 1, 'Mestizo'),
        (2, 1, 'Pastor alemán'),
        (3, 1, 'Labrador retriever'),
        (4, 1, 'Beagle'),
-       (5, 2, 'Mestizo'),
-       (6, 2, 'Europeo común'),
-       (7, 2, 'Siamés'),
-       (8, 3, 'Enano');
+       (5, 1, 'Golden retriever'),
+       (6, 1, 'Yorkshire terrier'),
+       (7, 1, 'Chihuahua'),
+       (8, 1, 'Caniche'),
+       (9, 1, 'Bulldog francés'),
+       (10, 1, 'American Staffordshire terrier'),
+       (11, 1, 'Border collie'),
+       (12, 1, 'Podenco'),
+       (13, 1, 'Galgo'),
+       (14, 1, 'Bichón maltés'),
+       (15, 1, 'Bóxer'),
+       (16, 1, 'Bulldog inglés'),
+       (17, 1, 'Husky siberiano'),
+       (18, 1, 'Alaskan Malamute'),
+       (19, 1, 'Samoyedo'),
+       (20, 1, 'Mastín'),
+       (21, 1, 'Pitbull'),
+       (22, 1, 'Sin determinar');
+
+
+-- ============================================================
+-- RAZAS DE GATO
+-- ============================================================
+
+INSERT INTO raza (id, especie_id, nombre)
+VALUES (23, 2, 'Mestizo'),
+       (24, 2, 'Europeo común'),
+       (25, 2, 'Siamés'),
+       (26, 2, 'Persa'),
+       (27, 2, 'Maine Coon'),
+       (28, 2, 'Bengalí'),
+       (29, 2, 'Ragdoll'),
+       (30, 2, 'British Shorthair'),
+       (31, 2, 'Sphynx'),
+       (32, 2, 'Sin determinar');
+
+
+-- ============================================================
+-- RAZAS DE CONEJO
+-- ============================================================
+
+INSERT INTO raza (id, especie_id, nombre)
+VALUES (33, 3, 'Enano'),
+       (34, 3, 'Belier'),
+       (35, 3, 'Rex'),
+       (36, 3, 'Angora'),
+       (37, 3, 'Cabeza de león'),
+       (38, 3, 'Gigante de Flandes'),
+       (39, 3, 'Mestizo'),
+       (40, 3, 'Sin determinar');
+
+
+-- ============================================================
+-- RAZAS DE COBAYA
+-- ============================================================
+
+INSERT INTO raza (id, especie_id, nombre)
+VALUES (41, 4, 'Americana'),
+       (42, 4, 'Abisinia'),
+       (43, 4, 'Peruana'),
+       (44, 4, 'Sheltie'),
+       (45, 4, 'Texel'),
+       (46, 4, 'Mestizo'),
+       (47, 4, 'Sin determinar');
+
+
+-- ============================================================
+-- RAZAS DE HURÓN
+-- ============================================================
+
+INSERT INTO raza (id, especie_id, nombre)
+VALUES (48, 5, 'Sin determinar');
+
+
+-- ============================================================
+-- RAZAS DE OTROS ANIMALES
+-- ============================================================
+
+INSERT INTO raza (id, especie_id, nombre)
+VALUES (49, 6, 'Sin determinar');
+
+
+-- ============================================================
+-- ROLES
+-- ============================================================
 
 INSERT INTO rol (id, nombre, descripcion, activo)
 VALUES (1, 'ADMINISTRADOR', 'Acceso completo al sistema', TRUE),
        (2, 'GESTOR', 'Gestión de animales y solicitudes', TRUE),
        (3, 'VOLUNTARIO', 'Colaboración en tareas de la protectora', TRUE),
        (4, 'USUARIO', 'Usuario registrado', TRUE);
+
 
 -- ============================================================
 -- 2. PERSONAS
@@ -150,6 +246,7 @@ VALUES (1, 1),
        (3, 3),
        (4, 4);
 
+
 -- ============================================================
 -- 5. ANIMALES
 -- ============================================================
@@ -159,25 +256,24 @@ INSERT INTO animal
  es_fecha_nacimiento_estimada, esterilizado, ppp, raza_id)
 VALUES (1, 'Luna', 'HEMBRA', 'MEDIANO', DATE '2021-03-10', FALSE, FALSE, FALSE, 1),
        (2, 'Thor', 'MACHO', 'GRANDE', DATE '2019-06-15', FALSE, FALSE, TRUE, 2),
-       (3, 'Nala', 'HEMBRA', 'PEQUENO', DATE '2023-01-01', TRUE, TRUE, FALSE, 5),
+       (3, 'Nala', 'HEMBRA', 'PEQUENO', DATE '2023-01-01', TRUE, TRUE, FALSE, 23),
        (4, 'Rocky', 'MACHO', 'GRANDE', DATE '2018-05-20', FALSE, TRUE, FALSE, 3),
-       (5, 'Milo', 'MACHO', 'PEQUENO', DATE '2024-02-01', TRUE, FALSE, FALSE, 6),
+       (5, 'Milo', 'MACHO', 'PEQUENO', DATE '2024-02-01', TRUE, FALSE, FALSE, 24),
        (6, 'Kira', 'HEMBRA', 'MEDIANO', DATE '2020-09-12', FALSE, TRUE, FALSE, 4),
-       (7, 'Simba', 'MACHO', 'PEQUENO', DATE '2022-07-01', FALSE, TRUE, FALSE, 7),
-       (8, 'Coco', 'HEMBRA', 'PEQUENO', DATE '2023-11-01', TRUE, FALSE, FALSE, 8),
+       (7, 'Simba', 'MACHO', 'PEQUENO', DATE '2022-07-01', FALSE, TRUE, FALSE, 25),
+       (8, 'Coco', 'HEMBRA', 'PEQUENO', DATE '2023-11-01', TRUE, FALSE, FALSE, 33),
        (9, 'Nilo', 'MACHO', 'MEDIANO', DATE '2017-04-15', FALSE, TRUE, FALSE, 1),
        (10, 'Mora', 'HEMBRA', 'GRANDE', DATE '2016-01-01', TRUE, TRUE, FALSE, 2),
-       (11, 'Kawi', 'MACHO', 'PEQUENO', DATE '2025-01-01', TRUE, FALSE, FALSE, 5),
+       (11, 'Kawi', 'MACHO', 'PEQUENO', DATE '2025-01-01', TRUE, FALSE, FALSE, 23),
        (12, 'Duna', 'HEMBRA', 'MEDIANO', DATE '2020-10-10', FALSE, TRUE, FALSE, 4),
-       (13, 'Bimba', 'HEMBRA', 'PEQUENO', DATE '2022-02-20', FALSE, TRUE, FALSE, 6),
+       (13, 'Bimba', 'HEMBRA', 'PEQUENO', DATE '2022-02-20', FALSE, TRUE, FALSE, 24),
        (14, 'Max', 'MACHO', 'MUY_GRANDE', DATE '2015-06-01', TRUE, FALSE, TRUE, 2),
-       (15, 'Noa', 'DESCONOCIDO', 'PEQUENO', DATE '2024-01-01', TRUE, FALSE, FALSE, 5),
+       (15, 'Noa', 'DESCONOCIDO', 'PEQUENO', DATE '2024-01-01', TRUE, FALSE, FALSE, 23),
        (16, 'Sombra', 'MACHO', 'MEDIANO', DATE '2019-09-09', FALSE, TRUE, FALSE, 1),
        (17, 'Desconocido', 'DESCONOCIDO', 'MEDIANO', NULL, NULL, FALSE, FALSE, 1),
        (18, 'Perdido', 'MACHO', 'GRANDE', DATE '2020-01-01', TRUE, FALSE, FALSE, 3),
-       (19, 'Encontrado', 'HEMBRA', 'PEQUENO', DATE '2022-01-01', TRUE, FALSE, FALSE, 5),
-       (20, NULL, 'HEMBRA', 'PEQUENO', DATE '2025-05-01', FALSE, FALSE, FALSE, 6);
-
+       (19, 'Encontrado', 'HEMBRA', 'PEQUENO', DATE '2022-01-01', TRUE, FALSE, FALSE, 23),
+       (20, NULL, 'HEMBRA', 'PEQUENO', DATE '2025-05-01', FALSE, FALSE, FALSE, 24);
 
 -- ============================================================
 -- 6. FICHAS DE ANIMAL
@@ -691,9 +787,9 @@ VALUES (1, 'nombre_aplicacion', 'Tinkuy'),
 ALTER TABLE pais
     ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE especie
-    ALTER COLUMN id RESTART WITH 4;
+    ALTER COLUMN id RESTART WITH 7;
 ALTER TABLE raza
-    ALTER COLUMN id RESTART WITH 9;
+    ALTER COLUMN id RESTART WITH 49;
 ALTER TABLE rol
     ALTER COLUMN id RESTART WITH 5;
 ALTER TABLE persona
@@ -724,3 +820,4 @@ ALTER TABLE anuncio
     ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE configuracion_sistema
     ALTER COLUMN id RESTART WITH 4;
+

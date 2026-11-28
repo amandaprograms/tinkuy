@@ -8,15 +8,17 @@
         <div class="col-md-6">
             <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 tarjetas-color-claro borde-controles-form">
 
-                <div class="mb-4 text-muted">
-                    <i class="bi bi-exclamation-circle display-1 error"></i>
+                <div class="mb-3">
+                    <div class="mb-3 d-flex justify-content-center">
+                        <th:block
+                                th:replace="~{fragments/iconos :: error(clase='icono-error', color='var(--color-acento)')}"></th:block>
+                    </div>
                 </div>
 
                 <h1 class="h3 fw-bold mb-3">Ups...</h1>
 
-                <p class="text-secondary mb-4"
-                   th:text="${error != null} ? 'Ha ocurrido un error interno en el servidor. Por favor, inténtalo de nuevo más tarde.' : 'Error 500'">
-                    Error interno
+                <p class="text-secondary mb-4">
+                    Ha ocurrido un error interno en el servidor. Por favor, inténtalo de nuevo más tarde.
                 </p>
 
                 <div class="d-flex justify-content-center gap-2">
