@@ -1,11 +1,22 @@
 document.addEventListener("DOMContentLoaded", function () {
-    let miTabla = initCustomDataTable("#tablaAnimalesAdmin", {
-        searchable: true,
-        perPage: 5,
-        columns: [{select: [5, 11], sortable: false}],
-        buscadorExterno: "#buscadorExterno"
+
+    requestAnimationFrame(function () {
+
+        let tabla = initCustomDataTable("#tablaAnimalesAdmin", {
+            searchable: true,
+            perPage: 5,
+            columns: [{select: [0, 5, 11], sortable: false}],
+            buscadorExterno: "#buscadorExterno"
+        });
+
+        if (tabla) {
+            tabla.on("datatable.init", function () {
+                document.documentElement.classList.add("tabla-animales-lista");
+            });
+        }
+
     });
-    
+
 });
 
 let modalEliminar = document.querySelector("#modalEliminar");

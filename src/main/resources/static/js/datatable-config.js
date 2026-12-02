@@ -104,14 +104,33 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                 finalOptions.labels = Object.assign({}, defaultOptions.labels, opcionesUsuario.labels);
             }
 
+            let indicadorCarga = document.querySelector("#tablaAdmin .indicador-carga-tabla");
+
+            if (indicadorCarga) {
+                indicadorCarga.style.display = "flex";
+            }
+
             let datatableInstance = new ConstructorInstance(targetElement, finalOptions);
 
+            window.instanciaTablaAnimalesAdmin = datatableInstance;
+
             datatableInstance.on("datatable.init", function () {
+
                 targetElement.classList.add("datatable-init");
-                let contenedorPadre = targetElement.closest(".cargando-tabla");
+
+                let contenedorPadre = document.querySelector("#tablaAdmin .cargando-tabla");
+
                 if (contenedorPadre) {
                     contenedorPadre.classList.remove("cargando-tabla");
                 }
+
+                if (indicadorCarga) {
+                    setTimeout(function () {
+                        indicadorCarga.style.display = "none";
+                    }, 150);
+                }
+
+                document.dispatchEvent(new Event("tablaAnimalesInicializada"));
             });
 
             if (opcionesUsuario.buscadorExterno) {
