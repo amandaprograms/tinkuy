@@ -23,6 +23,6 @@ public interface FichaAnimalRepository extends JpaRepository<FichaAnimal, Long> 
 
     long countByDisponibleAdopcionTrueAndFechaFallecimientoIsNull();
 
-    @Query("SELECT COUNT(DISTINCT e.animal.id) FROM EstanciaAnimal e WHERE e.tipoEstancia = :tipo AND e.fechaFin IS NULL AND EXISTS (SELECT f.id FROM FichaAnimal f WHERE f.animal = e.animal AND f.fechaFallecimiento IS NULL)")
+    @Query("SELECT COUNT(DISTINCT e.animal.id) FROM EstanciaAnimal e WHERE e.tipoEstancia = :tipo")
     long countAnimalesAdoptados(@Param("tipo") TipoEstanciaEnum tipo);
 }
