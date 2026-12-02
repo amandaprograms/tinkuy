@@ -40,6 +40,9 @@ public abstract class DocumentoVinculante {
     @Column(name = "motivo_resolucion")
     private String motivoResolucion;
 
+    @Column(name = "fecha_extincion")
+    private LocalDateTime fechaExtincion;
+    
     @Lob
     private String observaciones;
 

@@ -20,4 +20,6 @@ public interface DocumentoAdopcionRepository extends JpaRepository<DocumentoAdop
     List<DocumentoAdopcion> obtenerDocumentosPorAnimalId(@Param("animalId") Long animalId);
 
     Optional<DocumentoAdopcion> findByIdAndCustodiaAnimal_Animal_Id(Long id, Long animalId);
+
+    List<DocumentoAdopcion> findByCustodiaAnimal_IdAndFechaExtincionIsNull(Long custodiaAnimalId);
 }

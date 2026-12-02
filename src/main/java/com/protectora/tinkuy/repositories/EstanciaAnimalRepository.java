@@ -19,4 +19,7 @@ public interface EstanciaAnimalRepository extends JpaRepository<EstanciaAnimal, 
     List<Long> obtenerAnimalesConEstanciaVigente(@Param("animalesIds") Set<Long> animalesIds, @Param("tipoEstancia") TipoEstanciaEnum tipoEstancia);
 
     List<EstanciaAnimal> findByAnimalIdOrderByFechaInicioDesc(Long animalId);
+
+    List<EstanciaAnimal> findByAnimalIdAndFechaFinIsNull(Long animalId);
+    
 }

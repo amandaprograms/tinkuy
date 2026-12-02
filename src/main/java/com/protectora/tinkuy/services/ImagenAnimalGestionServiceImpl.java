@@ -31,15 +31,23 @@ public class ImagenAnimalGestionServiceImpl implements ImagenAnimalGestionServic
 
     @Override
     @Transactional
-    public void agregarImagenes(Long fichaId, List<MultipartFile> imagenes) {
+    public List<Long> agregarImagenes(Long fichaId, List<MultipartFile> imagenes) {
 
         FichaAnimal ficha = fichaAnimalService.obtenerPorId(fichaId);
         Animal animal = ficha.getAnimal();
 
         List<ImagenAnimal> imagenesActuales = imagenAnimalRepository.findByAnimalIdOrderByOrdenAsc(animal.getId());
 
-        int siguienteOrden = imagenesActuales.size();
+        int siguienteOrden = 0;
 
+        for (ImagenAnimal imagenActual : imagenesActuales) {
+
+            if (imagenActual.getOrden() >= siguienteOrden) {
+                siguienteOrden = imagenActual.getOrden() + 1;
+            }
+        }
+
+        List<Long> imagenesIds = new ArrayList<>();
         List<String> archivosGuardados = new ArrayList<>();
 
         registrarBorradoSiRollback(archivosGuardados);
@@ -76,12 +84,15 @@ public class ImagenAnimalGestionServiceImpl implements ImagenAnimalGestionServic
                     imagenAnimal.setOrden(siguienteOrden);
                     imagenAnimal.setAnimal(animal);
 
-                    imagenAnimalRepository.save(imagenAnimal);
+                    ImagenAnimal imagenGuardada = imagenAnimalRepository.save(imagenAnimal);
+                    imagenesIds.add(imagenGuardada.getId());
 
                     siguienteOrden++;
                 }
             }
         }
+
+        return imagenesIds;
     }
 
     @Override
@@ -219,5 +230,4 @@ public class ImagenAnimalGestionServiceImpl implements ImagenAnimalGestionServic
                 }
         );
     }
-
 }

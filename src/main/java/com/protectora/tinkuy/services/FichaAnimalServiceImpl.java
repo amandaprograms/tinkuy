@@ -180,6 +180,13 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
         return fichaAnimalRepository.save(fichaAnimal);
     }
 
+    @Override
+    @Transactional
+    public FichaAnimal editar(FichaAnimal fichaAnimal) {
+
+        obtenerPorId(fichaAnimal.getId());
+        return fichaAnimalRepository.save(fichaAnimal);
+    }
 
     @Override
     public String obtenerSituacionAnimal(FichaAnimal ficha, Set<Long> animalesAdoptados, Set<Long> animalesEnAcogida, Map<Long, Solicitud> ultimasSolicitudesActivas) {

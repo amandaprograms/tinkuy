@@ -20,7 +20,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class AnimalCompletoNuevoDTO {
+public class AnimalCompletoDto {
 
     private String nombre;
 
@@ -40,6 +40,13 @@ public class AnimalCompletoNuevoDTO {
     private LocalDate fechaNacimiento;
 
     private boolean fechaNacimientoEstimada;
+
+    private boolean fallecido;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate fechaFallecimiento;
+
+    private boolean fechaFallecimientoEstimada;
 
     @Size(max = 15, message = "El número de microchip no puede superar los 15 caracteres")
     private String numeroMicrochip;
@@ -64,7 +71,10 @@ public class AnimalCompletoNuevoDTO {
     private boolean disponibleAdopcion;
     private boolean disponibleAcogida;
 
-    private List<MultipartFile> imagenesArchivos = new ArrayList<>();
+    private List<MultipartFile> imagenesAGuardar = new ArrayList<>();
     private Integer imagenPrincipal;
+    private List<ImagenAnimalDto> imagenesExistentes = new ArrayList<>();
+    private List<Long> imagenesAEliminar = new ArrayList<>();
+    private String ordenImagenes;
 
 }

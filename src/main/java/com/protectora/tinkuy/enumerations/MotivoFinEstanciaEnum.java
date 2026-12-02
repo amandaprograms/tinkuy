@@ -11,6 +11,7 @@ public enum MotivoFinEstanciaEnum {
     ADOPCION("Adopción"),
     DEVOLUCION_ANTICIPADA("Devolución anticipada"),
     INCIDENCIA("Incidencia"),
+    FALLECIMIENTO("Fallecimiento"),
     OTRO("Otro");
 
     private final String etiqueta;

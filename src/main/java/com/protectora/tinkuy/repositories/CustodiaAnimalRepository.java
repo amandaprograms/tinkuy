@@ -15,4 +15,6 @@ public interface CustodiaAnimalRepository extends JpaRepository<CustodiaAnimal, 
 
     @Query("SELECT c FROM CustodiaAnimal c LEFT JOIN FETCH c.persona WHERE c.animal.id = :animalId ORDER BY c.fechaInicio DESC")
     List<CustodiaAnimal> obtenerHistorialPorAnimalId(@Param("animalId") Long animalId);
+
+    List<CustodiaAnimal> findByAnimalIdAndFechaFinIsNull(Long animalId);
 }

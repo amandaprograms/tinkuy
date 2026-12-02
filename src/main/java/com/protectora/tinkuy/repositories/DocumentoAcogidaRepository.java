@@ -17,4 +17,6 @@ public interface DocumentoAcogidaRepository extends JpaRepository<DocumentoAcogi
 
     Optional<DocumentoAcogida> findByIdAndEstanciaAnimal_Animal_Id(Long id, Long animalId);
 
+    List<DocumentoAcogida> findByEstanciaAnimal_IdAndFechaExtincionIsNull(Long estanciaAnimalId);
+    
 }

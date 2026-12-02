@@ -18,6 +18,8 @@ public interface FichaAnimalService {
 
     FichaAnimal agregar(FichaAnimal fichaAnimal);
 
+    FichaAnimal editar(FichaAnimal fichaAnimal);
+
     String obtenerSituacionAnimal(FichaAnimal ficha);
 
     String obtenerSituacionAnimal(FichaAnimal ficha, Set<Long> animalesAdoptados, Set<Long> animalesEnAcogida, Map<Long, Solicitud> ultimasSolicitudesActivas);

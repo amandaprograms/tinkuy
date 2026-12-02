@@ -346,7 +346,98 @@ public abstract class AnimalMapper {
                 edadFormateada = years + " años";
             }
         }
-        
+
         return edadFormateada;
+    }
+
+    public AnimalCompletoDto toAnimalCompletoDto(FichaAnimal ficha, List<ImagenAnimal> imagenes) {
+
+        AnimalCompletoDto dto = null;
+
+        if (ficha != null && ficha.getAnimal() != null) {
+
+            Animal animal = ficha.getAnimal();
+            Raza raza = animal.getRaza();
+
+            dto = new AnimalCompletoDto();
+
+            dto.setNombre(animal.getNombre());
+            dto.setEspecieId(raza.getEspecie().getId());
+            dto.setRazaId(raza.getId());
+            dto.setSexo(animal.getSexo());
+            dto.setTamano(animal.getTamano());
+            dto.setFechaNacimiento(animal.getFechaNacimiento());
+
+            if (animal.getFechaNacimiento() != null) {
+
+                if (Boolean.TRUE.equals(animal.getEsFechaNacimientoEstimada())) {
+                    dto.setFechaNacimientoEstimada(true);
+                } else {
+                    dto.setFechaNacimientoEstimada(false);
+                }
+            }
+
+            if (ficha.getFechaFallecimiento() != null) {
+                dto.setFallecido(true);
+            } else {
+                dto.setFallecido(false);
+            }
+
+            dto.setFechaFallecimiento(ficha.getFechaFallecimiento());
+
+            if (ficha.getFechaFallecimiento() != null) {
+
+                if (Boolean.TRUE.equals(ficha.getEsFechaFallecimientoEstimada())) {
+                    dto.setFechaFallecimientoEstimada(true);
+                } else {
+                    dto.setFechaFallecimientoEstimada(false);
+                }
+            }
+
+            dto.setNumeroMicrochip(ficha.getNumeroMicrochip());
+            dto.setPpp(animal.getPpp());
+            dto.setEsterilizado(animal.getEsterilizado());
+
+            dto.setDesparasitadoInterno(ficha.getDesparasitadoInterno());
+            dto.setDesparasitadoExterno(ficha.getDesparasitadoExterno());
+            dto.setVacunasAlDia(ficha.getVacunasAlDia());
+
+            dto.setCompatibilidadPerros(ficha.getCompatibilidadPerros());
+            dto.setCompatibilidadGatos(ficha.getCompatibilidadGatos());
+            dto.setCompatibilidadNinos(ficha.getCompatibilidadNinos());
+
+            dto.setHistoria(ficha.getHistoria());
+
+            dto.setUrgente(ficha.isUrgente());
+            dto.setMotivoUrgencia(ficha.getMotivoUrgencia());
+            dto.setDetalleUrgencia(ficha.getDetalleUrgencia());
+
+            dto.setDisponibleAdopcion(ficha.isDisponibleAdopcion());
+            dto.setDisponibleAcogida(ficha.isDisponibleAcogida());
+
+            List<ImagenAnimalDto> imagenesDto = new ArrayList<>();
+
+            if (imagenes != null) {
+
+                for (ImagenAnimal imagen : imagenes) {
+
+                    if (imagen != null) {
+
+                        boolean principal = false;
+
+                        if (imagen.getOrden() == 0) {
+                            principal = true;
+                        }
+
+                        ImagenAnimalDto imagenDto = new ImagenAnimalDto(imagen.getId(), imagen.getUrlArchivo(), imagen.getTextoAlternativo(), imagen.getOrden(), principal);
+                        imagenesDto.add(imagenDto);
+                    }
+                }
+            }
+
+            dto.setImagenesExistentes(imagenesDto);
+        }
+
+        return dto;
     }
 }

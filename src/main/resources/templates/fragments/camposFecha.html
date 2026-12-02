@@ -30,12 +30,12 @@
                 th:id="${id + 'Boton'}"
                 type="button">
             <th:block
-                    th:replace="~{fragments/iconos :: calendarioCampo(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+                    th:replace="~{fragments/iconos :: calendario_campo(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
         </button>
 
-        <div aria-label="Calendario"
-             class="calendario-fecha d-none position-absolute bg-white border rounded-3 shadow p-3"
+        <div class="calendario-fecha d-none position-absolute bg-white border rounded-3 shadow p-3"
              role="dialog"
+             th:attr="aria-labelledby=${id + 'Mes'}"
              th:id="${id + 'Calendario'}">
 
             <div class="d-flex align-items-center justify-content-between gap-2">
@@ -62,9 +62,8 @@
 
             </div>
 
-            <table class="table table-sm table-borderless text-center align-middle mb-0 mt-2"
-                   role="presentation">
-                <thead aria-hidden="true">
+            <table class="table table-sm table-borderless text-center align-middle mb-0 mt-2">
+                <thead>
                 <tr>
                     <th abbr="Lunes" scope="col">L</th>
                     <th abbr="Martes" scope="col">M</th>
@@ -83,7 +82,7 @@
 
     </div>
 
-    <small class="texto-suave" th:id="${id + 'Ayuda'}">
+    <small class="form-text texto-suave d-block mt-1 leyenda-campo" th:id="${id + 'Ayuda'}">
         Introduce la fecha en formato día/mes/año
     </small>
 

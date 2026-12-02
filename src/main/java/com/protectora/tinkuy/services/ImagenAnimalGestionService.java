@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface ImagenAnimalGestionService {
 
-    void agregarImagenes(Long fichaId, List<MultipartFile> imagenes);
+    List<Long> agregarImagenes(Long fichaId, List<MultipartFile> imagenes);
 
     void eliminarImagen(Long fichaId, Long imagenId);
 
