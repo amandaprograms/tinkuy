@@ -12,31 +12,9 @@
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
 
-                <header class="pb-4">
-                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-                        <h1 class="h2 fw-bold color-texto mb-0 text-center text-sm-start text-nowrap"
-                            th:text="${modoEdicion == true} ? 'Editar animal' : 'Nuevo animal'">
-                            Nuevo animal
-                        </h1>
-
-                        <div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end">
-                            <a class="btn color-suave py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
-                               th:href="@{/animales/}">
-                                <span>Cancelar</span>
-                            </a>
-
-                            <button aria-label="Guardar ficha del animal"
-                                    class="btn color-acento py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 flex-fill flex-sm-grow-0"
-                                    data-guardar-animal
-                                    form="formularioNuevoAnimal"
-                                    type="button">
-                                <th:block
-                                        th:replace="~{fragments/iconos :: guardar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
-                                <span>Guardar</span>
-                            </button>
-                        </div>
-                    </div>
-                </header>
+                <th:block th:with="tituloPagina=${modoEdicion == true} ? 'Editar animal' : 'Nuevo animal'">
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera(${tituloPagina}, ~{fragments/accionesAdmin :: formularioAdmin}, true)}"></header>
+                </th:block>
 
                 <form class="formulario-nuevo-animal"
                       enctype="multipart/form-data"
@@ -58,7 +36,7 @@
                     <section aria-label="Datos generales y galería de fotos"
                              class="row g-4 mb-4 align-items-stretch">
 
-                        <div class="col-12 col-xl-8 d-flex flex-column">
+                        <div class="col-12 col-xl-7 col-xxl-8 d-flex flex-column">
                             <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
 
                                 <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
@@ -73,8 +51,7 @@
                                         <div>
                                             <label class="form-label fw-semibold color-texto"
                                                    for="nombre">Nombre</label>
-                                            <input aria-invalid="false"
-                                                   class="form-control"
+                                            <input class="form-control"
                                                    id="nombre"
                                                    placeholder="Ej. Merlín"
                                                    th:attr="aria-invalid=${#fields.hasErrors('nombre')}"
@@ -86,8 +63,7 @@
                                     <div class="col-12 col-md-6">
                                         <div>
                                             <label class="form-label fw-semibold color-texto" for="numeroMicrochip">Microchip</label>
-                                            <input aria-invalid="false"
-                                                   class="form-control"
+                                            <input class="form-control"
                                                    id="numeroMicrochip"
                                                    placeholder="Número de chip"
                                                    th:attr="aria-invalid=${#fields.hasErrors('numeroMicrochip')}"
@@ -125,11 +101,11 @@
                                             <label class="form-label fw-semibold color-texto" for="raza">Raza *</label>
                                             <select aria-required="true"
                                                     class="form-select"
-                                                    disabled
                                                     id="raza"
                                                     th:attr="aria-describedby=${#fields.hasErrors('razaId')} ? 'errorRaza' : null,
                                                              aria-invalid=${#fields.hasErrors('razaId')}"
                                                     th:classappend="${#fields.hasErrors('razaId')} ? ' campo-error' : ''"
+                                                    th:disabled="*{especieId == null}"
                                                     th:field="*{razaId}">
                                                 <option value="">Selecciona primero una especie</option>
                                                 <option th:attr="data-especie-id=${raza.especie.id}"
@@ -226,7 +202,7 @@
                             </div>
                         </div>
 
-                        <div class="col-12 col-xl-4 d-flex flex-column">
+                        <div class="col-12 col-xl-5 col-xxl-4 d-flex flex-column">
                             <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
 
                                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
@@ -341,7 +317,6 @@
                                                id="urgente"
                                                th:field="*{urgente}"
                                                type="checkbox">
-                                        <label class="visually-hidden" for="urgente">Marcar como urgente</label>
                                     </div>
                                 </div>
 
@@ -370,8 +345,7 @@
                                     <div>
                                         <label class="form-label fw-semibold color-texto"
                                                for="detalleUrgencia">Detalle</label>
-                                        <textarea aria-invalid="false"
-                                                  class="form-control flex-grow-1 no-redimensiona"
+                                        <textarea class="form-control flex-grow-1 no-redimensiona"
                                                   id="detalleUrgencia"
                                                   rows="3"
                                                   th:attr="aria-invalid=${#fields.hasErrors('detalleUrgencia')}"
@@ -530,10 +504,10 @@
 
                                 <div class="d-flex flex-column flex-grow-1 small">
                                     <label class="visually-hidden" for="historia">Historia del animal</label>
-                                    <textarea aria-invalid="false"
-                                              class="form-control flex-grow-1"
+                                    <textarea class="form-control flex-grow-1"
                                               id="historia"
                                               placeholder="Escribe aquí el rescate, carácter, necesidades especiales o historia del animal..."
+                                              th:attr="aria-invalid=${#fields.hasErrors('historia')}"
                                               th:field="*{historia}"></textarea>
                                 </div>
 
@@ -635,7 +609,7 @@
 
                     </section>
 
-                    <div class="d-flex flex-row flex-sm-row justify-content-end gap-2 pt-2">
+                    <div class="d-flex flex-row justify-content-end gap-2 pt-2">
                         <a class="btn color-suave py-2 px-4 text-decoration-none text-center flex-fill flex-sm-grow-0"
                            th:href="@{/animales/}">
                             Cancelar

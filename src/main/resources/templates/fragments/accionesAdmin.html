@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end"
+     th:fragment="listadoAdmin">
+    <button aria-controls="seccionEstadisticas"
+            aria-expanded="true"
+            class="btn color-suave py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 flex-fill flex-sm-grow-0"
+            id="btnToggleEstadisticas"
+            type="button">
+        <span class="d-inline-flex align-items-center justify-content-center lh-1"
+              id="iconoEstadisticas">
+            <span class="d-inline-flex align-items-center justify-content-center lh-1"
+                  id="iconoEstadisticasOcultar">
+                <th:block
+                        th:replace="~{fragments/iconos :: ocultar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+            </span>
+            <span class="d-inline-flex align-items-center justify-content-center lh-1 d-none"
+                  id="iconoEstadisticasMostrar">
+                <th:block
+                        th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+            </span>
+        </span>
+        <span id="textoEstadisticas">Estadísticas</span>
+    </button>
+
+    <a class="btn color-acento py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
+       th:href="@{/animales/nuevo}">
+        <th:block
+                th:replace="~{fragments/iconos :: agregar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+        <span>Nuevo animal</span>
+    </a>
+</div>
+
+<div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end"
+     th:fragment="detalleAdmin(animalId)">
+    <a class="btn color-suave py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
+       th:href="@{/animales/}">
+        <th:block
+                th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+        <span>Volver</span>
+    </a>
+
+    <a class="btn color-acento py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
+       th:href="@{/animales/{id}/editar(id=${animalId})}">
+        <th:block
+                th:replace="~{fragments/iconos :: editar(clase='icono-boton', color='currentColor')}"></th:block>
+        <span>Editar animal</span>
+    </a>
+</div>
+
+<div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end"
+     th:fragment="formularioAdmin">
+    <a class="btn color-suave py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
+       th:href="@{/animales/}">
+        <span>Cancelar</span>
+    </a>
+
+    <button aria-label="Guardar ficha del animal"
+            class="btn color-acento py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 flex-fill flex-sm-grow-0"
+            data-guardar-animal
+            form="formularioNuevoAnimal"
+            type="button">
+        <th:block
+                th:replace="~{fragments/iconos :: guardar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+        <span>Guardar</span>
+    </button>
+</div>
+
+</body>
+</html>

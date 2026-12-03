@@ -11,42 +11,7 @@
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
 
-                <header class="pb-4">
-                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-                        <h1 class="h2 fw-bold color-texto mb-0 text-center text-sm-start text-nowrap">Gestión de
-                            animales</h1>
-
-                        <div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end">
-                            <button aria-controls="seccionEstadisticas"
-                                    aria-expanded="true"
-                                    class="btn color-suave py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 flex-fill flex-sm-grow-0"
-                                    id="btnToggleEstadisticas"
-                                    type="button">
-                                <span class="d-inline-flex align-items-center justify-content-center lh-1"
-                                      id="iconoEstadisticas">
-                                    <span class="d-inline-flex align-items-center justify-content-center lh-1"
-                                          id="iconoEstadisticasOcultar">
-                                        <th:block
-                                                th:replace="~{fragments/iconos :: ocultar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
-                                    </span>
-                                    <span class="d-inline-flex align-items-center justify-content-center lh-1 d-none"
-                                          id="iconoEstadisticasMostrar">
-                                        <th:block
-                                                th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
-                                    </span>
-                                </span>
-                                <span id="textoEstadisticas">Estadísticas</span>
-                            </button>
-
-                            <a class="btn color-acento py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
-                               th:href="@{/animales/nuevo}">
-                                <th:block
-                                        th:replace="~{fragments/iconos :: agregar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
-                                <span>Nuevo animal</span>
-                            </a>
-                        </div>
-                    </div>
-                </header>
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Gestión de animales', ~{fragments/accionesAdmin :: listadoAdmin}, true)}"></header>
 
                 <section aria-label="Estadísticas generales de animales"
                          class="row mb-3 g-3"
@@ -128,7 +93,7 @@
                                                 th:replace="~{fragments/iconos :: buscar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
                                     </span>
                                     <input aria-label="Buscar animales"
-                                           class="form-control border-0 shadow-none filtros-admin"
+                                           class="form-control border-0 shadow-none filtros"
                                            id="buscadorExterno"
                                            placeholder="Buscar..."
                                            type="search">
@@ -161,14 +126,14 @@
                             </button>
                         </div>
 
-                        <div class="filtros-ocultos-init" id="panelFiltros">
+                        <div class="d-none filtros-ocultos-init" id="panelFiltros">
                             <div class="pt-3 mt-3 border-top">
                                 <div class="row g-3 align-items-end mb-3">
 
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="especie">Especie</label>
-                                        <select class="form-select filtros-admin"
+                                        <select class="form-select filtros"
                                                 id="especie"
                                                 th:field="*{especieId}">
                                             <option value="">Todos</option>
@@ -181,7 +146,7 @@
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="edad">Edad</label>
-                                        <select class="form-select filtros-admin"
+                                        <select class="form-select filtros"
                                                 id="edad"
                                                 th:field="*{edad}">
                                             <option value="">Todos</option>
@@ -194,7 +159,7 @@
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="sexo">Sexo</label>
-                                        <select class="form-select filtros-admin"
+                                        <select class="form-select filtros"
                                                 id="sexo"
                                                 th:field="*{sexo}">
                                             <option value="">Todos</option>
@@ -207,7 +172,7 @@
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="tamano">Tamaño</label>
-                                        <select class="form-select filtros-admin"
+                                        <select class="form-select filtros"
                                                 id="tamano"
                                                 th:field="*{tamano}">
                                             <option value="">Todos</option>
@@ -220,7 +185,7 @@
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="esterilizado">Esterilizado</label>
-                                        <select class="form-select filtros-admin"
+                                        <select class="form-select filtros"
                                                 id="esterilizado"
                                                 th:field="*{esterilizado}">
                                             <option value="">Todos</option>
@@ -233,7 +198,7 @@
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="situacion">Situación</label>
-                                        <select class="form-select filtros-admin"
+                                        <select class="form-select filtros"
                                                 id="situacion"
                                                 th:field="*{situacion}">
                                             <option value="">Todos</option>
@@ -248,7 +213,7 @@
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="estado">Estado</label>
-                                        <select class="form-select filtros-admin"
+                                        <select class="form-select filtros"
                                                 id="estado"
                                                 th:field="*{estado}">
                                             <option value="">Todos</option>
@@ -261,7 +226,7 @@
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="ppp">PPP</label>
-                                        <select class="form-select filtros-admin" id="ppp" th:field="*{ppp}">
+                                        <select class="form-select filtros" id="ppp" th:field="*{ppp}">
                                             <option value="">Todos</option>
                                             <option value="true">Sí</option>
                                             <option value="false">No</option>
@@ -273,8 +238,8 @@
                                                for="urgente">
                                             Sólo urgentes
                                         </label>
-                                        <div class="form-check form-switch ps-0 mb-1 d-flex align-items-center switch-admin">
-                                            <input class="form-check-input ms-0 switch-admin-cursor"
+                                        <div class="form-check form-switch ps-0 mb-1 d-flex align-items-center switch">
+                                            <input class="form-check-input ms-0 switch-cursor"
                                                    id="urgente"
                                                    role="switch"
                                                    th:field="*{urgente}"

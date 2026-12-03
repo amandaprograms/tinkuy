@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header class="pt-3 pb-4" th:fragment="cabecera(titulo, acciones, esAdmin)">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center align-items-sm-center gap-3">
+        <div class="d-inline-block mb-3 mb-sm-0">
+            <h1 class="h2 fw-bold mb-2 text-center text-sm-start text-nowrap"
+                th:classappend="${esAdmin} ? 'titulo-admin' : 'titulo-usuario'"
+                th:text="${titulo}">
+                Título de página
+            </h1>
+            <div class="rounded-pill linea-titulo-pagina"
+                 th:classappend="${esAdmin} ? 'barra-admin' : 'barra-usuario'"></div>
+        </div>
+
+        <th:block th:if="${acciones != null}">
+            <th:block th:insert="${acciones}"></th:block>
+        </th:block>
+    </div>
+</header>
+
+<th:block th:fragment="sinAcciones"></th:block>
+
+</body>
+</html>
