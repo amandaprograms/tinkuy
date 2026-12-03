@@ -1,8 +1,9 @@
 package com.protectora.tinkuy.services;
 
+import com.protectora.tinkuy.dto.FiltrosAnimalesAdminDto;
+import com.protectora.tinkuy.dto.FiltrosAnimalesUserDto;
 import com.protectora.tinkuy.entities.FichaAnimal;
 import com.protectora.tinkuy.entities.Solicitud;
-import com.protectora.tinkuy.models.FiltrosAnimalesAdmin;
 
 import java.util.List;
 import java.util.Map;
@@ -14,7 +15,9 @@ public interface FichaAnimalService {
 
     List<FichaAnimal> obtenerAnimalesConFicha();
 
-    List<FichaAnimal> obtenerResultadoFiltros(FiltrosAnimalesAdmin filtros);
+    List<FichaAnimal> obtenerResultadoFiltrosAdmin(FiltrosAnimalesAdminDto filtros);
+
+    List<FichaAnimal> obtenerResultadoFiltrosUser(FiltrosAnimalesUserDto filtros);
 
     FichaAnimal agregar(FichaAnimal fichaAnimal);
 
@@ -33,4 +36,6 @@ public interface FichaAnimalService {
     Long obtenerTotalEnAdopcion();
 
     Long obtenerTotalAdoptados();
+
+    List<FichaAnimal> obtenerAnimalesDisponiblesParaAdopcion();
 }

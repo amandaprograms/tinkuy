@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Animales en adopción', ~{fragments/cabeceraPagina :: sinAcciones}, false)}"></header>
+                <section aria-label="Filtros de animales"
+                         class="p-3 rounded borde-controles-form tarjeta-estandar shadow-sm"
+                         id="seccionFiltros"
+                         style="background-color: var(--color-beige-oscuro);">
+
+                    <form class="mb-0"
+                          method="get"
+                          th:action="@{/filtros}"
+                          th:object="${animalesFiltroDto}">
+
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-6 col-md-4 col-xl-3">
+                                <label class="form-label small texto-suave fw-semibold"
+                                       for="especie">Especie</label>
+                                <select class="form-select filtros"
+                                        id="especie"
+                                        th:field="*{especieId}">
+                                    <option value="">Todas</option>
+                                    <option th:each="esp : ${especies}"
+                                            th:text="${esp.nombre}"
+                                            th:value="${esp.id}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-6 col-md-4 col-xl-2">
+                                <label class="form-label small texto-suave fw-semibold"
+                                       for="edad">Edad</label>
+                                <select class="form-select filtros"
+                                        id="edad"
+                                        th:field="*{edad}">
+                                    <option value="">Todas</option>
+                                    <option th:each="edad : ${edades}"
+                                            th:text="${edad.etiqueta}"
+                                            th:value="${edad.name()}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-6 col-md-4 col-xl-2">
+                                <label class="form-label small texto-suave fw-semibold"
+                                       for="tamano">Tamaño</label>
+                                <select class="form-select filtros"
+                                        id="tamano"
+                                        th:field="*{tamano}">
+                                    <option value="">Todos</option>
+                                    <option th:each="tam : ${tamanos}"
+                                            th:text="${tam.etiqueta}"
+                                            th:value="${tam.name()}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-6 col-md-4 col-xl-2">
+                                <label class="form-label small texto-suave fw-semibold"
+                                       for="sexo">Sexo</label>
+                                <select class="form-select filtros"
+                                        id="sexo"
+                                        th:field="*{sexo}">
+                                    <option value="">Todos</option>
+                                    <option th:each="s : ${sexos}"
+                                            th:text="${s.etiqueta}"
+                                            th:value="${s.name()}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-6 col-md-4 col-xl-1">
+                                <label class="form-label small texto-suave fw-semibold mb-1 d-block"
+                                       for="urgente">
+                                    Urgentes
+                                </label>
+                                <div class="form-check form-switch ps-0 mb-1 d-flex align-items-center switch">
+                                    <input class="form-check-input ms-0 switch-cursor"
+                                           id="urgente"
+                                           role="switch"
+                                           th:field="*{urgente}"
+                                           type="checkbox">
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-center justify-content-md-end">
+                                <div class="d-flex justify-content-center justify-content-md-end gap-2">
+                                    <button aria-label="Filtrar"
+                                            class="btn color-acento px-3 py-2 d-inline-flex align-items-center justify-content-center"
+                                            title="Filtrar"
+                                            type="submit">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: filtrar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                    </button>
+
+                                    <a aria-label="Reiniciar filtros"
+                                       class="btn color-suave-oscuro px-3 py-2 d-inline-flex align-items-center justify-content-center"
+                                       th:href="@{/}"
+                                       title="Reiniciar filtros">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: reiniciar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </form>
+                </section>
+
+                <section aria-label="Animales disponibles para adopción"
+                         class="mt-4"
+                         id="listadoAnimales">
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-sm-6 col-xl-4 col-xxl-3"
+                             th:each="animal : ${animalesDto}">
+
+                            <article
+                                    class="card h-100 rounded-4 overflow-hidden borde-controles-form shadow-sm tarjeta-animal-adopcion">
+
+                                <div class="position-relative p-2 pb-0">
+
+                                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
+                                        <a class="d-block w-100 h-100"
+                                           th:href="@{/animales/{id}(id=${animal.id})}"
+                                           th:title="'Ver ficha de ' + ${animal.nombre}">
+
+                                            <img class="d-block w-100 h-100 object-fit-cover"
+                                                 th:alt="${animal.textoAlt != null ? animal.textoAlt : 'Imagen de ' + animal.nombre}"
+                                                 th:if="${animal.archivoUrl != null and !#strings.isEmpty(animal.archivoUrl)}"
+                                                 th:src="@{/archivos/{img}(img=${animal.archivoUrl})}">
+
+                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center p-4 imagen-animal-defecto"
+                                                 th:unless="${animal.archivoUrl != null and !#strings.isEmpty(animal.archivoUrl)}">
+                                                <img alt=""
+                                                     aria-hidden="true"
+                                                     class="mw-100 mh-100 object-fit-contain"
+                                                     th:src="@{/images/default-animal.svg}">
+                                            </div>
+                                        </a>
+                                    </div>
+
+                                    <span class="badge badge-urgente position-absolute top-0 end-0 m-3 text-nowrap d-inline-flex align-items-center gap-1"
+                                          th:if="${animal.urgente}">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: alerta_urgente(clase='icono-svg icono-mini')}"></th:block>
+                                        <span>Urgente</span>
+                                    </span>
+
+                                </div>
+
+                                <div class="card-body d-flex flex-column p-3">
+
+                                    <div class="d-flex align-items-baseline justify-content-between gap-2 mb-2">
+                                        <h2 class="h5 fw-bold color-texto mb-0"
+                                            th:text="${animal.nombre}">
+                                            Nombre
+                                        </h2>
+                                        <span class="small fw-semibold texto-suave text-nowrap"
+                                              th:text="${animal.edadFormateada != null ? animal.edadFormateada : '-'}">
+                                            Edad
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex flex-column gap-2 small">
+
+                                        <div class="d-flex align-items-center justify-content-between gap-2 small mb-3">
+
+                                            <div class="d-inline-flex align-items-center gap-2"
+                                                 th:if="${animal.sexo != null}">
+                                                <span th:if="${animal.sexo.name() == 'HEMBRA'}">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: hembra(clase='icono-svg icono-tabla')}"></th:block>
+                                                </span>
+                                                <span th:if="${animal.sexo.name() == 'MACHO'}">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: macho(clase='icono-svg icono-tabla')}"></th:block>
+                                                </span>
+                                                <span th:text="${animal.sexo.etiqueta}"></span>
+                                            </div>
+                                            <div class="texto-suave"
+                                                 th:if="${animal.sexo == null}">-
+                                            </div>
+
+                                            <div class="d-inline-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: tamano(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                <span th:text="${animal.tamano != null ? animal.tamano.etiqueta : '-'}"></span>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                    <p class="small texto-suave mb-3 historia-intro"
+                                       th:if="${animal.historia != null and !#strings.isEmpty(animal.historia)}"
+                                       th:text="${animal.historia}">
+                                    </p>
+
+                                    <div class="mt-auto d-flex justify-content-center">
+                                        <a class="btn color-principal rounded-2 px-3 py-2 d-inline-flex align-items-center justify-content-center text-decoration-none"
+                                           th:href="@{/animales/{id}(id=${animal.id})}">
+                                            <span>Más detalles</span>
+                                        </a>
+                                    </div>
+
+                                </div>
+                            </article>
+
+                        </div>
+
+                    </div>
+
+                    <div class="text-center py-5"
+                         th:if="${#lists.isEmpty(animalesDto)}">
+
+                        <p class="h5 fw-bold color-texto mb-2">
+                            No hay animales disponibles
+                        </p>
+
+                        <p class="texto-suave mb-0">
+                            En este momento no hay animales que coincidan con los filtros seleccionados.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

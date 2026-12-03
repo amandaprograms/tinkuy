@@ -6,8 +6,6 @@ import com.protectora.tinkuy.enumerations.*;
 import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
 import com.protectora.tinkuy.exceptions.ValidacionException;
 import com.protectora.tinkuy.mappers.AnimalMapper;
-import com.protectora.tinkuy.mappers.AnimalesFiltrosAdminMapper;
-import com.protectora.tinkuy.models.FiltrosAnimalesAdmin;
 import com.protectora.tinkuy.services.*;
 import com.protectora.tinkuy.web.DescargaRespuestaHelper;
 import jakarta.validation.Valid;
@@ -17,21 +15,25 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.time.LocalDate;
 import java.util.*;
 
 @RequiredArgsConstructor
-@RequestMapping("/animales")
 @Controller
 public class FichaAnimalController {
 
+    private static final String RUTA_ADMIN = "/animales";
     private static final String RUTA_VISTA = "animales/";
     private static final String VISTA_LISTADO = RUTA_VISTA + "animalListadoAdminView";
     private static final String VISTA_DETALLE = RUTA_VISTA + "animalDetalleAdminView";
     private static final String VISTA_NUEVO_EDITAR = RUTA_VISTA + "animalNuevoEditarAdminView";
     private static final String REDIRECT_LISTADO = "redirect:/animales/";
+    private static final String VISTA_LISTADO_USER = RUTA_VISTA + "animalListadoUserView";
 
     private final FichaAnimalService fichaAnimalService;
     private final AnimalService animalService;
@@ -45,7 +47,6 @@ public class FichaAnimalController {
     private final ImagenAnimalService imagenAnimalService;
     private final ArchivosService archivosService;
     private final AnimalMapper animalMapper;
-    private final AnimalesFiltrosAdminMapper animalesFiltrosAdminMapper;
     private final DescargaRespuestaHelper descargaRespuestaHelper;
     private final SolicitudAnimalService solicitudAnimalService;
 
@@ -56,6 +57,39 @@ public class FichaAnimalController {
     }
 
     @GetMapping("/")
+    public String showListadoAnimalUser(Model model) {
+
+        List<FichaAnimal> animalesDisponibles = fichaAnimalService.obtenerAnimalesDisponiblesParaAdopcion();
+        FiltrosAnimalesUserDto filtrosVaciosDto = new FiltrosAnimalesUserDto();
+
+        return renderizarListadoUser(model, animalesDisponibles, filtrosVaciosDto);
+    }
+
+    @GetMapping("/filtros")
+    public String procesarFiltrosUser(@ModelAttribute("animalesFiltroDto") FiltrosAnimalesUserDto filtrosDto, Model model) {
+
+        List<FichaAnimal> animalesFiltrados = fichaAnimalService.obtenerResultadoFiltrosUser(filtrosDto);
+
+        return renderizarListadoUser(model, animalesFiltrados, filtrosDto);
+    }
+
+    private String renderizarListadoUser(Model model, List<FichaAnimal> fichas, FiltrosAnimalesUserDto filtrosDto) {
+
+        Set<Long> animalesIds = obtenerIdsAnimales(fichas);
+        List<ImagenAnimal> imagenesAnimal = animalService.obtenerImagenesPrincipalesPorAnimalIds(animalesIds);
+        List<ListadoAnimalesUserDto> animalesDto = animalMapper.toListadoUserDtoList(fichas, imagenesAnimal);
+
+        model.addAttribute("animalesDto", animalesDto);
+        model.addAttribute("animalesFiltroDto", filtrosDto);
+        model.addAttribute("especies", especieService.obtenerTodos());
+        model.addAttribute("edades", CategoriaEdadEnum.values());
+        model.addAttribute("tamanos", TamanoAnimalEnum.values());
+        model.addAttribute("sexos", SexoAnimalEnum.values());
+
+        return VISTA_LISTADO_USER;
+    }
+
+    @GetMapping(RUTA_ADMIN + "/")
     public String showListadoAnimalAdminConFiltros(Model model) {
 
         FiltrosAnimalesAdminDto filtrosInicialesDto = new FiltrosAnimalesAdminDto();
@@ -66,7 +100,7 @@ public class FichaAnimalController {
         return renderizarListado(model, animalesFiltrados, filtrosInicialesDto);
     }
 
-    @GetMapping("/sinfiltros")
+    @GetMapping(RUTA_ADMIN + "/sinfiltros")
     public String showListadoAnimalAdminSinFiltros(Model model) {
 
         List<FichaAnimal> animalesConFicha = fichaAnimalService.obtenerAnimalesConFicha();
@@ -75,7 +109,7 @@ public class FichaAnimalController {
         return renderizarListado(model, animalesConFicha, filtrosVaciosDto);
     }
 
-    @GetMapping("/filtros")
+    @GetMapping(RUTA_ADMIN + "/filtros")
     public String procesarFiltros(@ModelAttribute("animalesFiltroDto") FiltrosAnimalesAdminDto animalesFiltradosDto, Model model) {
 
         List<FichaAnimal> animalesFiltrados = obtenerAnimalesConFichaFiltrados(animalesFiltradosDto);
@@ -83,7 +117,7 @@ public class FichaAnimalController {
         return renderizarListado(model, animalesFiltrados, animalesFiltradosDto);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(RUTA_ADMIN + "/{id}")
     public String showFichaAnimal(@PathVariable Long id, Model model) {
 
         FichaAnimal ficha = fichaAnimalService.obtenerPorId(id);
@@ -114,11 +148,12 @@ public class FichaAnimalController {
         }
 
         model.addAttribute("ficha", detalleDto);
+        model.addAttribute("situacionActual", situacionActual);
 
         return VISTA_DETALLE;
     }
 
-    @GetMapping("/{animalId}/documentos/{tipo}/{documentoId}/descargar")
+    @GetMapping(RUTA_ADMIN + "/{animalId}/documentos/{tipo}/{documentoId}/descargar")
     public ResponseEntity<Resource> descargarDocumento(@PathVariable Long animalId, @PathVariable String tipo, @PathVariable Long documentoId) {
 
         String nombreArchivo = resolverNombreDocumento(animalId, tipo, documentoId);
@@ -132,7 +167,7 @@ public class FichaAnimalController {
         return descargaRespuestaHelper.crearRespuestaDescarga(nombreArchivo, recurso);
     }
 
-    @GetMapping("/nuevo")
+    @GetMapping(RUTA_ADMIN + "/nuevo")
     public String agregarFichaAnimal(Model model) {
 
         model.addAttribute("animalCompletoDto", new AnimalCompletoDto());
@@ -141,7 +176,7 @@ public class FichaAnimalController {
         return VISTA_NUEVO_EDITAR;
     }
 
-    @PostMapping("/nuevo")
+    @PostMapping(RUTA_ADMIN + "/nuevo")
     public String guardarAnimalNuevo(@Valid @ModelAttribute("animalCompletoDto") AnimalCompletoDto animalCompletoDto, BindingResult bindingResult, Model model) {
 
         String vista = REDIRECT_LISTADO;
@@ -165,7 +200,7 @@ public class FichaAnimalController {
         return vista;
     }
 
-    @GetMapping("/{id}/editar")
+    @GetMapping(RUTA_ADMIN + "/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
 
         FichaAnimal ficha = animalCompletoService.obtenerAnimalCompletoParaEditar(id);
@@ -177,7 +212,7 @@ public class FichaAnimalController {
         return VISTA_NUEVO_EDITAR;
     }
 
-    @PostMapping("/{id}/editar")
+    @PostMapping(RUTA_ADMIN + "/{id}/editar")
     public String guardarAnimalEditado(@PathVariable Long id, @Valid @ModelAttribute("animalCompletoDto") AnimalCompletoDto animalCompletoDto, BindingResult bindingResult, Model model) {
 
         String vista = REDIRECT_LISTADO;
@@ -380,9 +415,7 @@ public class FichaAnimalController {
 
     private List<FichaAnimal> obtenerAnimalesConFichaFiltrados(FiltrosAnimalesAdminDto filtrosDto) {
 
-        FiltrosAnimalesAdmin filtros = animalesFiltrosAdminMapper.toModel(filtrosDto);
-
-        return fichaAnimalService.obtenerResultadoFiltros(filtros);
+        return fichaAnimalService.obtenerResultadoFiltrosAdmin(filtrosDto);
     }
 
     private void cargarEstadisticas(Model model) {
@@ -396,4 +429,5 @@ public class FichaAnimalController {
 
         model.addAttribute("estadisticas", estadisticas);
     }
+
 }

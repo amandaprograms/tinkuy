@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
+<!-- Navegacion y menu -->
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
      stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="inicio(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
@@ -62,6 +63,7 @@
     <path d="M3 18h18"/>
 </svg>
 
+<!-- Estadisticas y tarjetas resumen -->
 <svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="animales_registrados(clase)"
      viewBox="0 0 64 64">
     <circle cx="32" cy="32" fill="#DDF1F1" r="32"/>
@@ -106,6 +108,7 @@
     </g>
 </svg>
 
+<!-- Acciones, edicion y filtros -->
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
      stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="agregar(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
@@ -209,37 +212,7 @@
     </g>
 </svg>
 
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="desplegar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
-    <path d="M6 9l6 6 6-6"/>
-</svg>
-
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="plegar(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
-    <path d="M6 15l6-6 6 6"/>
-</svg>
-
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="anterior(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
-    <path d="m15 18-6-6 6-6"/>
-</svg>
-
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="siguiente(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
-    <path d="m9 18 6-6-6-6"/>
-</svg>
-
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="volver(clase, color)"
-     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
-    <path d="M19 12H5.5"/>
-    <path d="M11.2 6.8L5.5 12l5.7 5.2"/>
-</svg>
-
+<!-- Ficha y datos generales del animal -->
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
      stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="informacion(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
@@ -348,6 +321,22 @@
 </svg>
 
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="estancia(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>
+    <path d="M9 21v-7h6v7"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="custodia(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+    <rect height="5" rx="1" width="6" x="9" y="10"/>
+    <path d="M10 10V8a2 2 0 0 1 4 0v2"/>
+</svg>
+
+<!-- Salud y compatibilidad -->
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
      stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="salud(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M20.8 8.6c0 4.2-8.8 10.4-8.8 10.4S3.2 12.8 3.2 8.6A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4z"/>
@@ -432,6 +421,7 @@
     <path d="M9.6 15.2c1.2 1.4 3.6 1.4 4.8 0"/>
 </svg>
 
+<!-- Sexo e indicadores -->
 <svg aria-hidden="true" fill="none" stroke="#2B7375" stroke-linecap="round"
      stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="check(clase)" viewBox="0 0 24 24">
     <path d="M4.5 12.5l5 5 10-11"/>
@@ -472,19 +462,55 @@
     <path d="M14.2 9.8L20 4M15 4h5v5"/>
 </svg>
 
+<svg aria-hidden="true"
+     fill="none"
+     th:class="${clase}"
+     th:fragment="alerta_urgente(clase)"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path class="escudo-urgente-fondo"
+          d="M12 2.5L3.5 5.8v5.7c0 5.3 3.6 10 8.5 11.6 4.9-1.6 8.5-6.3 8.5-11.6V5.8L12 2.5z"
+          fill="currentColor"/>
+    <path class="escudo-urgente-exclamacion"
+          d="M12 7.5v5.5"
+          stroke-linecap="round"
+          stroke-width="2.3"/>
+    <circle class="escudo-urgente-exclamacion"
+            cx="12"
+            cy="16.5"
+            r="1.35"/>
+</svg>
+
+<!-- Direccion, documentos, imagenes y calendario -->
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="estancia(clase, color)"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="desplegar(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
-    <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>
-    <path d="M9 21v-7h6v7"/>
+    <path d="M6 9l6 6 6-6"/>
 </svg>
 
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="custodia(clase, color)"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="plegar(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
-    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
-    <rect height="5" rx="1" width="6" x="9" y="10"/>
-    <path d="M10 10V8a2 2 0 0 1 4 0v2"/>
+    <path d="M6 15l6-6 6 6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="anterior(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="m15 18-6-6 6-6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="siguiente(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="m9 18 6-6-6-6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="volver(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M19 12H5.5"/>
+    <path d="M11.2 6.8L5.5 12l5.7 5.2"/>
 </svg>
 
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"

@@ -21,6 +21,7 @@
 
     --color-beige: #F8F5EE;
     --color-beige-oscuro: #EFECE4;
+    --color-beige-muy-oscuro: #BFBDB6;
     --color-beige-claro: #FFFCF5;
 
     --color-verde: #356F40;
@@ -52,7 +53,7 @@
 }
 
 
-/* CONFIGURACIÓN GENERAL */
+/* CONFIGURACION GENERAL Y UTILIDADES */
 
 body {
     background-color: var(--color-beige);
@@ -63,8 +64,9 @@ body {
     display: none !important;
 }
 
-#panelFiltros.filtros-ocultos-init {
-    display: none;
+#panelFiltros.filtros-ocultos-init,
+.ocultar-filtros-init #panelFiltros {
+    display: none !important;
 }
 
 html.ocultar-tabla-filtros-init .cargando-tabla,
@@ -76,7 +78,14 @@ html.ocultar-tabla-filtros-init .datatable-wrapper {
     resize: none;
 }
 
-/* MENÚ DE ADMINISTRACIÓN */
+.linea-titulo-pagina {
+    width: 4rem;
+    height: 0.1875rem;
+    background-color: var(--color-principal);
+}
+
+
+/* MENU DE ADMINISTRACION */
 
 .menu-admin,
 .offcanvas,
@@ -185,6 +194,16 @@ button.color-acento:hover {
     color: inherit !important;
 }
 
+.color-principal {
+    background-color: var(--color-principal);
+    color: var(--color-muy-claro);
+}
+
+.color-principal:hover {
+    background-color: var(--color-principal-claro);
+    color: var(--color-principal-oscuro);
+}
+
 .color-contraste {
     background-color: var(--color-beige-oscuro);
     color: var(--color-gris-oscuro);
@@ -203,6 +222,16 @@ button.color-acento:hover {
 .color-suave:hover {
     background-color: var(--color-claro);
     border: 0.0625rem solid var(--color-gris);
+}
+
+.color-suave-oscuro {
+    background-color: var(--color-beige-claro);
+    border: 0.0625rem solid var(--color-gris);
+}
+
+.color-suave-oscuro:hover {
+    background-color: var(--color-beige-muy-oscuro);
+    color: var(--color-beige-claro);
 }
 
 .color-muy-suave {
@@ -326,6 +355,12 @@ button.color-acento:hover {
     border: 0.0625rem solid var(--color-salvia-claro);
 }
 
+.badge-urgente {
+    background-color: var(--color-acento-muy-claro);
+    color: var(--color-acento);
+    font-weight: 600;
+}
+
 
 /* TARJETAS, FICHA E HISTORIAL */
 
@@ -349,23 +384,28 @@ button.color-acento:hover {
     border-color: var(--color-acento-claro) !important;
 }
 
-/* Texto de la tarjeta de urgencia */
+.franja-urgente-tarjeta {
+    background-color: var(--color-acento-muy-claro);
+    color: var(--color-acento);
+    border-bottom: 0.0625rem solid var(--color-acento-claro);
+}
 
 #tarjetaUrgencia {
     color: var(--color-gris-oscuro);
 }
 
-/*#tarjetaUrgencia #motivoUrgencia {*/
-/*    color: var(--color-gris);*/
-/*}*/
-
-/*#tarjetaUrgencia.tarjeta-urgente #motivoUrgencia {*/
-/*    color: var(--color-texto);*/
-/*}*/
-
 #tarjetaUrgencia.animal-fallecido #camposUrgencia select,
 #tarjetaUrgencia.animal-fallecido #camposUrgencia textarea {
     font-style: italic;
+}
+
+#tarjetaUrgencia.tarjeta-urgente .form-select:disabled,
+#tarjetaUrgencia.tarjeta-urgente .form-control:disabled {
+    background-color: var(--color-acento-muy-claro) !important;
+    border-color: var(--color-acento-claro);
+    color: var(--color-texto) !important;
+    opacity: 1;
+    cursor: not-allowed;
 }
 
 .tarjeta-desactivada {
@@ -376,6 +416,14 @@ button.color-acento:hover {
 .historia-animal {
     white-space: pre-line;
     text-align: justify;
+}
+
+.historia-intro {
+    text-align: justify;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
 }
 
 .texto-contador-doc,
@@ -411,7 +459,7 @@ button.color-acento:hover {
 }
 
 
-/* IMÁGENES, GALERÍA Y MINIATURAS */
+/* IMAGENES, GALERIA Y MODALES */
 
 .imagen-tabla {
     opacity: 0.75;
@@ -425,6 +473,10 @@ button.color-acento:hover {
 .imagen-mini-tabla {
     width: 2.5rem;
     height: 2.5rem;
+}
+
+.imagen-animal-defecto {
+    background-color: var(--color-gris-claro);
 }
 
 .miniatura-btn {
@@ -493,8 +545,6 @@ button.color-acento:hover {
     font-size: 0.5625rem;
     line-height: 1rem;
 }
-
-/* Modal galería */
 
 .modal-galeria {
     background-color: var(--color-claro);
@@ -587,16 +637,29 @@ button.color-acento:hover {
     font-weight: 700;
 }
 
+.escudo-urgente-fondo {
+    color: var(--color-acento);
+}
+
+.escudo-urgente-exclamacion {
+    stroke: var(--color-acento-muy-claro);
+    fill: var(--color-acento-muy-claro);
+}
+
 
 /* FORMULARIOS Y FILTROS */
 
-.switch-admin,
-div.filtros-admin {
+.switch,
+div.filtros {
     height: 2.375rem;
 }
 
-.switch-admin-cursor {
+.switch-cursor {
     cursor: pointer;
+}
+
+.filtros {
+    font-size: 0.9rem;
 }
 
 #disponibleAdopcion:checked,
@@ -619,10 +682,6 @@ div.filtros-admin {
 #disponibleAdopcion:focus:not(:checked),
 #disponibleAcogida:focus:not(:checked) {
     --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2347B1B3'/%3e%3c/svg%3e");
-}
-
-.filtros-admin {
-    font-size: 0.9rem;
 }
 
 .btn-close:focus,
@@ -712,17 +771,6 @@ div.filtros-admin {
 .mensaje-error-campo {
     color: var(--color-acento);
 }
-
-#tarjetaUrgencia.tarjeta-urgente .form-select:disabled,
-#tarjetaUrgencia.tarjeta-urgente .form-control:disabled {
-    background-color: var(--color-acento-muy-claro) !important;
-    border-color: var(--color-acento-claro);
-    color: var(--color-texto) !important;
-    opacity: 1;
-    cursor: not-allowed;
-}
-
-/* Indicador visual de filtros activos */
 
 .filtro-activo {
     border-color: var(--color-gris) !important;
@@ -866,7 +914,7 @@ div.filtros-admin {
 }
 
 
-/* SIMPLE-DATATABLES: TABLAS */
+/* SIMPLE-DATATABLES: TABLAS Y PAGINACION */
 
 .table,
 .datatable-table {
@@ -876,8 +924,6 @@ div.filtros-admin {
 .datatable-wrapper {
     transition: opacity 0.3s ease-in-out;
 }
-
-/* Contenedor */
 
 .datatable-wrapper .datatable-container {
     background-color: var(--color-beige) !important;
@@ -890,16 +936,12 @@ div.filtros-admin {
     scrollbar-gutter: stable;
 }
 
-/* Tabla */
-
 .datatable-wrapper .datatable-table {
     width: 100% !important;
     table-layout: fixed;
     margin-bottom: 0;
     font-size: 0.9rem;
 }
-
-/* Celdas */
 
 .datatable-wrapper .datatable-table th,
 .datatable-wrapper .datatable-table td {
@@ -909,8 +951,6 @@ div.filtros-admin {
     white-space: nowrap;
     vertical-align: middle;
 }
-
-/* Cabecera */
 
 .datatable-wrapper .datatable-table > thead > tr > th {
     position: sticky;
@@ -942,8 +982,6 @@ div.filtros-admin {
     text-align: left !important;
 }
 
-/* Ordenación por columnas */
-
 .datatable-wrapper .datatable-table > thead > tr > th .datatable-sorter {
     align-items: center !important;
     justify-content: center !important;
@@ -961,8 +999,6 @@ div.filtros-admin {
     text-decoration: none;
     cursor: pointer;
 }
-
-/* Indicador de ordenación */
 
 .datatable-wrapper .datatable-sorter::before {
     content: none !important;
@@ -984,15 +1020,11 @@ div.filtros-admin {
     background: none !important;
 }
 
-/* Orden ascendente */
-
 .datatable-wrapper th[aria-sort="ascending"] .datatable-sorter::after,
 .datatable-wrapper th.datatable-ascending .datatable-sorter::after {
     content: "▲";
     opacity: 1 !important;
 }
-
-/* Orden descendente */
 
 .datatable-wrapper th[aria-sort="descending"] .datatable-sorter::after,
 .datatable-wrapper th.datatable-descending .datatable-sorter::after {
@@ -1000,13 +1032,9 @@ div.filtros-admin {
     opacity: 1 !important;
 }
 
-/* Hover */
-
 .datatable-wrapper .datatable-table > thead > tr > th:hover .datatable-sorter::after {
     opacity: 0.5;
 }
-
-/* Filas */
 
 .datatable-wrapper .datatable-table > tbody > tr > td {
     background: var(--color-claro);
@@ -1025,8 +1053,6 @@ div.filtros-admin {
     padding-right: 1.25rem !important;
 }
 
-/* Tabla Animales en Admin */
-
 #tablaAnimalesAdmin {
     width: 75rem;
     min-width: 75rem;
@@ -1043,8 +1069,6 @@ div.filtros-admin {
 #tablaAnimalesAdmin td {
     vertical-align: middle;
 }
-
-/* Columnas Tamaño */
 
 #tablaAnimalesAdmin th:nth-child(3),
 #tablaAnimalesAdmin td:nth-child(3) {
@@ -1076,14 +1100,10 @@ div.filtros-admin {
     width: 10rem;
 }
 
-/* Columna situación */
-
 .col-situacion {
     min-width: 10.625rem;
     white-space: nowrap;
 }
-
-/* Paginación */
 
 .datatable-pagination ul {
     display: flex;
@@ -1109,16 +1129,12 @@ div.filtros-admin {
     cursor: pointer;
 }
 
-/* Página activa */
-
 .datatable-pagination li.datatable-active a,
 .datatable-pagination li.datatable-active button {
     background-color: var(--color-acento);
     border-color: var(--color-acento);
     color: var(--color-claro);
 }
-
-/* Hover */
 
 .datatable-pagination a:hover,
 .datatable-pagination button:hover {
@@ -1140,8 +1156,6 @@ div.filtros-admin {
     box-shadow: none;
 }
 
-/* Páginas deshabilitadas */
-
 .datatable-pagination li.datatable-disabled a,
 .datatable-pagination li.datatable-disabled button {
     color: var(--color-gris-oscuro);
@@ -1152,22 +1166,16 @@ div.filtros-admin {
     cursor: default;
 }
 
-/* Accesibilidad */
-
 .datatable-pagination a:focus-visible,
 .datatable-pagination button:focus-visible {
     outline: 0.125rem solid var(--color-acento);
     outline-offset: 0.125rem;
 }
 
-/* Elementos de paginación */
-
 .datatable-pagination li.datatable-hidden {
     display: list-item !important;
     visibility: visible !important;
 }
-
-/* Pie de tabla */
 
 .datatable-bottom .datatable-dropdown,
 .datatable-bottom .datatable-info,
@@ -1198,8 +1206,6 @@ div.filtros-admin {
     font-family: inherit;
 }
 
-/* Carga y transiciones */
-
 .cargando-tabla {
     position: relative;
     width: 100%;
@@ -1222,8 +1228,6 @@ div.filtros-admin {
     box-shadow: none !important;
 }
 
-/* Contenedor del indicador */
-
 .contenedor-indicador-tabla {
     position: relative;
     width: 100%;
@@ -1232,8 +1236,6 @@ div.filtros-admin {
 .contenedor-indicador-tabla:has(.indicador-carga-tabla[style*="display: flex"]) .datatable-wrapper {
     opacity: 0;
 }
-
-/* Indicador de carga */
 
 .indicador-carga-tabla {
     display: flex;
@@ -1256,8 +1258,6 @@ div.filtros-admin {
     display: flex;
 }
 
-/* Transiciones */
-
 .datatable-wrapper thead,
 .datatable-wrapper tbody {
     transition: opacity 0.2s ease-in-out;
@@ -1267,8 +1267,6 @@ div.filtros-admin {
     opacity: 1;
     transition: opacity 0.05s ease-in-out;
 }
-
-/* Evitar destello blanco al cargar la tabla */
 
 .cargando-tabla table > thead,
 .datatable-wrapper .datatable-table > thead {
@@ -1286,7 +1284,8 @@ div.filtros-admin {
     visibility: visible;
 }
 
-/* Responsive */
+
+/* RESPONSIVE */
 
 @media (max-width: 48rem) {
     .datatable-wrapper .datatable-table {
@@ -1304,5 +1303,11 @@ div.filtros-admin {
 
     .datatable-bottom .datatable-pagination {
         justify-content: center;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .contenedor-imagen-adopcion {
+        max-height: 13.5rem;
     }
 }

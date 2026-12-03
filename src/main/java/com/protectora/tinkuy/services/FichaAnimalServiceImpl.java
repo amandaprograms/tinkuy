@@ -1,11 +1,12 @@
 package com.protectora.tinkuy.services;
 
+import com.protectora.tinkuy.dto.FiltrosAnimalesAdminDto;
+import com.protectora.tinkuy.dto.FiltrosAnimalesUserDto;
 import com.protectora.tinkuy.entities.Animal;
 import com.protectora.tinkuy.entities.FichaAnimal;
 import com.protectora.tinkuy.entities.Solicitud;
 import com.protectora.tinkuy.enumerations.*;
 import com.protectora.tinkuy.exceptions.AnimalNoEncontradoException;
-import com.protectora.tinkuy.models.FiltrosAnimalesAdmin;
 import com.protectora.tinkuy.repositories.FichaAnimalRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -38,12 +39,12 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
     }
 
     @Override
-    public List<FichaAnimal> obtenerResultadoFiltros(FiltrosAnimalesAdmin filtros) {
+    public List<FichaAnimal> obtenerResultadoFiltrosAdmin(FiltrosAnimalesAdminDto filtrosDto) {
 
         List<FichaAnimal> animalesFiltrados = new ArrayList<>();
         List<FichaAnimal> animalesConFicha = obtenerAnimalesConFicha();
 
-        if (filtros == null) {
+        if (filtrosDto == null) {
             for (FichaAnimal ficha : animalesConFicha) {
                 if (ficha != null) {
                     animalesFiltrados.add(ficha);
@@ -51,15 +52,15 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
             }
         } else {
 
-            SexoAnimalEnum sexo = filtros.sexo();
-            TamanoAnimalEnum tamano = filtros.tamano();
-            CategoriaEdadEnum edad = filtros.edad();
-            Boolean ppp = filtros.ppp();
-            Boolean urgente = filtros.urgente();
-            String estado = filtros.estado();
-            String esterilizado = filtros.esterilizado();
-            String situacion = filtros.situacion();
-            Long especieId = filtros.especieId();
+            SexoAnimalEnum sexo = filtrosDto.getSexo();
+            TamanoAnimalEnum tamano = filtrosDto.getTamano();
+            CategoriaEdadEnum edad = filtrosDto.getEdad();
+            Boolean ppp = filtrosDto.getPpp();
+            Boolean urgente = filtrosDto.getUrgente();
+            String estado = filtrosDto.getEstado();
+            String esterilizado = filtrosDto.getEsterilizado();
+            String situacion = filtrosDto.getSituacion();
+            Long especieId = filtrosDto.getEspecieId();
 
             Map<Long, String> situacionesPorAnimal = new HashMap<>();
 
@@ -218,18 +219,14 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
                     animalesEnAcogida.add(animalId);
                 }
 
-                Map<Long, Solicitud> ultimasSolicitudesActivas =
-                        solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
+                Map<Long, Solicitud> ultimasSolicitudesActivas = solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
 
-                situacion = calcularSituacionAnimal(
-                        ficha, animalesAdoptados, animalesEnAcogida, ultimasSolicitudesActivas
-                );
+                situacion = calcularSituacionAnimal(ficha, animalesAdoptados, animalesEnAcogida, ultimasSolicitudesActivas);
             }
         }
 
         return situacion;
     }
-
 
     @Override
     public Map<Long, String> obtenerSituacionesAnimales(List<FichaAnimal> fichas) {
@@ -245,7 +242,6 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
                 if (ficha != null && ficha.getAnimal() != null && ficha.getAnimal().getId() != null) {
 
                     animalesIds.add(ficha.getAnimal().getId());
-
                 }
             }
 
@@ -264,7 +260,6 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
             for (Long id : listaAcogida) {
                 animalesEnAcogida.add(id);
             }
-
 
             Map<Long, Solicitud> ultimasSolicitudesActivas = solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
 
@@ -398,7 +393,6 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
                 } else {
 
                     situacionCalculada = SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta();
-
                 }
             }
         }
@@ -486,14 +480,12 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
 
                 if (!Boolean.FALSE.equals(esEsterilizado)) {
                     valido = false;
-
                 }
             } else if (esterilizado.equalsIgnoreCase("desconocido")) {
 
                 if (esEsterilizado != null) {
                     valido = false;
                 }
-
             }
         }
 
@@ -524,7 +516,6 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
         }
 
         return valido;
-
     }
 
     private boolean evaluarFiltroSituacion(Animal animal, String situacion, Map<Long, String> situacionesPorAnimal) {
@@ -554,4 +545,183 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
         return valido;
     }
 
+    @Override
+    public List<FichaAnimal> obtenerAnimalesDisponiblesParaAdopcion() {
+
+        List<EstadoSolicitudEnum> estados = List.of(EstadoSolicitudEnum.EN_TRAMITE, EstadoSolicitudEnum.APROBADA);
+
+        List<FichaAnimal> animalesEnAdopcion = fichaAnimalRepository.findAnimalesDisponiblesParaAdopcion(TipoSolicitudEnum.ADOPCION, estados);
+
+        return animalesEnAdopcion;
+    }
+
+    @Override
+    public List<FichaAnimal> obtenerResultadoFiltrosUser(FiltrosAnimalesUserDto filtros) {
+
+        List<FichaAnimal> animalesFiltrados = new ArrayList<>();
+        List<FichaAnimal> animalesDisponibles = obtenerAnimalesDisponiblesParaAdopcion();
+
+        if (filtros == null) {
+
+            for (FichaAnimal ficha : animalesDisponibles) {
+                if (ficha != null) {
+                    animalesFiltrados.add(ficha);
+                }
+            }
+
+        } else {
+
+            Long especieId = filtros.getEspecieId();
+            boolean urgente = filtros.isUrgente();
+            Optional<CategoriaEdadEnum> edadOpt = parsearCategoriaEdad(filtros.getEdad());
+            Optional<TamanoAnimalEnum> tamanoOpt = parsearTamanoAnimal(filtros.getTamano());
+            Optional<SexoAnimalEnum> sexoOpt = parsearSexoAnimal(filtros.getSexo());
+
+            boolean filtroInvalido = tieneValorInvalido(filtros.getEdad(), edadOpt)
+                    || tieneValorInvalido(filtros.getTamano(), tamanoOpt)
+                    || tieneValorInvalido(filtros.getSexo(), sexoOpt);
+
+            if (!filtroInvalido) {
+
+                for (FichaAnimal ficha : animalesDisponibles) {
+
+                    boolean pasaFiltro = cumpleFiltrosUsuario(ficha, especieId, edadOpt, tamanoOpt, sexoOpt, urgente);
+
+                    if (pasaFiltro) {
+                        animalesFiltrados.add(ficha);
+                    }
+                }
+            }
+        }
+
+        return animalesFiltrados;
+    }
+
+    private boolean cumpleFiltrosUsuario(
+            FichaAnimal ficha,
+            Long especieId,
+            Optional<CategoriaEdadEnum> edadOpt,
+            Optional<TamanoAnimalEnum> tamanoOpt,
+            Optional<SexoAnimalEnum> sexoOpt,
+            boolean urgente) {
+
+        boolean pasaFiltro = true;
+
+        if (ficha == null) {
+            pasaFiltro = false;
+        }
+
+        Optional<Animal> animalOpt = Optional.empty();
+
+        if (pasaFiltro && ficha.getAnimal() != null) {
+            animalOpt = Optional.of(ficha.getAnimal());
+        }
+
+        if (pasaFiltro && animalOpt.isEmpty()) {
+            pasaFiltro = false;
+        }
+
+        if (pasaFiltro && especieId != null) {
+
+            Animal animal = animalOpt.get();
+            Optional<Long> especieAnimalIdOpt = Optional.empty();
+
+            if (animal.getRaza() != null && animal.getRaza().getEspecie() != null && animal.getRaza().getEspecie().getId() != null) {
+                especieAnimalIdOpt = Optional.of(animal.getRaza().getEspecie().getId());
+            }
+
+            if (especieAnimalIdOpt.isEmpty() || !especieId.equals(especieAnimalIdOpt.get())) {
+                pasaFiltro = false;
+            }
+        }
+
+        if (pasaFiltro && sexoOpt.isPresent()) {
+            Animal animal = animalOpt.get();
+            if (animal.getSexo() != sexoOpt.get()) {
+                pasaFiltro = false;
+            }
+        }
+
+        if (pasaFiltro && tamanoOpt.isPresent()) {
+            Animal animal = animalOpt.get();
+            if (animal.getTamano() != tamanoOpt.get()) {
+                pasaFiltro = false;
+            }
+        }
+
+        if (pasaFiltro && edadOpt.isPresent()) {
+            Animal animal = animalOpt.get();
+            boolean cumpleEdad = evaluarFiltroEdad(ficha, animal, edadOpt.get());
+            if (!cumpleEdad) {
+                pasaFiltro = false;
+            }
+        }
+
+        if (pasaFiltro && urgente) {
+            if (!ficha.isUrgente()) {
+                pasaFiltro = false;
+            }
+        }
+
+        return pasaFiltro;
+    }
+
+    private boolean tieneValorInvalido(String valorCrudo, Optional<?> valorParseado) {
+
+        boolean invalido = false;
+
+        if (valorCrudo != null && !valorCrudo.isBlank() && valorParseado.isEmpty()) {
+            invalido = true;
+        }
+
+        return invalido;
+    }
+
+    private Optional<CategoriaEdadEnum> parsearCategoriaEdad(String valor) {
+
+        Optional<CategoriaEdadEnum> resultado = Optional.empty();
+
+        if (valor != null && !valor.isBlank()) {
+            try {
+                CategoriaEdadEnum categoria = CategoriaEdadEnum.valueOf(valor.trim().toUpperCase(Locale.ROOT));
+                resultado = Optional.of(categoria);
+            } catch (IllegalArgumentException ex) {
+                resultado = Optional.empty();
+            }
+        }
+
+        return resultado;
+    }
+
+    private Optional<TamanoAnimalEnum> parsearTamanoAnimal(String valor) {
+
+        Optional<TamanoAnimalEnum> resultado = Optional.empty();
+
+        if (valor != null && !valor.isBlank()) {
+            try {
+                TamanoAnimalEnum tamano = TamanoAnimalEnum.valueOf(valor.trim().toUpperCase(Locale.ROOT));
+                resultado = Optional.of(tamano);
+            } catch (IllegalArgumentException ex) {
+                resultado = Optional.empty();
+            }
+        }
+
+        return resultado;
+    }
+
+    private Optional<SexoAnimalEnum> parsearSexoAnimal(String valor) {
+
+        Optional<SexoAnimalEnum> resultado = Optional.empty();
+
+        if (valor != null && !valor.isBlank()) {
+            try {
+                SexoAnimalEnum sexo = SexoAnimalEnum.valueOf(valor.trim().toUpperCase(Locale.ROOT));
+                resultado = Optional.of(sexo);
+            } catch (IllegalArgumentException ex) {
+                resultado = Optional.empty();
+            }
+        }
+
+        return resultado;
+    }
 }
