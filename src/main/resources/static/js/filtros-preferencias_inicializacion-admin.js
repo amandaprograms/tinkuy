@@ -1,18 +1,31 @@
 (function () {
-    const CLAVE_ESTADISTICAS = "tinkuy.panel.estadisticas.oculto";
-    const CLAVE_FILTROS = "tinkuy.panel.filtros.oculto";
-    const CLAVE_FILTROS_VALORES = "tinkuy.filtros.animales";
-    const CLAVE_ULTIMA_BUSQUEDA = "tinkuy.animales.ultimaBusqueda";
+    let CLAVE_ESTADISTICAS = "tinkuy.panel.estadisticas.oculto";
+    let CLAVE_FILTROS = "tinkuy.panel.filtros.oculto";
+    let CLAVE_FILTROS_VALORES = "tinkuy.filtros.animales";
+    let CLAVE_ULTIMA_BUSQUEDA = "tinkuy.animales.ultimaBusqueda";
 
     try {
-        const urlGuardada = localStorage.getItem(CLAVE_ULTIMA_BUSQUEDA);
-        const urlActual = window.location.pathname + window.location.search;
+        let urlGuardada = localStorage.getItem(CLAVE_ULTIMA_BUSQUEDA);
+        let rutaActual = window.location.pathname;
+        let queryActual = window.location.search;
+        let urlActual = rutaActual + queryActual;
+        let esRaizListado = false;
 
-        if (
-            urlGuardada &&
-            urlGuardada !== urlActual &&
-            window.location.pathname.endsWith("/animales/")
-        ) {
+        if (rutaActual.endsWith("/animal/")) {
+            esRaizListado = true;
+        }
+
+        if (rutaActual.endsWith("/animal")) {
+            esRaizListado = true;
+        }
+
+        let debeRedirigir = false;
+
+        if (urlGuardada && urlGuardada !== urlActual && esRaizListado) {
+            debeRedirigir = true;
+        }
+
+        if (debeRedirigir) {
             window.location.replace(urlGuardada);
         } else {
             if (localStorage.getItem(CLAVE_ESTADISTICAS) === "true") {
@@ -28,6 +41,5 @@
             }
         }
     } catch (error) {
-        // Sin acceso a localStorage
     }
 })();

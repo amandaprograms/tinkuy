@@ -116,9 +116,7 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
 
                 if (pasaFiltro && edad != null) {
 
-                    boolean cumpleEdad = evaluarFiltroEdad(ficha, animal, edad);
-
-                    if (!cumpleEdad) {
+                    if (!evaluarFiltroEdad(ficha, animal, edad)) {
                         pasaFiltro = false;
                     }
                 }
@@ -139,27 +137,21 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
 
                 if (pasaFiltro) {
 
-                    boolean cumpleEsterilizado = evaluarFiltroEsterilizado(animal, esterilizado);
-
-                    if (!cumpleEsterilizado) {
+                    if (!evaluarFiltroEsterilizado(animal, esterilizado)) {
                         pasaFiltro = false;
                     }
                 }
 
                 if (pasaFiltro) {
 
-                    boolean cumpleEstado = evaluarFiltroEstado(ficha, estado);
-
-                    if (!cumpleEstado) {
+                    if (!evaluarFiltroEstado(ficha, estado)) {
                         pasaFiltro = false;
                     }
                 }
 
                 if (pasaFiltro) {
 
-                    boolean cumpleSituacion = evaluarFiltroSituacion(animal, situacion, situacionesPorAnimal);
-
-                    if (!cumpleSituacion) {
+                    if (!evaluarFiltroSituacion(animal, situacion, situacionesPorAnimal)) {
                         pasaFiltro = false;
                     }
                 }
@@ -577,17 +569,23 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
             Optional<TamanoAnimalEnum> tamanoOpt = parsearTamanoAnimal(filtros.getTamano());
             Optional<SexoAnimalEnum> sexoOpt = parsearSexoAnimal(filtros.getSexo());
 
-            boolean filtroInvalido = tieneValorInvalido(filtros.getEdad(), edadOpt)
-                    || tieneValorInvalido(filtros.getTamano(), tamanoOpt)
-                    || tieneValorInvalido(filtros.getSexo(), sexoOpt);
+            boolean filtroInvalido = false;
+
+            if (tieneValorInvalido(filtros.getEdad(), edadOpt)) {
+                filtroInvalido = true;
+            }
+            if (tieneValorInvalido(filtros.getTamano(), tamanoOpt)) {
+                filtroInvalido = true;
+            }
+            if (tieneValorInvalido(filtros.getSexo(), sexoOpt)) {
+                filtroInvalido = true;
+            }
 
             if (!filtroInvalido) {
 
                 for (FichaAnimal ficha : animalesDisponibles) {
 
-                    boolean pasaFiltro = cumpleFiltrosUsuario(ficha, especieId, edadOpt, tamanoOpt, sexoOpt, urgente);
-
-                    if (pasaFiltro) {
+                    if (cumpleFiltrosUsuario(ficha, especieId, edadOpt, tamanoOpt, sexoOpt, urgente)) {
                         animalesFiltrados.add(ficha);
                     }
                 }
@@ -651,8 +649,7 @@ public class FichaAnimalServiceImpl implements FichaAnimalService {
 
         if (pasaFiltro && edadOpt.isPresent()) {
             Animal animal = animalOpt.get();
-            boolean cumpleEdad = evaluarFiltroEdad(ficha, animal, edadOpt.get());
-            if (!cumpleEdad) {
+            if (!evaluarFiltroEdad(ficha, animal, edadOpt.get())) {
                 pasaFiltro = false;
             }
         }

@@ -2,13 +2,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let CLAVE_ESTADISTICAS = "tinkuy.panel.estadisticas.oculto";
     let CLAVE_FILTROS = "tinkuy.panel.filtros.oculto";
+    let CLAVE_FILTROS_VALORES = "tinkuy.filtros.animales";
     let CLAVE_ULTIMA_BUSQUEDA = "tinkuy.animales.ultimaBusqueda";
 
     let tablaInicializada = false;
     let filtrosPreparados = false;
 
     function mostrarTablaSiEstaPreparada() {
+        let listaParaMostrar = false;
+
         if (tablaInicializada && filtrosPreparados) {
+            listaParaMostrar = true;
+        }
+
+        if (listaParaMostrar) {
             document.documentElement.classList.remove("ocultar-tabla-filtros-init");
         }
     }
@@ -73,9 +80,26 @@ document.addEventListener("DOMContentLoaded", function () {
             let direccion = new URL(url, window.location.origin);
 
             if (direccion.origin === window.location.origin) {
-                if (direccion.pathname.endsWith("/animales/") ||
-                    direccion.pathname.endsWith("/animales/filtros") ||
-                    direccion.pathname.endsWith("/animales/sinfiltros")) {
+                let ruta = direccion.pathname;
+                let coincideRuta = false;
+
+                if (ruta.endsWith("/animal/")) {
+                    coincideRuta = true;
+                }
+
+                if (ruta.endsWith("/animal")) {
+                    coincideRuta = true;
+                }
+
+                if (ruta.endsWith("/animal/filtros")) {
+                    coincideRuta = true;
+                }
+
+                if (ruta.endsWith("/animal/sinfiltros")) {
+                    coincideRuta = true;
+                }
+
+                if (coincideRuta) {
                     urlValidada = true;
                 }
             }
@@ -86,8 +110,26 @@ document.addEventListener("DOMContentLoaded", function () {
         return urlValidada;
     }
 
+    function esRutaRaizListadoAdmin(pathname) {
+        let esRaiz = false;
+
+        if (pathname.endsWith("/animal/")) {
+            esRaiz = true;
+        }
+
+        if (pathname.endsWith("/animal")) {
+            esRaiz = true;
+        }
+
+        return esRaiz;
+    }
+
     function obtenerUrlActual() {
-        return window.location.pathname + window.location.search;
+        let rutaActual = window.location.pathname;
+        let queryActual = window.location.search;
+        let urlActual = rutaActual + queryActual;
+
+        return urlActual;
     }
 
     function guardarUrlActual() {
@@ -98,17 +140,53 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function construirUrlEnvioFormulario(formulario) {
+        let urlConstruida = "";
+
+        if (formulario) {
+            let accion = formulario.getAttribute("action");
+            let urlBase = new URL(accion, window.location.origin);
+            let datosFormulario = new FormData(formulario);
+            let parametros = new URLSearchParams();
+
+            datosFormulario.forEach(function (valor, clave) {
+                if (valor !== null && String(valor) !== "") {
+                    parametros.append(clave, String(valor));
+                }
+            });
+
+            let cadenaParametros = parametros.toString();
+
+            if (cadenaParametros !== "") {
+                urlBase.search = cadenaParametros;
+            } else {
+                urlBase.search = "";
+            }
+
+            urlConstruida = urlBase.pathname + urlBase.search;
+        }
+
+        return urlConstruida;
+    }
+
     function recuperarUltimaBusqueda() {
-        const urlGuardada = leerEstado(CLAVE_ULTIMA_BUSQUEDA);
-        const direccionActual = new URL(obtenerUrlActual(), window.location.origin);
+        let urlGuardada = leerEstado(CLAVE_ULTIMA_BUSQUEDA);
+        let urlActual = obtenerUrlActual();
+        let direccionActual = new URL(urlActual, window.location.origin);
         let redirigido = false;
+        let puedeRedirigir = false;
 
         if (urlGuardada !== "" && esUrlListadoAnimales(urlGuardada)) {
-            if (direccionActual.pathname.endsWith("/animales/") &&
-                urlGuardada !== obtenerUrlActual()) {
-                window.location.replace(urlGuardada);
-                redirigido = true;
+            if (esRutaRaizListadoAdmin(direccionActual.pathname)) {
+                if (urlGuardada !== urlActual) {
+                    puedeRedirigir = true;
+                }
             }
+        }
+
+        if (puedeRedirigir) {
+            window.location.replace(urlGuardada);
+            redirigido = true;
         }
 
         if (!redirigido) {
@@ -131,51 +209,43 @@ document.addEventListener("DOMContentLoaded", function () {
         return oculto;
     }
 
-    function aplicarEstadoPanel({
-                                    panel,
-                                    oculto,
-                                    iconoVisibleCuandoAbierto,
-                                    iconoVisibleCuandoCerrado
-                                }) {
+    function aplicarEstadoPanel(config) {
+        let panel = config.panel;
+        let oculto = config.oculto;
+        let iconoAbierto = config.iconoVisibleCuandoAbierto;
+        let iconoCerrado = config.iconoVisibleCuandoCerrado;
+
         if (panel) {
             panel.classList.toggle("d-none", oculto);
 
-            if (iconoVisibleCuandoAbierto) {
-                iconoVisibleCuandoAbierto.classList.toggle("d-none", oculto);
+            if (iconoAbierto) {
+                iconoAbierto.classList.toggle("d-none", oculto);
             }
 
-            if (iconoVisibleCuandoCerrado) {
-                iconoVisibleCuandoCerrado.classList.toggle("d-none", !oculto);
+            if (iconoCerrado) {
+                iconoCerrado.classList.toggle("d-none", !oculto);
             }
         }
     }
 
-    function configurarPanel({
-                                 botonId,
-                                 panelId,
-                                 iconoAbiertoId,
-                                 iconoCerradoId,
-                                 claveStorage,
-                                 ocultoPorDefecto,
-                                 clasesInicialesALimpiar
-                             }) {
-        let boton = document.getElementById(botonId);
-        let panel = document.getElementById(panelId);
+    function configurarPanel(config) {
+        let boton = document.getElementById(config.botonId);
+        let panel = document.getElementById(config.panelId);
         let panelConfigurado = false;
 
         if (boton && panel) {
-            let iconoAbierto = document.getElementById(iconoAbiertoId);
-            let iconoCerrado = document.getElementById(iconoCerradoId);
-            let oculto = resolverEstadoOcultoPanel(claveStorage, ocultoPorDefecto);
+            let iconoAbierto = document.getElementById(config.iconoAbiertoId);
+            let iconoCerrado = document.getElementById(config.iconoCerradoId);
+            let oculto = resolverEstadoOcultoPanel(config.claveStorage, config.ocultoPorDefecto);
 
             aplicarEstadoPanel({
-                panel,
-                oculto,
+                panel: panel,
+                oculto: oculto,
                 iconoVisibleCuandoAbierto: iconoAbierto,
                 iconoVisibleCuandoCerrado: iconoCerrado
             });
 
-            for (let item of clasesInicialesALimpiar) {
+            for (let item of config.clasesInicialesALimpiar) {
                 if (item.elemento && item.clase) {
                     item.elemento.classList.remove(item.clase);
                 }
@@ -185,13 +255,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 let nuevoEstadoOculto = !panel.classList.contains("d-none");
 
                 aplicarEstadoPanel({
-                    panel,
+                    panel: panel,
                     oculto: nuevoEstadoOculto,
                     iconoVisibleCuandoAbierto: iconoAbierto,
                     iconoVisibleCuandoCerrado: iconoCerrado
                 });
 
-                guardarEstado(claveStorage, String(nuevoEstadoOculto));
+                guardarEstado(config.claveStorage, String(nuevoEstadoOculto));
             });
 
             panelConfigurado = true;
@@ -205,9 +275,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (panel) {
             let oculto = resolverEstadoOcultoPanel(CLAVE_FILTROS, true);
+
             aplicarEstadoPanel({
-                panel,
-                oculto,
+                panel: panel,
+                oculto: oculto,
                 iconoVisibleCuandoAbierto: document.getElementById("iconoFiltrosPlegar"),
                 iconoVisibleCuandoCerrado: document.getElementById("iconoFiltrosDesplegar")
             });
@@ -292,10 +363,20 @@ document.addEventListener("DOMContentLoaded", function () {
         if (campoEspecie && campoPPP) {
             function actualizarEstadoPPP() {
                 let opcionSeleccionada = campoEspecie.options[campoEspecie.selectedIndex];
-                let nombreEspecie = opcionSeleccionada ? opcionSeleccionada.text.trim() : "";
+                let nombreEspecie = "";
+                let noEsPerro = false;
 
-                if (campoEspecie.value !== "" &&
-                    nombreEspecie.toLowerCase() !== "perro") {
+                if (opcionSeleccionada) {
+                    nombreEspecie = opcionSeleccionada.text.trim();
+                }
+
+                if (campoEspecie.value !== "") {
+                    if (nombreEspecie.toLowerCase() !== "perro") {
+                        noEsPerro = true;
+                    }
+                }
+
+                if (noEsPerro) {
                     campoPPP.value = "";
                     campoPPP.disabled = true;
                     campoPPP.classList.remove("filtro-activo");
@@ -396,18 +477,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (formularioFiltros) {
             formularioFiltros.addEventListener("submit", function () {
+                let urlEnvio = construirUrlEnvioFormulario(formularioFiltros);
+
                 guardarEstado(CLAVE_FILTROS, "false");
-                guardarUrlActual();
+
+                if (urlEnvio !== "" && esUrlListadoAnimales(urlEnvio)) {
+                    guardarEstado(CLAVE_ULTIMA_BUSQUEDA, urlEnvio);
+                }
             });
         }
 
         let enlaceSinFiltros = document.querySelector(
-            'a[href*="/animales/sinfiltros"]'
+            'a[href*="/sinfiltros"]'
         );
 
         if (enlaceSinFiltros) {
             enlaceSinFiltros.addEventListener("click", function () {
                 guardarEstado(CLAVE_FILTROS, "false");
+                eliminarEstado(CLAVE_ULTIMA_BUSQUEDA);
+                eliminarEstado(CLAVE_FILTROS_VALORES);
             });
         }
 
@@ -416,6 +504,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (enlaceReiniciar) {
             enlaceReiniciar.addEventListener("click", function () {
                 eliminarEstado(CLAVE_ULTIMA_BUSQUEDA);
+                eliminarEstado(CLAVE_FILTROS_VALORES);
             });
         }
     }
@@ -439,8 +528,16 @@ document.addEventListener("DOMContentLoaded", function () {
         inicializarIndicadoresFiltros();
 
         window.addEventListener("pageshow", function (event) {
+            let desdeCache = false;
+
             if (event.persisted) {
-                if (!recuperarUltimaBusqueda()) {
+                desdeCache = true;
+            }
+
+            if (desdeCache) {
+                let redirigidoAlVolver = recuperarUltimaBusqueda();
+
+                if (!redirigidoAlVolver) {
                     sincronizarPanelFiltrosGuardado();
                     configurarFiltroPPP();
                     inicializarIndicadoresFiltros();
