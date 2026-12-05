@@ -1,6 +1,4 @@
-/* ==========================================================================
-   1. VARIABLES Y PALETA
-   ========================================================================== */
+/* Variables y paleta de colores */
 
 :root {
     --color-principal: #47B1B3;
@@ -61,9 +59,7 @@
     --miniatura-mas-min-ancho: 48px;
 }
 
-/* ==========================================================================
-   2. BASE Y UTILIDADES ESPECÍFICAS
-   ========================================================================== */
+/* Base y utilidades específicas */
 
 body {
     background-color: var(--color-beige);
@@ -102,9 +98,7 @@ html.ocultar-tabla-filtros-init .datatable-wrapper {
     background: linear-gradient(to right, transparent 1%, var(--color-gris), transparent 99%);
 }
 
-/* ==========================================================================
-   3. NAVEGACIÓN Y COLORES DE TEMA
-   ========================================================================== */
+/* Navegación y colores de tema */
 
 .menu-admin,
 .offcanvas,
@@ -287,9 +281,7 @@ div.menu-admin {
     background-color: var(--color-acento-muy-claro);
 }
 
-/* ==========================================================================
-   4. BADGES Y ESTADOS
-   ========================================================================== */
+/* Badges y estados */
 
 .badge-suave {
     border: 0.0625rem solid var(--color-gris-claro);
@@ -398,9 +390,7 @@ div.menu-admin {
     color: var(--color-acento);
 }
 
-/* ==========================================================================
-   5. TARJETAS, FICHA E HISTORIAL
-   ========================================================================== */
+/* Tarjetas, ficha e historial */
 
 .tarjeta-estandar {
     background-color: var(--color-claro);
@@ -519,9 +509,7 @@ div.menu-admin {
     margin-inline: auto;
 }
 
-/* ==========================================================================
-   6. IMÁGENES, GALERÍAS Y MODALES
-   ========================================================================== */
+/* Imágenes, galerías y modales */
 
 .imagen-tabla {
     opacity: 0.75;
@@ -1001,9 +989,7 @@ div.menu-admin {
     transform: translateY(-50%);
 }
 
-/* ==========================================================================
-   7. ICONOS
-   ========================================================================== */
+/* Iconos */
 
 .icono-svg,
 .icono-tarjeta {
@@ -1084,9 +1070,7 @@ div.menu-admin {
     fill: var(--color-acento-muy-claro);
 }
 
-/* ==========================================================================
-   8. FORMULARIOS, FILTROS Y CALENDARIO
-   ========================================================================== */
+/* Formularios, filtros y calendario */
 
 .switch,
 div.filtros {
@@ -1345,9 +1329,7 @@ div.filtros {
     cursor: not-allowed;
 }
 
-/* ==========================================================================
-   9. SIMPLE-DATATABLES Y PAGINACIÓN
-   ========================================================================== */
+/* Simple-datatables y paginación */
 
 .table,
 .datatable-table {
@@ -1693,176 +1675,7 @@ div.filtros {
     visibility: visible;
 }
 
-/* ==========================================================================
-   10. GRID DE FICHA PÚBLICA Y RESPONSIVE
-   ========================================================================== */
-
-.ficha-animal-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    margin: 0;
-}
-
-.ficha-animal-grid > * {
-    width: auto;
-    max-width: none;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-}
-
-.ficha-animal-grid article {
-    min-width: 0;
-}
-
-.ficha-galeria,
-.ficha-sobre-mi,
-.ficha-historia,
-.ficha-salud,
-.ficha-compatibilidad {
-    grid-column: 1 / -1;
-}
-
-.ficha-galeria article,
-.ficha-sobre-mi article,
-.ficha-historia article,
-.ficha-salud article,
-.ficha-compatibilidad article {
-    height: 100%;
-}
-
-@media (max-width: 1199.98px) {
-    .ficha-animal-grid > * {
-        grid-column: 1 / -1;
-    }
-}
-
-@media (min-width: 1200px) and (max-width: 1399.98px) {
-    .ficha-animal-grid {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        column-gap: var(--bs-gutter-x);
-        row-gap: var(--bs-gutter-y);
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-urgencia {
-        grid-column: 1 / -1;
-        grid-row: 1;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-galeria {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-sobre-mi {
-        grid-column: 1 / span 6;
-        grid-row: 3 / span 2;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-salud {
-        grid-column: 7 / -1;
-        grid-row: 3;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-compatibilidad {
-        grid-column: 7 / -1;
-        grid-row: 4;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-historia {
-        grid-column: 1 / -1;
-        grid-row: 5;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-galeria {
-        grid-column: 1 / -1;
-        grid-row: 1;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-sobre-mi {
-        grid-column: 1 / span 6;
-        grid-row: 2 / span 2;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-salud {
-        grid-column: 7 / -1;
-        grid-row: 2;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-compatibilidad {
-        grid-column: 7 / -1;
-        grid-row: 3;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-historia {
-        grid-column: 1 / -1;
-        grid-row: 4;
-    }
-}
-
-@media (min-width: 1400px) {
-    .ficha-animal-grid {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        column-gap: var(--bs-gutter-x);
-        row-gap: var(--bs-gutter-y);
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-urgencia {
-        grid-column: 1 / -1;
-        grid-row: 1;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-galeria {
-        grid-column: 1 / span 7;
-        grid-row: 2;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-sobre-mi {
-        grid-column: 8 / -1;
-        grid-row: 2;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-historia {
-        grid-column: 1 / span 7;
-        grid-row: 3 / span 2;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-salud {
-        grid-column: 8 / -1;
-        grid-row: 3;
-    }
-
-    .ficha-animal-grid:has(.ficha-urgencia:not(.d-none)) .ficha-compatibilidad {
-        grid-column: 8 / -1;
-        grid-row: 4;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-galeria {
-        grid-column: 1 / span 7;
-        grid-row: 1;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-sobre-mi {
-        grid-column: 8 / -1;
-        grid-row: 1;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-historia {
-        grid-column: 1 / span 7;
-        grid-row: 2 / span 2;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-salud {
-        grid-column: 8 / -1;
-        grid-row: 2;
-    }
-
-    .ficha-animal-grid:not(:has(.ficha-urgencia:not(.d-none))) .ficha-compatibilidad {
-        grid-column: 8 / -1;
-        grid-row: 3;
-    }
-}
+/* Visor de galería y miniaturas en móvil */
 
 @media (max-width: 575.98px) {
     .galeria-user-contenido {

@@ -22,14 +22,12 @@
                         </div>
                     </div>
                     <section aria-label="Fotografías y datos del animal"
-                             class="row g-3 mb-4 align-items-stretch ficha-animal-grid"
+                             class="row g-3 mb-4 align-items-stretch"
                              role="region"
                              th:with="imagenesValidas=${animal.imagenes != null ? animal.imagenes.?[urlArchivo != null and !#strings.isEmpty(urlArchivo)] : {}}">
-                        <div class="ficha-urgencia"
-                             th:classappend="${!animal.urgente} ? ' d-none' : ''">
+                        <div class="col-12" th:if="${animal.urgente}">
                             <article
-                                    class="card franja-urgente-tarjeta rounded-4 borde-controles-form shadow-sm p-3 p-md-4"
-                                    th:if="${animal.urgente}">
+                                    class="card franja-urgente-tarjeta rounded-4 borde-controles-form shadow-sm p-3 p-md-4">
                                 <div class="d-flex flex-column gap-2">
                                     <div class="d-flex align-items-start justify-content-between gap-2">
                                         <div class="d-flex align-items-center gap-2">
@@ -47,9 +45,9 @@
                                 </div>
                             </article>
                         </div>
-                        <div class="ficha-galeria">
+                        <div class="col-12 col-xxl-7 d-flex ficha-galeria">
                             <article
-                                    class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar position-relative overflow-hidden">
+                                    class="card w-100 h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar position-relative overflow-hidden">
                                 <div class="d-flex flex-column justify-content-between h-100 position-relative z-1 p-3">
                                     <div class="position-relative ratio ratio-16x9 rounded-3 overflow-hidden foto-principal-user w-100">
                                         <img aria-label="Abrir fotografía en la galería"
@@ -62,11 +60,11 @@
                                              th:src="@{/archivos/{img}(img=${imagenesValidas[0].urlArchivo})}">
                                         <div class="position-absolute top-0 end-0 m-3 z-1"
                                              th:if="${animal.urgente}">
-                    <span class="badge badge-urgente px-3 py-2 d-inline-flex align-items-center">
-                        <th:block
-                                th:replace="~{fragments/iconos :: alerta_urgente(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                        Urgente
-                    </span>
+<span class="badge badge-urgente px-3 py-2 d-inline-flex align-items-center">
+<th:block
+        th:replace="~{fragments/iconos :: alerta_urgente(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                                                                          Urgente
+</span>
                                         </div>
                                         <div class="overlay-foto-animal position-absolute bottom-0 start-0 p-3 z-1"
                                              th:if="${!#lists.isEmpty(imagenesValidas)}">
@@ -108,10 +106,10 @@
 
                                     <div class="d-none" id="imagenesGaleriaUser"
                                          th:if="${!#lists.isEmpty(imagenesValidas)}">
-                <span th:data-alt="${imagen.textoAlternativo != null ? imagen.textoAlternativo : animal.nombre}"
-                      th:data-indice="${iter.index}"
-                      th:data-src="@{/archivos/{img}(img=${imagen.urlArchivo})}"
-                      th:each="imagen, iter : ${imagenesValidas}"></span>
+<span th:data-alt="${imagen.textoAlternativo != null ? imagen.textoAlternativo : animal.nombre}"
+      th:data-indice="${iter.index}"
+      th:data-src="@{/archivos/{img}(img=${imagen.urlArchivo})}"
+      th:each="imagen, iter : ${imagenesValidas}"></span>
                                     </div>
                                 </div>
                                 <div class="small py-5 px-3 mt-2 aviso-suave text-center fst-italic"
@@ -125,9 +123,9 @@
 
                             </article>
                         </div>
-                        <div class="ficha-sobre-mi">
+                        <div class="col-12 col-xl-6 col-xxl-5 d-flex">
                             <article
-                                    class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 position-relative overflow-hidden d-flex flex-column">
+                                    class="card w-100 h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 position-relative overflow-hidden d-flex flex-column">
                                 <div class="position-relative z-1 d-flex flex-column flex-grow-1">
                                     <h2 class="h4 titulo-tarjeta-user fw-bold mb-4 d-flex align-items-center gap-2">
                                         <th:block
@@ -202,9 +200,9 @@
                                 </div>
                             </article>
                         </div>
-                        <div class="ficha-historia">
+                        <div class="col-12 col-xxl-7 order-xl-4 order-xxl-3 d-flex">
                             <article
-                                    class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4">
+                                    class="card w-100 h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4">
                                 <h2 class="h4 titulo-tarjeta-user fw-bold mb-1 d-flex align-items-center gap-2">
                                     <th:block
                                             th:replace="~{fragments/iconos :: historia(clase='icono-svg icono-mini', color='var(--color-principal-oscuro)')}"></th:block>
@@ -221,8 +219,9 @@
                                 </div>
                             </article>
                         </div>
-                        <div class="ficha-salud">
-                            <article class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4">
+                        <div class="col-12 col-xl-6 col-xxl-5 order-xl-3 order-xxl-4 d-flex flex-column gap-3">
+                            <article
+                                    class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 flex-fill">
                                 <h2 class="h4 titulo-tarjeta-user fw-bold mb-4 d-flex align-items-center gap-2">
                                     <th:block
                                             th:replace="~{fragments/iconos :: salud(clase='icono-svg icono-mini', color='var(--color-principal-oscuro)')}"></th:block>
@@ -233,16 +232,16 @@
                                         <span>¿Estoy esterilizado?</span>
                                         <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.esterilizado == true}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
-                                            Sí
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                                                           Sí
+</span>
                                         <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.esterilizado == false}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
-                                            No
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                                                           No
+</span>
                                         <span class="text-muted fst-italic"
                                               th:if="${animal.esterilizado == null}">No especificado</span>
                                     </div>
@@ -250,16 +249,16 @@
                                         <span>Desparasitación interna</span>
                                         <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.desparasitadoInterno == true}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
-                                            Sí
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                                                           Sí
+</span>
                                         <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.desparasitadoInterno == false}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
-                                            No
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                                                           No
+</span>
                                         <span class="text-muted fst-italic"
                                               th:if="${animal.desparasitadoInterno == null}">No especificado</span>
                                     </div>
@@ -267,16 +266,16 @@
                                         <span>Desparasitación externa</span>
                                         <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.desparasitadoExterno == true}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
-                                            Sí
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                                                           Sí
+</span>
                                         <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.desparasitadoExterno == false}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
-                                            No
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                                                           No
+</span>
                                         <span class="text-muted fst-italic"
                                               th:if="${animal.desparasitadoExterno == null}">No especificado</span>
                                     </div>
@@ -284,24 +283,23 @@
                                         <span>Vacunas al día</span>
                                         <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.vacunasAlDia == true}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
-                                            Sí
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                                                           Sí
+</span>
                                         <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
                                               th:if="${animal.vacunasAlDia == false}">
-                                            <th:block
-                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
-                                            No
-                                        </span>
+<th:block
+        th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                                                           No
+</span>
                                         <span class="text-muted fst-italic"
                                               th:if="${animal.vacunasAlDia == null}">No especificado</span>
                                     </div>
                                 </div>
                             </article>
-                        </div>
-                        <div class="ficha-compatibilidad">
-                            <article class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4">
+                            <article
+                                    class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 flex-fill">
                                 <h2 class="h4 titulo-tarjeta-user fw-bold mb-4 d-flex align-items-center gap-2">
                                     <th:block
                                             th:replace="~{fragments/iconos :: compatibilidad(clase='icono-svg icono-mini', color='var(--color-principal-oscuro)')}"></th:block>

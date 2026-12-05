@@ -127,8 +127,8 @@
                         </div>
 
                         <div class="d-none filtros-ocultos-init" id="panelFiltros">
-                            <div class="pt-3 mt-3 border-top">
-                                <div class="row g-3 align-items-end mb-3">
+                            <div class="pt-3 mt-3 mb-0 border-top">
+                                <div class="row g-3 align-items-end">
 
                                     <div class="col-6 col-md-4 col-xxl-2">
                                         <label class="form-label small texto-suave fw-semibold"
@@ -247,10 +247,10 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-12 col-xxl-6">
+                                    <div class="col-12 col-xxl-6 mt-1">
                                         <div class="d-flex justify-content-center justify-content-xxl-end gap-2">
                                             <button aria-label="Filtrar"
-                                                    class="btn color-acento px-3 py-2 d-inline-flex align-items-center justify-content-center"
+                                                    class="btn color-acento px-3 pb-2 d-inline-flex align-items-center justify-content-center"
                                                     title="Filtrar"
                                                     type="submit">
                                                 <th:block
@@ -258,7 +258,7 @@
                                             </button>
 
                                             <a aria-label="Reiniciar filtros"
-                                               class="btn color-suave px-3 py-2 d-inline-flex align-items-center justify-content-center"
+                                               class="btn color-suave px-3 pb-2 d-inline-flex align-items-center justify-content-center"
                                                id="enlaceReiniciarFiltros"
                                                th:href="@{/animal/}"
                                                title="Reiniciar filtros">
@@ -267,7 +267,7 @@
                                             </a>
 
                                             <a aria-label="Limpiar filtros"
-                                               class="btn color-suave px-3 py-2 d-inline-flex align-items-center justify-content-center"
+                                               class="btn color-suave px-3 pb-2 d-inline-flex align-items-center justify-content-center"
                                                th:href="@{/animal/sinfiltros}"
                                                title="Limpiar filtros">
                                                 <th:block
