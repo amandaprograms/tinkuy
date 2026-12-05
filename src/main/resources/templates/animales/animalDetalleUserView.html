@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <div th:replace="~{fragments/adminMenu :: menu}"></div>
+        </div>
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4 pagina-detalle-animal-user">
+                <div class="container-xxl px-0">
+                    <div th:replace="~{fragments/cabeceraPagina :: cabecera('Conóceme', ~{:: .accion-volver-usuario}, false)}">
+                        <div class="accion-volver-usuario">
+                            <a class="btn color-suave rounded-3 d-inline-flex align-items-center gap-2"
+                               th:href="@{/animales}">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                Volver
+                            </a>
+                        </div>
+                    </div>
+                    <section aria-label="Fotografías y datos del animal"
+                             class="row g-3 mb-4 align-items-stretch ficha-animal-grid"
+                             role="region"
+                             th:with="imagenesValidas=${animal.imagenes != null ? animal.imagenes.?[urlArchivo != null and !#strings.isEmpty(urlArchivo)] : {}}">
+                        <div class="ficha-urgencia"
+                             th:classappend="${!animal.urgente} ? ' d-none' : ''">
+                            <article
+                                    class="card franja-urgente-tarjeta rounded-4 borde-controles-form shadow-sm p-3 p-md-4"
+                                    th:if="${animal.urgente}">
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="d-flex align-items-start justify-content-between gap-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: alerta_urgente(clase='icono-svg texto-acento flex-shrink-0', color='currentColor')}"></th:block>
+                                            <h5 class="fw-bold mb-0">Ayuda urgente</h5>
+                                        </div>
+                                        <span class="badge badge-urgente-motivo rounded-pill px-3 py-2 flex-shrink-0"
+                                              th:if="${animal.motivoUrgencia != null and !#strings.isEmpty(animal.motivoUrgencia)}"
+                                              th:text="${animal.motivoUrgencia}"></span>
+                                    </div>
+                                    <p class="mb-0"
+                                       th:if="${animal.detalleUrgencia != null and !#strings.isEmpty(animal.detalleUrgencia)}"
+                                       th:text="${animal.detalleUrgencia}"></p>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="ficha-galeria">
+                            <article
+                                    class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar position-relative overflow-hidden">
+                                <div class="d-flex flex-column justify-content-between h-100 position-relative z-1 p-3">
+                                    <div class="position-relative ratio ratio-16x9 rounded-3 overflow-hidden foto-principal-user w-100">
+                                        <img aria-label="Abrir fotografía en la galería"
+                                             class="w-100 h-100"
+                                             id="fotoPrincipal"
+                                             role="button"
+                                             tabindex="0"
+                                             th:alt="${imagenesValidas[0].textoAlternativo != null ? imagenesValidas[0].textoAlternativo : animal.nombre}"
+                                             th:if="${!#lists.isEmpty(imagenesValidas)}"
+                                             th:src="@{/archivos/{img}(img=${imagenesValidas[0].urlArchivo})}">
+                                        <div class="position-absolute top-0 end-0 m-3 z-1"
+                                             th:if="${animal.urgente}">
+                    <span class="badge badge-urgente px-3 py-2 d-inline-flex align-items-center">
+                        <th:block
+                                th:replace="~{fragments/iconos :: alerta_urgente(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                        Urgente
+                    </span>
+                                        </div>
+                                        <div class="overlay-foto-animal position-absolute bottom-0 start-0 p-3 z-1"
+                                             th:if="${!#lists.isEmpty(imagenesValidas)}">
+                                            <h2 class="h3 fw-bold text-white mb-0"
+                                                th:text="${animal.nombre}"></h2>
+                                        </div>
+                                        <img class="w-100 h-100 object-fit-contain p-4 imagen-animal-defecto"
+                                             th:alt="${'Imagen no disponible de ' + animal.nombre}"
+                                             th:if="${#lists.isEmpty(imagenesValidas)}"
+                                             th:src="@{/images/default-animal.svg}">
+                                    </div>
+
+                                    <div class="miniaturas-user d-flex flex-row flex-nowrap pb-2"
+                                         th:if="${imagenesValidas != null and #lists.size(imagenesValidas) > 1}">
+                                        <button class="miniatura-btn miniatura-user p-0 overflow-hidden rounded-3"
+                                                style="height: 5.5rem;"
+                                                th:aria-label="${'Ver fotografía ' + (iter.index + 1)}"
+                                                th:classappend="${iter.index == 0} ? ' miniatura-activa' : ''"
+                                                th:data-alt="${imagen.textoAlternativo != null ? imagen.textoAlternativo : animal.nombre}"
+                                                th:data-indice="${iter.index}"
+                                                th:data-src="@{/archivos/{img}(img=${imagen.urlArchivo})}"
+                                                th:each="imagen, iter : ${imagenesValidas}"
+                                                th:if="${iter.index < 5}"
+                                                type="button">
+                                            <img class="w-100 h-100 object-fit-cover d-block"
+                                                 th:alt="${imagen.textoAlternativo != null ? imagen.textoAlternativo : animal.nombre}"
+                                                 th:src="@{/archivos/{img}(img=${imagen.urlArchivo})}">
+                                        </button>
+                                        <button aria-label="Abrir galería completa"
+                                                class="miniaturas-mas-user rounded-3 d-flex flex-column align-items-center justify-content-center"
+                                                id="abrirGaleriaUser"
+                                                style="height: 5.5rem;"
+                                                th:if="${#lists.size(imagenesValidas) > 5}"
+                                                type="button">
+                                            <span th:text="${'+' + (#lists.size(imagenesValidas) - 5)}"></span>
+                                            <small>fotos</small>
+                                        </button>
+                                    </div>
+
+                                    <div class="d-none" id="imagenesGaleriaUser"
+                                         th:if="${!#lists.isEmpty(imagenesValidas)}">
+                <span th:data-alt="${imagen.textoAlternativo != null ? imagen.textoAlternativo : animal.nombre}"
+                      th:data-indice="${iter.index}"
+                      th:data-src="@{/archivos/{img}(img=${imagen.urlArchivo})}"
+                      th:each="imagen, iter : ${imagenesValidas}"></span>
+                                    </div>
+                                </div>
+                                <div class="small py-5 px-3 mt-2 aviso-suave text-center fst-italic"
+                                     th:if="${animal.imagenes != null and #lists.size(animal.imagenes) == 0}">
+                                    Sin fotos por el momento
+                                </div>
+                                <div class="small py-5 px-3 mt-2 aviso-suave text-center fst-italic"
+                                     th:if="${animal.imagenes != null and #lists.size(animal.imagenes) == 1}">
+                                    Sin más fotos por el momento
+                                </div>
+
+                            </article>
+                        </div>
+                        <div class="ficha-sobre-mi">
+                            <article
+                                    class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 position-relative overflow-hidden d-flex flex-column">
+                                <div class="position-relative z-1 d-flex flex-column flex-grow-1">
+                                    <h2 class="h4 titulo-tarjeta-user fw-bold mb-4 d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: sobre_mi(clase='icono-svg icono-mini', color='currentColor')}">
+                                        </th:block>
+                                        <span>Sobre mí</span>
+                                    </h2>
+                                    <div class="lista-datos-user">
+                                        <div class="fila-user">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: especie(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+                                                <span class="dato-etiqueta-user">Especie</span>
+                                            </div>
+                                            <span class="fw-semibold text-end"
+                                                  th:text="${animal.especie != null ? animal.especie : '-'}"></span>
+                                        </div>
+                                        <div class="fila-user">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: raza(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+                                                <span class="dato-etiqueta-user">Raza</span>
+                                            </div>
+                                            <span class="fw-semibold text-end"
+                                                  th:text="${animal.raza != null ? animal.raza : '-'}"></span>
+                                        </div>
+                                        <div class="fila-user">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: indeterminado(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+                                                <span class="dato-etiqueta-user">Sexo</span>
+                                            </div>
+                                            <span class="fw-semibold text-end"
+                                                  th:text="${animal.sexo != null ? animal.sexo.etiqueta : '-'}"></span>
+                                        </div>
+                                        <div class="fila-user">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: calendario(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+                                                <span class="dato-etiqueta-user">Edad</span>
+                                            </div>
+                                            <span class="fw-semibold text-end"
+                                                  th:text="${animal.edadFormateada != null ? animal.edadFormateada : '-'}"></span>
+                                        </div>
+                                        <div class="fila-user">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: tamano(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+                                                <span class="dato-etiqueta-user">Tamaño</span>
+                                            </div>
+                                            <span class="fw-semibold text-end"
+                                                  th:text="${animal.tamano != null ? animal.tamano.etiqueta : '-'}"></span>
+                                        </div>
+                                        <div class="fila-user border-0">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: escudo_alerta(clase='icono-svg', color='var(--color-gris-oscuro)')}"></th:block>
+                                                <span class="dato-etiqueta-user">PPP</span>
+                                            </div>
+                                            <span class="fw-semibold text-end"
+                                                  th:text="${animal.ppp == null ? 'No especificado' : (animal.ppp ? 'Sí' : 'No')}"></span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-auto pt-4">
+                                        <a class="btn color-principal rounded-3 w-100 d-flex align-items-center justify-content-center gap-2 py-3 fw-bold fs-5"
+                                           th:href="@{/adoptar(animalId=${animal.id})}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: corazon(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                            <span>Solicitar adopción</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="ficha-historia">
+                            <article
+                                    class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4">
+                                <h2 class="h4 titulo-tarjeta-user fw-bold mb-1 d-flex align-items-center gap-2">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: historia(clase='icono-svg icono-mini', color='var(--color-principal-oscuro)')}"></th:block>
+                                    <span>Mi historia</span>
+                                </h2>
+                                <div class="historia-texto-user">
+                                    <p class="mb-0"
+                                       th:if="${animal.historia != null and !#strings.isEmpty(animal.historia)}"
+                                       th:text="${animal.historia}"></p>
+                                    <p class="mb-0 text-muted fst-italic"
+                                       th:if="${animal.historia == null or #strings.isEmpty(animal.historia)}">
+                                        Todavía no tenemos información sobre mi historia.
+                                    </p>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="ficha-salud">
+                            <article class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4">
+                                <h2 class="h4 titulo-tarjeta-user fw-bold mb-4 d-flex align-items-center gap-2">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: salud(clase='icono-svg icono-mini', color='var(--color-principal-oscuro)')}"></th:block>
+                                    <span>Estado sanitario</span>
+                                </h2>
+                                <div class="d-flex flex-column">
+                                    <div class="fila-user">
+                                        <span>¿Estoy esterilizado?</span>
+                                        <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.esterilizado == true}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                            Sí
+                                        </span>
+                                        <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.esterilizado == false}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                            No
+                                        </span>
+                                        <span class="text-muted fst-italic"
+                                              th:if="${animal.esterilizado == null}">No especificado</span>
+                                    </div>
+                                    <div class="fila-user">
+                                        <span>Desparasitación interna</span>
+                                        <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.desparasitadoInterno == true}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                            Sí
+                                        </span>
+                                        <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.desparasitadoInterno == false}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                            No
+                                        </span>
+                                        <span class="text-muted fst-italic"
+                                              th:if="${animal.desparasitadoInterno == null}">No especificado</span>
+                                    </div>
+                                    <div class="fila-user">
+                                        <span>Desparasitación externa</span>
+                                        <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.desparasitadoExterno == true}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                            Sí
+                                        </span>
+                                        <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.desparasitadoExterno == false}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                            No
+                                        </span>
+                                        <span class="text-muted fst-italic"
+                                              th:if="${animal.desparasitadoExterno == null}">No especificado</span>
+                                    </div>
+                                    <div class="fila-user border-0">
+                                        <span>Vacunas al día</span>
+                                        <span class="estado-ok-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.vacunasAlDia == true}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                                            Sí
+                                        </span>
+                                        <span class="estado-no-user fw-semibold d-inline-flex align-items-center gap-1"
+                                              th:if="${animal.vacunasAlDia == false}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: cross(clase='icono-svg icono-mini')}"></th:block>
+                                            No
+                                        </span>
+                                        <span class="text-muted fst-italic"
+                                              th:if="${animal.vacunasAlDia == null}">No especificado</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="ficha-compatibilidad">
+                            <article class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4">
+                                <h2 class="h4 titulo-tarjeta-user fw-bold mb-4 d-flex align-items-center gap-2">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: compatibilidad(clase='icono-svg icono-mini', color='var(--color-principal-oscuro)')}"></th:block>
+                                    <span>Compatibilidad</span>
+                                </h2>
+                                <div class="d-flex flex-column">
+                                    <div class="fila-user">
+                                        <span>¿Convivo con perros?</span>
+                                        <span class="badge badge-verde rounded-pill px-3 py-2"
+                                              th:if="${animal.compatibilidadPerros == true}">Sí</span>
+                                        <span class="badge badge-resaltado rounded-pill px-3 py-2"
+                                              th:if="${animal.compatibilidadPerros == false}">No</span>
+                                        <span class="text-muted fst-italic"
+                                              th:if="${animal.compatibilidadPerros == null}">No comprobado</span>
+                                    </div>
+                                    <div class="fila-user">
+                                        <span>¿Convivo con gatos?</span>
+                                        <span class="badge badge-verde rounded-pill px-3 py-2"
+                                              th:if="${animal.compatibilidadGatos == true}">Sí</span>
+                                        <span class="badge badge-resaltado rounded-pill px-3 py-2"
+                                              th:if="${animal.compatibilidadGatos == false}">No</span>
+                                        <span class="text-muted fst-italic"
+                                              th:if="${animal.compatibilidadGatos == null}">No especificado</span>
+                                    </div>
+                                    <div class="fila-user border-0">
+                                        <span>¿Convivo con niños?</span>
+                                        <span class="badge badge-verde rounded-pill px-3 py-2"
+                                              th:if="${animal.compatibilidadNinos == true}">Sí</span>
+                                        <span class="badge badge-resaltado rounded-pill px-3 py-2"
+                                              th:if="${animal.compatibilidadNinos == false}">No</span>
+                                        <span class="text-muted fst-italic"
+                                              th:if="${animal.compatibilidadNinos == null}">No especificado</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                    <div aria-label="Galería de fotografías"
+                         aria-modal="true"
+                         class="galeria-user"
+                         id="modalGaleriaUser"
+                         role="dialog">
+                        <div class="galeria-user-contenido">
+                            <div class="galeria-user-marco">
+                                <img alt=""
+                                     class="galeria-user-imagen"
+                                     id="imagenGaleriaUser"
+                                     src="">
+                                <button aria-label="Cerrar galería"
+                                        class="galeria-user-cerrar"
+                                        id="cerrarGaleriaUser"
+                                        type="button">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: cerrar(clase='icono-cerrar-galeria', color='currentColor')}"></th:block>
+                                </button>
+                                <button aria-label="Fotografía anterior"
+                                        class="galeria-user-control galeria-user-anterior"
+                                        id="anteriorGaleriaUser"
+                                        type="button">
+                                    <span aria-hidden="true">&#10094;</span>
+                                </button>
+                                <button aria-label="Fotografía siguiente"
+                                        class="galeria-user-control galeria-user-siguiente"
+                                        id="siguienteGaleriaUser"
+                                        type="button">
+                                    <span aria-hidden="true">&#10095;</span>
+                                </button>
+                            </div>
+                            <p class="galeria-user-pie" id="pieGaleriaUser"></p>
+                            <span class="galeria-user-contador" id="contadorGaleriaUser"></span>
+                            <div class="galeria-user-miniaturas" id="miniaturasGaleriaUser"></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/visor-galeria-user.js}"></script>
+</body>
+</html>

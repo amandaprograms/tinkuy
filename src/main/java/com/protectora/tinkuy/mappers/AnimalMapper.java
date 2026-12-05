@@ -136,6 +136,50 @@ public abstract class AnimalMapper {
         return dto;
     }
 
+    public DetalleAnimalUserDto toDetalleUserDto(FichaAnimal ficha, List<ImagenAnimal> imagenes) {
+        DetalleAnimalUserDto dto = new DetalleAnimalUserDto();
+        List<ImagenAnimal> listaImagenes = new ArrayList<>();
+        if (imagenes != null) {
+            for (ImagenAnimal imagen : imagenes) {
+                if (imagen != null) {
+                    listaImagenes.add(imagen);
+                }
+            }
+        }
+        dto.setImagenes(listaImagenes);
+        if (ficha != null) {
+            if (ficha.getAnimal() != null) {
+                Animal animal = ficha.getAnimal();
+                dto.setId(animal.getId());
+                dto.setNombre(animal.getNombre());
+                dto.setSexo(animal.getSexo());
+                dto.setTamano(animal.getTamano());
+                dto.setEsterilizado(animal.getEsterilizado());
+                dto.setPpp(animal.getPpp());
+                dto.setEdadFormateada(calcularEdadFormateada(animal.getFechaNacimiento()));
+                if (animal.getRaza() != null) {
+                    dto.setRaza(animal.getRaza().getNombre());
+                    if (animal.getRaza().getEspecie() != null) {
+                        dto.setEspecie(animal.getRaza().getEspecie().getNombre());
+                    }
+                }
+            }
+            dto.setDesparasitadoInterno(ficha.getDesparasitadoInterno());
+            dto.setDesparasitadoExterno(ficha.getDesparasitadoExterno());
+            dto.setVacunasAlDia(ficha.getVacunasAlDia());
+            dto.setCompatibilidadPerros(ficha.getCompatibilidadPerros());
+            dto.setCompatibilidadGatos(ficha.getCompatibilidadGatos());
+            dto.setCompatibilidadNinos(ficha.getCompatibilidadNinos());
+            dto.setUrgente(ficha.isUrgente());
+            dto.setDetalleUrgencia(ficha.getDetalleUrgencia());
+            if (ficha.getMotivoUrgencia() != null) {
+                dto.setMotivoUrgencia(ficha.getMotivoUrgencia().getEtiqueta());
+            }
+            dto.setHistoria(ficha.getHistoria());
+        }
+        return dto;
+    }
+
     protected List<DocumentoAdopcionDto> toDocumentoAdopcionDtoList(List<DocumentoAdopcion> documentos) {
         List<DocumentoAdopcionDto> resultado = new ArrayList<>();
         if (documentos != null) {

@@ -27,13 +27,15 @@ import java.util.*;
 @Controller
 public class FichaAnimalController {
 
-    private static final String RUTA_ADMIN = "/animales";
+    private static final String RUTA_ADMIN = "/animal";
+    private static final String RUTA_USER = "/animales";
     private static final String RUTA_VISTA = "animales/";
     private static final String VISTA_LISTADO = RUTA_VISTA + "animalListadoAdminView";
     private static final String VISTA_DETALLE = RUTA_VISTA + "animalDetalleAdminView";
     private static final String VISTA_NUEVO_EDITAR = RUTA_VISTA + "animalNuevoEditarAdminView";
-    private static final String REDIRECT_LISTADO = "redirect:/animales/";
+    private static final String REDIRECT_LISTADO = "redirect:/animal/";
     private static final String VISTA_LISTADO_USER = RUTA_VISTA + "animalListadoUserView";
+    private static final String VISTA_DETALLE_USER = RUTA_VISTA + "animalDetalleUserView";
 
     private final FichaAnimalService fichaAnimalService;
     private final AnimalService animalService;
@@ -56,7 +58,7 @@ public class FichaAnimalController {
         model.addAttribute("seccionActiva", "animales");
     }
 
-    @GetMapping("/")
+    @GetMapping(RUTA_USER)
     public String showListadoAnimalUser(Model model) {
 
         List<FichaAnimal> animalesDisponibles = fichaAnimalService.obtenerAnimalesDisponiblesParaAdopcion();
@@ -65,7 +67,7 @@ public class FichaAnimalController {
         return renderizarListadoUser(model, animalesDisponibles, filtrosVaciosDto);
     }
 
-    @GetMapping("/filtros")
+    @GetMapping(RUTA_USER + "/filtros")
     public String procesarFiltrosUser(@ModelAttribute("animalesFiltroDto") FiltrosAnimalesUserDto filtrosDto, Model model) {
 
         List<FichaAnimal> animalesFiltrados = fichaAnimalService.obtenerResultadoFiltrosUser(filtrosDto);
@@ -87,6 +89,26 @@ public class FichaAnimalController {
         model.addAttribute("sexos", SexoAnimalEnum.values());
 
         return VISTA_LISTADO_USER;
+    }
+
+    @GetMapping(RUTA_USER + "/detalle/{id}")
+    public String verDetalleAnimalUsuario(@PathVariable Long id, Model model) {
+
+        FichaAnimal ficha = fichaAnimalService.obtenerPorId(id);
+        Optional<Long> animalIdOptional = extraerAnimalId(ficha);
+
+        Long animalId = null;
+
+        if (animalIdOptional.isPresent()) {
+            animalId = animalIdOptional.get();
+        }
+
+        List<ImagenAnimal> imagenes = imagenAnimalService.obtenerPorAnimalId(animalId);
+        DetalleAnimalUserDto detalleDto = animalMapper.toDetalleUserDto(ficha, imagenes);
+
+        model.addAttribute("animal", detalleDto);
+
+        return VISTA_DETALLE_USER;
     }
 
     @GetMapping(RUTA_ADMIN + "/")
@@ -190,7 +212,18 @@ public class FichaAnimalController {
 
             try {
                 animalCompletoService.agregarAnimalCompleto(animalCompletoDto);
-            } catch (ValidacionException | IllegalArgumentException e) {
+            } catch (ValidacionException e) {
+
+                if (e.getCampo() != null) {
+                    bindingResult.rejectValue(e.getCampo(), e.getCampo(), e.getMessage());
+                } else {
+                    bindingResult.reject("animalCompletoDto", e.getMessage());
+                }
+
+                cargarDatosFormularioNuevo(model);
+                vista = VISTA_NUEVO_EDITAR;
+
+            } catch (IllegalArgumentException e) {
                 bindingResult.reject("animalCompletoDto", e.getMessage());
                 cargarDatosFormularioNuevo(model);
                 vista = VISTA_NUEVO_EDITAR;
@@ -307,10 +340,7 @@ public class FichaAnimalController {
 
             if (ultimaSolicitud != null) {
 
-                boolean estadoAprobado = ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA;
-                boolean tipoAdopcion = ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION;
-
-                if (estadoAprobado && tipoAdopcion) {
+                if (ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA && ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION) {
                     bloquearAdopcion = true;
                     bloquearAcogida = true;
                 }
