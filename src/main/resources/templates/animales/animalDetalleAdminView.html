@@ -44,9 +44,9 @@
                                       th:if="${!ficha.fallecido and ficha.edadFormateada != null}"
                                       th:text="${ficha.edadFormateada}"></span>
                             </div>
-                            <div class="position-relative rounded-3 overflow-hidden border shadow-sm w-100 contenedor-foto-principal"
+                            <div class="position-relative rounded-3 overflow-hidden border shadow-sm w-100 ratio ratio-16x9 contenedor-foto-principal"
                                  id="contenedorFotoPrincipal"
-                                 th:classappend="${ficha.imagenes == null or ficha.imagenes.isEmpty() or ficha.imagenes[0].urlArchivo == null} ? ' d-flex align-items-center justify-content-center border-0 shadow-none' : ''">
+                                 th:classappend="${ficha.imagenes == null or ficha.imagenes.isEmpty() or ficha.imagenes[0].urlArchivo == null} ? ' border-0 shadow-none' : ''">
 
                                 <img id="fotoPrincipal"
                                      th:alt="${ficha.imagenes != null and !ficha.imagenes.isEmpty() and ficha.imagenes[0].textoAlternativo != null ? ficha.imagenes[0].textoAlternativo : 'Fotografía del animal'}"
@@ -232,11 +232,11 @@
                                                     th:replace="~{fragments/iconos :: urgencia(clase='icono-svg icono-tabla', color='currentColor')}"></th:block>
                                             <h2 class="h6 fw-bold mb-0"
                                                 th:classappend="${ficha.fallecido} ? ' fst-italic' : ''"
-                                                th:text="${ficha.motivoUrgencia != null ? 'Urgente: ' + ficha.motivoUrgencia : 'Urgente'}">
+                                                th:text="${ficha.motivoUrgencia != null ? 'Urgente: ' + #strings.toLowerCase(ficha.motivoUrgencia) : 'Urgente'}">
                                                 Urgente
                                             </h2>
                                         </div>
-                                        <p class="mb-0 small ps-2 py-1 fw-semibold texto-acento"
+                                        <p class="mb-0 small ps-2 py-1 texto-acento"
                                            th:classappend="${ficha.fallecido} ? ' fst-italic' : ''"
                                            th:if="${!#strings.isEmpty(ficha.detalleUrgencia)}"
                                            th:text="${ficha.detalleUrgencia}">
@@ -576,7 +576,7 @@
                     th:text="'Fotografías de ' + ${ficha.nombre}">
                     Fotografías del animal
                 </h2>
-                <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal"
+                <button aria-label="Cerrar" class="btn-close btn-close-dark" data-bs-dismiss="modal"
                         type="button"></button>
             </div>
             <div class="modal-body">
@@ -659,7 +659,7 @@
 
                         <a aria-label="Descargar contrato de adopción"
                            class="btn btn-sm color-sencillo"
-                           th:href="@{/animales/{animalId}/documentos/adopcion/{documentoId}/descargar(animalId=${ficha.id}, documentoId=${documento.id})}"
+                           th:href="@{/animal/{animalId}/documentos/adopcion/{documentoId}/descargar(animalId=${ficha.id}, documentoId=${documento.id})}"
                            title="Descargar documento">
                             <th:block
                                     th:replace="~{fragments/iconos :: descargar(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
@@ -692,7 +692,7 @@
 
                         <a aria-label="Descargar documento de acogida"
                            class="btn btn-sm color-sencillo"
-                           th:href="@{/animales/{animalId}/documentos/acogida/{documentoId}/descargar(animalId=${ficha.id}, documentoId=${documento.id})}"
+                           th:href="@{/animal/{animalId}/documentos/acogida/{documentoId}/descargar(animalId=${ficha.id}, documentoId=${documento.id})}"
                            title="Descargar documento">
                             <th:block
                                     th:replace="~{fragments/iconos :: descargar(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
