@@ -20,7 +20,7 @@
                       enctype="multipart/form-data"
                       id="formularioNuevoAnimal"
                       method="post"
-                      th:action="${modoEdicion} ? @{/animales/{id}/editar(id=${animalId})} : @{/animales/nuevo}"
+                      th:action="${modoEdicion} ? @{/animal/{id}/editar(id=${animalId})} : @{/animal/nuevo}"
                       th:object="${animalCompletoDto}">
 
                     <div aria-live="polite"
@@ -66,9 +66,16 @@
                                             <input class="form-control"
                                                    id="numeroMicrochip"
                                                    placeholder="Número de chip"
-                                                   th:attr="aria-invalid=${#fields.hasErrors('numeroMicrochip')}"
+                                                   th:attr="aria-describedby=${#fields.hasErrors('numeroMicrochip')} ? 'errorNumeroMicrochip' : null,
+                                                            aria-invalid=${#fields.hasErrors('numeroMicrochip')}"
+                                                   th:classappend="${#fields.hasErrors('numeroMicrochip')} ? ' campo-error' : ''"
                                                    th:field="*{numeroMicrochip}"
                                                    type="text">
+                                            <div aria-live="polite"
+                                                 class="mensaje-error-campo mt-1"
+                                                 id="errorNumeroMicrochip"
+                                                 th:errors="*{numeroMicrochip}"
+                                                 th:if="${#fields.hasErrors('numeroMicrochip')}"></div>
                                         </div>
                                     </div>
 
@@ -611,7 +618,7 @@
 
                     <div class="d-flex flex-row justify-content-end gap-2 pt-2">
                         <a class="btn color-suave py-2 px-4 text-decoration-none text-center flex-fill flex-sm-grow-0"
-                           th:href="@{/animales/}">
+                           th:href="@{/animal/}">
                             Cancelar
                         </a>
 

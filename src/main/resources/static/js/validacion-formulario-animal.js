@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let urgente = document.getElementById("urgente");
     let motivoUrgencia = document.getElementById("motivoUrgencia");
     let detalleUrgencia = document.getElementById("detalleUrgencia");
+    let numeroMicrochip = document.getElementById("numeroMicrochip");
 
     let tarjetaUrgencia = document.getElementById("tarjetaUrgencia");
     let tituloTarjetaUrgencia = null;
@@ -29,7 +30,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (modalFallecimiento !== null && fallecido !== null) {
         modalBootstrap = new bootstrap.Modal(modalFallecimiento);
-        fallecidoInicial = fallecido.dataset.fallecidoInicial === "true";
+        if (fallecido.dataset.fallecidoInicial === "true") {
+            fallecidoInicial = true;
+        }
     }
 
     let camposObligatorios = [
@@ -112,17 +115,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function sincronizarErrorServidorConLeyenda(campo, idError) {
-        if (campo === null) {
-            return;
-        }
+        if (campo !== null) {
+            let leyenda = obtenerLeyendaDeCampo(campo);
+            let errorServidor = document.getElementById(idError);
 
-        let leyenda = obtenerLeyendaDeCampo(campo);
-        let errorServidor = document.getElementById(idError);
-
-        if (leyenda !== null && errorServidor !== null && errorServidor.textContent.trim() !== "") {
-            aplicarErrorEnLeyenda(leyenda, errorServidor.textContent.trim());
-            errorServidor.classList.add("d-none");
-            errorServidor.hidden = true;
+            if (leyenda !== null && errorServidor !== null && errorServidor.textContent.trim() !== "") {
+                aplicarErrorEnLeyenda(leyenda, errorServidor.textContent.trim());
+                errorServidor.classList.add("d-none");
+                errorServidor.hidden = true;
+            }
         }
     }
 
@@ -189,27 +190,27 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (contenedorErrorExistente !== null) {
                     contenedorErrorExistente.remove();
                 }
-                return;
-            }
+            } else {
 
-            let contenedorError = document.getElementById(idError);
+                let contenedorError = document.getElementById(idError);
 
-            if (contenedorError === null) {
-                contenedorError = document.createElement("div");
-                contenedorError.id = idError;
-                contenedorError.classList.add("mensaje-error-campo", "mt-1");
+                if (contenedorError === null) {
+                    contenedorError = document.createElement("div");
+                    contenedorError.id = idError;
+                    contenedorError.classList.add("mensaje-error-campo", "mt-1");
 
-                let contenedorCalendario = campo.closest("[data-calendario]");
+                    let contenedorCalendario = campo.closest("[data-calendario]");
 
-                if (contenedorCalendario !== null && contenedorCalendario.nextElementSibling !== null) {
-                    contenedorCalendario.nextElementSibling.insertAdjacentElement("afterend", contenedorError);
-                } else {
-                    campo.insertAdjacentElement("afterend", contenedorError);
+                    if (contenedorCalendario !== null && contenedorCalendario.nextElementSibling !== null) {
+                        contenedorCalendario.nextElementSibling.insertAdjacentElement("afterend", contenedorError);
+                    } else {
+                        campo.insertAdjacentElement("afterend", contenedorError);
+                    }
                 }
-            }
 
-            contenedorError.hidden = false;
-            contenedorError.textContent = mensaje;
+                contenedorError.hidden = false;
+                contenedorError.textContent = mensaje;
+            }
         }
     }
 
@@ -227,14 +228,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
         let leyenda = obtenerLeyendaDeCampo(campo);
         if (leyenda !== null) {
+            let mostrarFormatoFecha = false;
+            let errorFormato = null;
+
             if (campo !== null && tieneErrorFormatoFecha(campo)) {
                 let contenedorCalendario = campo.closest("[data-calendario]");
-                let errorFormato = contenedorCalendario && contenedorCalendario.parentElement
-                    ? contenedorCalendario.parentElement.querySelector("#errorFormatoFecha")
-                    : null;
-                if (errorFormato !== null && errorFormato.textContent.trim() !== "") {
-                    aplicarErrorEnLeyenda(leyenda, errorFormato.textContent.trim());
+                if (contenedorCalendario && contenedorCalendario.parentElement) {
+                    errorFormato = contenedorCalendario.parentElement.querySelector("#errorFormatoFecha");
                 }
+                if (errorFormato !== null && errorFormato.textContent.trim() !== "") {
+                    mostrarFormatoFecha = true;
+                }
+            }
+
+            if (mostrarFormatoFecha) {
+                aplicarErrorEnLeyenda(leyenda, errorFormato.textContent.trim());
             } else {
                 restaurarLeyenda(leyenda);
             }
@@ -452,6 +460,14 @@ document.addEventListener("DOMContentLoaded", function () {
     registrarLeyendasOriginales();
     sincronizarErrorServidorConLeyenda(campoFechaNacimiento, "errorFechaNacimiento");
     sincronizarErrorServidorConLeyenda(campoFechaFallecimiento, "errorFechaFallecimiento");
+    sincronizarErrorServidorConLeyenda(numeroMicrochip, "errorNumeroMicrochip");
+
+    if (numeroMicrochip !== null) {
+        numeroMicrochip.addEventListener("input", function () {
+            limpiarError(numeroMicrochip, "errorNumeroMicrochip");
+            numeroMicrochip.removeAttribute("aria-invalid");
+        });
+    }
 
     for (let i = 0; i < camposObligatorios.length; i++) {
 
@@ -603,6 +619,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 registrarInvalido(campoFechaFallecimiento);
             }
 
+            let cumpleCondicionesModal = false;
+
+            if (formularioValido) {
+                if (
+                    fallecido !== null &&
+                    fallecido.checked &&
+                    !fallecidoInicial &&
+                    !confirmacionFallecimiento &&
+                    modalBootstrap !== null
+                ) {
+                    cumpleCondicionesModal = true;
+                }
+            }
+
             if (!formularioValido) {
 
                 evento.preventDefault();
@@ -611,13 +641,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     primerCampoInvalido.focus();
                 }
 
-            } else if (
-                fallecido !== null &&
-                fallecido.checked &&
-                !fallecidoInicial &&
-                !confirmacionFallecimiento &&
-                modalBootstrap !== null
-            ) {
+            } else if (cumpleCondicionesModal) {
 
                 evento.preventDefault();
                 modalBootstrap.show();

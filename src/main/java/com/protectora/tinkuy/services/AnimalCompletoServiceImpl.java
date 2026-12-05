@@ -44,6 +44,9 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
             throw new ValidacionException("Debes indicar el motivo de urgencia");
         }
 
+        String numeroMicrochip = normalizarMicrochip(animalCompletoDto.getNumeroMicrochip());
+        validarMicrochipUnico(numeroMicrochip, null);
+
         Animal animal = new Animal();
         animal.setNombre(animalCompletoDto.getNombre());
         animal.setRaza(raza);
@@ -66,13 +69,6 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
 
         FichaAnimal ficha = new FichaAnimal();
         ficha.setAnimal(animal);
-
-        String numeroMicrochip = animalCompletoDto.getNumeroMicrochip();
-
-        if (numeroMicrochip != null && numeroMicrochip.isBlank()) {
-            numeroMicrochip = null;
-        }
-
         ficha.setNumeroMicrochip(numeroMicrochip);
         ficha.setFechaAlta(LocalDateTime.now());
 
@@ -114,7 +110,13 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
 
                     int indiceSeleccionado = animalCompletoDto.getImagenPrincipal();
 
+                    boolean indiceEnRango = false;
+
                     if (indiceSeleccionado >= 0 && indiceSeleccionado < imagenes.size()) {
+                        indiceEnRango = true;
+                    }
+
+                    if (indiceEnRango) {
 
                         MultipartFile archivoSeleccionado = imagenes.get(indiceSeleccionado);
 
@@ -217,8 +219,17 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
             animalCompletoDto.setFallecido(true);
         }
 
-        boolean marcandoFallecimiento = !yaFallecido && animalCompletoDto.isFallecido();
-        boolean bloquearUrgencia = yaFallecido || marcandoFallecimiento;
+        boolean marcandoFallecimiento = false;
+
+        if (!yaFallecido && animalCompletoDto.isFallecido()) {
+            marcandoFallecimiento = true;
+        }
+
+        boolean bloquearUrgencia = false;
+
+        if (yaFallecido || marcandoFallecimiento) {
+            bloquearUrgencia = true;
+        }
 
         Raza raza = razaService.obtenerPorId(animalCompletoDto.getRazaId());
 
@@ -226,11 +237,18 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
             throw new ValidacionException("La raza seleccionada no pertenece a la especie indicada");
         }
 
-        if (!bloquearUrgencia
-                && animalCompletoDto.isUrgente()
-                && animalCompletoDto.getMotivoUrgencia() == null) {
+        boolean faltaMotivoUrgencia = false;
+
+        if (!bloquearUrgencia && animalCompletoDto.isUrgente() && animalCompletoDto.getMotivoUrgencia() == null) {
+            faltaMotivoUrgencia = true;
+        }
+
+        if (faltaMotivoUrgencia) {
             throw new ValidacionException("Debes indicar el motivo de urgencia");
         }
+
+        String numeroMicrochip = normalizarMicrochip(animalCompletoDto.getNumeroMicrochip());
+        validarMicrochipUnico(numeroMicrochip, ficha.getId());
 
         animal.setNombre(animalCompletoDto.getNombre());
         animal.setRaza(raza);
@@ -246,12 +264,6 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
 
         animal.setEsterilizado(animalCompletoDto.getEsterilizado());
         animal.setPpp(animalCompletoDto.getPpp());
-
-        String numeroMicrochip = animalCompletoDto.getNumeroMicrochip();
-
-        if (numeroMicrochip != null && numeroMicrochip.isBlank()) {
-            numeroMicrochip = null;
-        }
 
         ficha.setNumeroMicrochip(numeroMicrochip);
 
@@ -301,16 +313,29 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
 
             Solicitud ultimaSolicitud = ultimasSolicitudes.get(animalId);
 
-            if (ultimaSolicitud != null
-                    && ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA
-                    && ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION) {
+            boolean adopcionAprobada = false;
 
+            if (ultimaSolicitud != null) {
+                if (ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA) {
+                    if (ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION) {
+                        adopcionAprobada = true;
+                    }
+                }
+            }
+
+            if (adopcionAprobada) {
                 bloquearAdopcion = true;
                 bloquearAcogida = true;
             }
         }
 
+        boolean fichaNoDisponible = false;
+
         if (ficha.getFechaFallecimiento() != null || animalCompletoDto.isFallecido()) {
+            fichaNoDisponible = true;
+        }
+
+        if (fichaNoDisponible) {
 
             ficha.setDisponibleAdopcion(false);
             ficha.setDisponibleAcogida(false);
@@ -344,8 +369,15 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
                 );
             }
 
-            if (animal.getFechaNacimiento() != null &&
-                    fechaFallecimiento.isBefore(animal.getFechaNacimiento())) {
+            boolean fechaAnteriorNacimiento = false;
+
+            if (animal.getFechaNacimiento() != null) {
+                if (fechaFallecimiento.isBefore(animal.getFechaNacimiento())) {
+                    fechaAnteriorNacimiento = true;
+                }
+            }
+
+            if (fechaAnteriorNacimiento) {
                 throw new ValidacionException(
                         "fechaFallecimiento",
                         "La fecha de fallecimiento no puede ser anterior a la fecha de nacimiento"
@@ -363,33 +395,45 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
         }
 
         List<Long> imagenesAEliminar = animalCompletoDto.getImagenesAEliminar();
+        List<MultipartFile> imagenesNuevas = animalCompletoDto.getImagenesAGuardar();
+        String ordenImagenes = animalCompletoDto.getOrdenImagenes();
+
+        boolean hayImagenesAEliminar = false;
 
         if (imagenesAEliminar != null && !imagenesAEliminar.isEmpty()) {
 
             for (Long imagenId : imagenesAEliminar) {
 
                 if (imagenId != null) {
-                    imagenAnimalGestionService.eliminarImagen(id, imagenId);
+                    hayImagenesAEliminar = true;
                 }
             }
         }
 
-        List<MultipartFile> imagenesNuevas = animalCompletoDto.getImagenesAGuardar();
-
-        List<Long> idsImagenesNuevas = new ArrayList<>();
+        boolean hayImagenesNuevas = false;
 
         if (imagenesNuevas != null && !imagenesNuevas.isEmpty()) {
-            idsImagenesNuevas = imagenAnimalGestionService.agregarImagenes(id, imagenesNuevas);
+
+            for (MultipartFile archivo : imagenesNuevas) {
+
+                if (archivo != null && !archivo.isEmpty()) {
+                    hayImagenesNuevas = true;
+                }
+            }
         }
 
-        String ordenImagenes = animalCompletoDto.getOrdenImagenes();
-
-        List<Long> idsOrdenados = new ArrayList<>();
+        boolean hayOrdenImagenes = false;
 
         if (ordenImagenes != null && !ordenImagenes.isBlank()) {
+            hayOrdenImagenes = true;
+        }
+
+        List<Long> idsGuardadosSolicitados = new ArrayList<>();
+        int cantidadClavesNuevas = 0;
+
+        if (hayOrdenImagenes) {
 
             String[] clavesOrdenadas = ordenImagenes.split(",");
-            int indiceImagenNueva = 0;
 
             for (String clave : clavesOrdenadas) {
 
@@ -397,26 +441,136 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
 
                     try {
                         Long imagenId = Long.parseLong(clave.substring("guardada-".length()));
-                        idsOrdenados.add(imagenId);
+                        idsGuardadosSolicitados.add(imagenId);
                     } catch (NumberFormatException e) {
                         throw new ValidacionException("El orden de las fotografías no es válido");
                     }
 
                 } else if (clave.startsWith("nueva-")) {
-
-                    if (indiceImagenNueva < idsImagenesNuevas.size()) {
-                        idsOrdenados.add(idsImagenesNuevas.get(indiceImagenNueva));
-                        indiceImagenNueva++;
-                    } else {
-                        throw new ValidacionException("El orden de las fotografías no es válido");
-                    }
-
+                    cantidadClavesNuevas++;
                 } else {
                     throw new ValidacionException("Se ha recibido una fotografía no válida");
                 }
             }
         }
 
-        imagenAnimalGestionService.reordenarImagenes(id, idsOrdenados);
+        boolean ordenGuardadoCambiado = false;
+
+        if (hayOrdenImagenes) {
+
+            List<ImagenAnimal> imagenesActuales = imagenAnimalService.obtenerPorAnimalId(animal.getId());
+            List<Long> idsGuardadosActuales = new ArrayList<>();
+
+            for (ImagenAnimal imagenActual : imagenesActuales) {
+
+                if (imagenActual != null && imagenActual.getId() != null) {
+                    idsGuardadosActuales.add(imagenActual.getId());
+                }
+            }
+
+            if (!idsGuardadosSolicitados.equals(idsGuardadosActuales)) {
+                ordenGuardadoCambiado = true;
+            }
+        }
+
+        boolean hayCambiosEnImagenes = false;
+
+        if (hayImagenesAEliminar || hayImagenesNuevas || ordenGuardadoCambiado) {
+            hayCambiosEnImagenes = true;
+        }
+
+        if (hayCambiosEnImagenes) {
+
+            if (hayImagenesAEliminar) {
+
+                for (Long imagenId : imagenesAEliminar) {
+
+                    if (imagenId != null) {
+                        imagenAnimalGestionService.eliminarImagen(id, imagenId);
+                    }
+                }
+            }
+
+            List<Long> idsImagenesNuevas = new ArrayList<>();
+
+            if (hayImagenesNuevas) {
+                idsImagenesNuevas = imagenAnimalGestionService.agregarImagenes(id, imagenesNuevas);
+            }
+
+            List<Long> idsOrdenados = new ArrayList<>();
+
+            if (hayOrdenImagenes) {
+
+                String[] clavesOrdenadas = ordenImagenes.split(",");
+                int indiceImagenNueva = 0;
+
+                for (String clave : clavesOrdenadas) {
+
+                    if (clave.startsWith("guardada-")) {
+
+                        Long imagenId = Long.parseLong(clave.substring("guardada-".length()));
+                        idsOrdenados.add(imagenId);
+
+                    } else if (clave.startsWith("nueva-")) {
+
+                        if (indiceImagenNueva < idsImagenesNuevas.size()) {
+                            idsOrdenados.add(idsImagenesNuevas.get(indiceImagenNueva));
+                            indiceImagenNueva++;
+                        } else {
+                            throw new ValidacionException("El orden de las fotografías no es válido");
+                        }
+                    }
+                }
+
+                if (cantidadClavesNuevas != idsImagenesNuevas.size()) {
+                    throw new ValidacionException("El orden de las fotografías no es válido");
+                }
+            }
+
+            imagenAnimalGestionService.reordenarImagenes(id, idsOrdenados);
+        }
+    }
+    
+    private String normalizarMicrochip(String microchipCrudo) {
+
+        String microchipNormalizado = null;
+
+        if (microchipCrudo != null && !microchipCrudo.isBlank()) {
+            microchipNormalizado = microchipCrudo.trim();
+        }
+
+        return microchipNormalizado;
+    }
+
+    private void validarMicrochipUnico(String numeroMicrochip, Long fichaActualId) {
+
+        if (numeroMicrochip != null) {
+
+            List<FichaAnimal> fichasExistentes = fichaAnimalService.obtenerAnimalesConFicha();
+
+            for (FichaAnimal fichaExistente : fichasExistentes) {
+
+                if (fichaExistente != null && fichaExistente.getNumeroMicrochip() != null) {
+
+                    String chipExistente = fichaExistente.getNumeroMicrochip().trim();
+
+                    if (numeroMicrochip.equalsIgnoreCase(chipExistente)) {
+
+                        boolean mismaFicha = false;
+
+                        if (fichaActualId != null && fichaActualId.equals(fichaExistente.getId())) {
+                            mismaFicha = true;
+                        }
+
+                        if (!mismaFicha) {
+                            throw new ValidacionException(
+                                    "numeroMicrochip",
+                                    "Ya existe otro animal registrado con este número de microchip"
+                            );
+                        }
+                    }
+                }
+            }
+        }
     }
 }
