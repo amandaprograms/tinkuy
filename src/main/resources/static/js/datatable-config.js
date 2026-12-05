@@ -112,25 +112,191 @@ window.initCustomDataTable = function (selectorId, customOptions) {
 
             let datatableInstance = new ConstructorInstance(targetElement, finalOptions);
 
+            function obtenerEstadoPaginacionDom(wrapper) {
+                let resultado = {
+                    paginaActual: 1,
+                    totalPaginas: 1,
+                    encontrado: false
+                };
+
+                if (wrapper) {
+                    let controles = wrapper.querySelectorAll(
+                        ".datatable-pagination a, .datatable-pagination button"
+                    );
+                    let mayorPagina = 1;
+                    let paginaActiva = 1;
+
+                    for (let i = 0; i < controles.length; i++) {
+                        let control = controles[i];
+                        let texto = control.textContent.trim();
+                        let numeroPagina = parseInt(texto, 10);
+
+                        if (!isNaN(numeroPagina) && numeroPagina > 0) {
+                            resultado.encontrado = true;
+
+                            if (numeroPagina > mayorPagina) {
+                                mayorPagina = numeroPagina;
+                            }
+
+                            let itemPadre = control.closest("li");
+                            let esActivo = false;
+
+                            if (control.classList.contains("datatable-active")) {
+                                esActivo = true;
+                            }
+
+                            if (control.classList.contains("active")) {
+                                esActivo = true;
+                            }
+
+                            if (itemPadre) {
+                                if (itemPadre.classList.contains("datatable-active")) {
+                                    esActivo = true;
+                                }
+
+                                if (itemPadre.classList.contains("active")) {
+                                    esActivo = true;
+                                }
+                            }
+
+                            if (esActivo) {
+                                paginaActiva = numeroPagina;
+                            }
+                        }
+                    }
+
+                    resultado.paginaActual = paginaActiva;
+                    resultado.totalPaginas = mayorPagina;
+                }
+
+                return resultado;
+            }
+
+            function aplicarEstadoControl(control, deshabilitado) {
+                if (control) {
+                    let itemPadre = control.closest("li");
+                    let destino = control;
+
+                    if (itemPadre) {
+                        destino = itemPadre;
+                    }
+
+                    if (deshabilitado) {
+                        destino.classList.add("disabled");
+                        destino.classList.add("datatable-disabled");
+                        control.setAttribute("aria-disabled", "true");
+
+                        if (control.tagName === "BUTTON") {
+                            control.disabled = true;
+                        }
+                    } else {
+                        destino.classList.remove("disabled");
+                        destino.classList.remove("datatable-disabled");
+                        control.removeAttribute("aria-disabled");
+
+                        if (control.tagName === "BUTTON") {
+                            control.disabled = false;
+                        }
+                    }
+                }
+            }
+
+            function sincronizarBotonesExtremos(instancia) {
+                let wrapper = targetElement.closest(".datatable-wrapper");
+
+                if (wrapper) {
+                    let controles = wrapper.querySelectorAll(
+                        ".datatable-pagination a, .datatable-pagination button"
+                    );
+                    let estadoDom = obtenerEstadoPaginacionDom(wrapper);
+                    let paginaActual = estadoDom.paginaActual;
+                    let totalPaginas = estadoDom.totalPaginas;
+
+                    if (!estadoDom.encontrado) {
+                        if (instancia && typeof instancia.currentPage === "number") {
+                            paginaActual = instancia.currentPage;
+                        }
+
+                        if (instancia && instancia.totalPages) {
+                            totalPaginas = instancia.totalPages;
+                        }
+                    }
+
+                    let enPrimeraPagina = false;
+                    let enUltimaPagina = false;
+
+                    if (paginaActual <= 1) {
+                        enPrimeraPagina = true;
+                    }
+
+                    if (paginaActual >= totalPaginas) {
+                        enUltimaPagina = true;
+                    }
+
+                    let textoPrimero = finalOptions.firstText;
+                    let textoUltimo = finalOptions.lastText;
+
+                    for (let i = 0; i < controles.length; i++) {
+                        let control = controles[i];
+                        let texto = control.textContent.trim();
+
+                        if (texto === textoPrimero) {
+                            aplicarEstadoControl(control, enPrimeraPagina);
+                        }
+
+                        if (texto === textoUltimo) {
+                            aplicarEstadoControl(control, enUltimaPagina);
+                        }
+                    }
+                }
+            }
+
+            let estadoCarga = {
+                inicializada: 0
+            };
+
+            function alInicializarTabla() {
+                if (estadoCarga.inicializada === 0) {
+                    estadoCarga.inicializada = 1;
+                    targetElement.classList.add("datatable-init");
+                    sincronizarBotonesExtremos(datatableInstance);
+
+                    let contenedorPadre = document.querySelector("#tablaAdmin .cargando-tabla");
+
+                    if (contenedorPadre) {
+                        contenedorPadre.classList.remove("cargando-tabla");
+                    }
+
+                    if (indicadorCarga) {
+                        indicadorCarga.style.display = "none";
+                    }
+
+                    document.dispatchEvent(new Event("tablaAnimalesInicializada"));
+                }
+            }
+
             window.instanciaTablaAnimalesAdmin = datatableInstance;
 
-            datatableInstance.on("datatable.init", function () {
+            datatableInstance.on("datatable.init", alInicializarTabla);
 
-                targetElement.classList.add("datatable-init");
+            setTimeout(alInicializarTabla, 0);
 
-                let contenedorPadre = document.querySelector("#tablaAdmin .cargando-tabla");
+            datatableInstance.on("datatable.page", function () {
+                setTimeout(function () {
+                    sincronizarBotonesExtremos(datatableInstance);
+                }, 0);
+            });
 
-                if (contenedorPadre) {
-                    contenedorPadre.classList.remove("cargando-tabla");
-                }
+            datatableInstance.on("datatable.sort", function () {
+                setTimeout(function () {
+                    sincronizarBotonesExtremos(datatableInstance);
+                }, 0);
+            });
 
-                if (indicadorCarga) {
-                    setTimeout(function () {
-                        indicadorCarga.style.display = "none";
-                    }, 150);
-                }
-
-                document.dispatchEvent(new Event("tablaAnimalesInicializada"));
+            datatableInstance.on("datatable.perpage", function () {
+                setTimeout(function () {
+                    sincronizarBotonesExtremos(datatableInstance);
+                }, 0);
             });
 
             if (opcionesUsuario.buscadorExterno) {
@@ -140,6 +306,7 @@ window.initCustomDataTable = function (selectorId, customOptions) {
 
                     inputExterno.addEventListener("input", function (e) {
                         datatableInstance.search(e.target.value);
+                        sincronizarBotonesExtremos(datatableInstance);
 
                         if (temporizadorVacio !== null) {
                             clearTimeout(temporizadorVacio);
@@ -153,6 +320,7 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                                     infoDiv.textContent = finalOptions.labels.noRows;
                                 }
                             }
+                            sincronizarBotonesExtremos(datatableInstance);
                         }, 50);
                     });
                 }
