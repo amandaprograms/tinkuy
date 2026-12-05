@@ -26,7 +26,7 @@
     </button>
 
     <a class="btn color-acento py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
-       th:href="@{/animales/nuevo}">
+       th:href="@{/animal/nuevo}">
         <th:block
                 th:replace="~{fragments/iconos :: agregar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
         <span>Nuevo animal</span>
@@ -36,14 +36,14 @@
 <div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end"
      th:fragment="detalleAdmin(animalId)">
     <a class="btn color-suave py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
-       th:href="@{/animales/}">
+       th:href="@{/animal/}">
         <th:block
                 th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
         <span>Volver</span>
     </a>
 
     <a class="btn color-acento py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
-       th:href="@{/animales/{id}/editar(id=${animalId})}">
+       th:href="@{/animal/{id}/editar(id=${animalId})}">
         <th:block
                 th:replace="~{fragments/iconos :: editar(clase='icono-boton', color='currentColor')}"></th:block>
         <span>Editar animal</span>
@@ -53,7 +53,7 @@
 <div class="d-flex flex-row gap-2 w-100 w-sm-auto justify-content-sm-end"
      th:fragment="formularioAdmin">
     <a class="btn color-suave py-2 px-3 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none flex-fill flex-sm-grow-0"
-       th:href="@{/animales/}">
+       th:href="@{/animal/}">
         <span>Cancelar</span>
     </a>
 

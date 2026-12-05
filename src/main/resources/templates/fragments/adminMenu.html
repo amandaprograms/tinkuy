@@ -12,7 +12,7 @@
                 <th:block
                         th:replace="~{fragments/iconos :: menu(clase='icono-svg',color='var(--color-gris-oscuro)')}"></th:block>
             </button>
-            <a aria-label="Ir a la página de inicio" class="navbar-brand m-0 p-0" th:href="@{/}">
+            <a aria-label="Ir a la página de inicio" class="navbar-brand m-0 p-0" th:href="@{/animales}">
                 <img alt="" th:src="@{/images/logotipo_transparente.svg}">
             </a>
         </div>
@@ -21,7 +21,7 @@
     <div aria-labelledby="menuMovilLabel" class="offcanvas offcanvas-start" id="menuMovil" tabindex="-1">
         <div class="offcanvas-header border-0">
             <h5 class="offcanvas-title visually-hidden" id="menuMovilLabel">Menú de navegación</h5>
-            <a aria-label="Ir a la página de inicio" class="navbar-brand m-0 p-0" th:href="@{/}">
+            <a aria-label="Ir a la página de inicio" class="navbar-brand m-0 p-0" th:href="@{/animales}">
                 <img alt="" th:src="@{/images/logotipo_transparente.svg}">
             </a>
             <button aria-label="Cerrar menú" class="btn-close text-reset" data-bs-dismiss="offcanvas"
@@ -39,7 +39,7 @@
     <ul class="navbar-nav d-flex flex-column gap-1 w-100">
         <li class="nav-item rounded fondo-item-menu"
             th:classappend="${seccionActiva == 'inicio'} ? 'fondo-selec-item-menu' : ''">
-            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/}">
+            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/animales}">
                 <th:block
                         th:replace="~{fragments/iconos :: inicio(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
                 <span>Inicio</span>
@@ -47,7 +47,7 @@
         </li>
         <li class="nav-item rounded fondo-item-menu"
             th:classappend="${seccionActiva == 'animales'} ? 'fondo-selec-item-menu' : ''">
-            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/animales/}">
+            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/animal/}">
                 <th:block
                         th:replace="~{fragments/iconos :: animales_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
                 <span>Animales</span>
@@ -98,7 +98,7 @@
 
 <aside aria-label="Menú lateral de administración" class="h-100 d-flex flex-column p-3 menu-admin" th:fragment="menu">
     <div class="mb-3">
-        <a aria-label="Ir a la página de inicio" class="navbar-brand w-100" th:href="@{/}">
+        <a aria-label="Ir a la página de inicio" class="navbar-brand w-100" th:href="@{/animales}">
             <img alt="" class="img-fluid w-100"
                  th:src="@{/images/logotipo_transparente.svg}">
         </a>

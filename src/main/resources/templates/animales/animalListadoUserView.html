@@ -16,6 +16,7 @@
             <main class="py-4 px-3 px-md-4">
 
                 <header th:replace="~{fragments/cabeceraPagina :: cabecera('Animales en adopción', ~{fragments/cabeceraPagina :: sinAcciones}, false)}"></header>
+
                 <section aria-label="Filtros de animales"
                          class="p-3 rounded borde-controles-form tarjeta-estandar shadow-sm"
                          id="seccionFiltros"
@@ -23,7 +24,7 @@
 
                     <form class="mb-0"
                           method="get"
-                          th:action="@{/filtros}"
+                          th:action="@{/animales/filtros}"
                           th:object="${animalesFiltroDto}">
 
                         <div class="row g-3 align-items-end">
@@ -106,7 +107,7 @@
 
                                     <a aria-label="Reiniciar filtros"
                                        class="btn color-suave-oscuro px-3 py-2 d-inline-flex align-items-center justify-content-center"
-                                       th:href="@{/}"
+                                       th:href="@{/animales/filtros}"
                                        title="Reiniciar filtros">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: reiniciar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
@@ -135,7 +136,7 @@
 
                                     <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
                                         <a class="d-block w-100 h-100"
-                                           th:href="@{/animales/{id}(id=${animal.id})}"
+                                           th:href="@{/animales/detalle/{id}(id=${animal.id})}"
                                            th:title="'Ver ficha de ' + ${animal.nombre}">
 
                                             <img class="d-block w-100 h-100 object-fit-cover"
@@ -189,6 +190,10 @@
                                                     <th:block
                                                             th:replace="~{fragments/iconos :: macho(clase='icono-svg icono-tabla')}"></th:block>
                                                 </span>
+                                                <span th:if="${animal.sexo.name() == 'DESCONOCIDO'}">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: indeterminado(clase='icono-svg icono-tabla', color='currentColor')}"></th:block>
+                                                </span>
                                                 <span th:text="${animal.sexo.etiqueta}"></span>
                                             </div>
                                             <div class="texto-suave"
@@ -212,7 +217,7 @@
 
                                     <div class="mt-auto d-flex justify-content-center">
                                         <a class="btn color-principal rounded-2 px-3 py-2 d-inline-flex align-items-center justify-content-center text-decoration-none"
-                                           th:href="@{/animales/{id}(id=${animal.id})}">
+                                           th:href="@{/animales/detalle/{id}(id=${animal.id})}">
                                             <span>Más detalles</span>
                                         </a>
                                     </div>
