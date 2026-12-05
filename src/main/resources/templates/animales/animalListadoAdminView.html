@@ -82,7 +82,7 @@
                          id="seccionFiltros">
                     <form class="mb-0"
                           method="get"
-                          th:action="@{/animales/filtros}"
+                          th:action="@{/animal/filtros}"
                           th:object="${animalesFiltroDto}">
 
                         <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2">
@@ -260,7 +260,7 @@
                                             <a aria-label="Reiniciar filtros"
                                                class="btn color-suave px-3 py-2 d-inline-flex align-items-center justify-content-center"
                                                id="enlaceReiniciarFiltros"
-                                               th:href="@{/animales/}"
+                                               th:href="@{/animal/}"
                                                title="Reiniciar filtros">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: reiniciar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
@@ -268,7 +268,7 @@
 
                                             <a aria-label="Limpiar filtros"
                                                class="btn color-suave px-3 py-2 d-inline-flex align-items-center justify-content-center"
-                                               th:href="@{/animales/sinfiltros}"
+                                               th:href="@{/animal/sinfiltros}"
                                                title="Limpiar filtros">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: limpiar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
@@ -312,7 +312,7 @@
 
                                 <td class="text-end">
                                     <a class="d-inline-flex align-items-center justify-content-end text-decoration-none"
-                                       th:href="@{/animales/{id}(id=${animal.id})}"
+                                       th:href="@{/animal/{id}(id=${animal.id})}"
                                        th:title="'Ver ficha de ' + ${animal.nombre}">
                                         <img class="rounded-circle object-fit-cover shadow-sm border imagen-mini-tabla"
                                              th:alt="${animal.textoAlt != null ? animal.textoAlt : 'Imagen del animal'}"
@@ -339,6 +339,10 @@
                                         <span th:if="${animal.sexo.name() == 'MACHO'}">
                                             <th:block
                                                     th:replace="~{fragments/iconos :: macho(clase='icono-svg icono-tabla')}"></th:block>
+                                        </span>
+                                        <span th:if="${animal.sexo.name() == 'DESCONOCIDO'}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: indeterminado(clase='icono-svg icono-tabla', color='var(--color-gris-oscuro)')}"></th:block>
                                         </span>
                                         <span th:text="${animal.sexo.etiqueta}"></span>
                                     </div>
@@ -418,15 +422,15 @@
                                     <div class="d-inline-flex align-items-center justify-content-center gap-1">
                                         <a class="btn btn-sm botones-accion border-0 d-inline-flex align-items-center justify-content-center p-2 lh-1"
                                            th:aria-label="'Ver ficha de ' + ${animal.nombre}"
-                                           th:href="@{/animales/{id}(id=${animal.id})}"
+                                           th:href="@{/animal/{id}(id=${animal.id})}"
                                            th:title="'Ver ficha de ' + ${animal.nombre}">
                                             <th:block
                                                     th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-tabla opacity-75', color='var(--color-gris-oscuro)')}"></th:block>
                                         </a>
                                         <a class="btn btn-sm botones-accion border-0 d-inline-flex align-items-center justify-content-center p-2 lh-1"
                                            th:aria-label="'Editar ' + ${animal.nombre}"
-                                           th:href="@{/animales/{id}/editar(id=${animal.id})}"
-                                           th:title="'Editar ' + ${animal.nombre}">
+                                           th:href="@{/animal/{id}/editar(id=${animal.id})}"
+                                           th:title="'Editar ficha de ' + ${animal.nombre}">
                                             <th:block
                                                     th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-tabla opacity-75', color='var(--color-gris-oscuro)')}"></th:block>
                                         </a>
