@@ -15,3 +15,15 @@
         <span class="badge badge-suave" th:case="*" th:text="${valor}"></span>
     </th:block>
 </th:block>
+
+<th:block th:fragment="funcionPersona(adoptante, adoptanteActivo, acogida, acogidaActiva)">
+    <div class="d-flex flex-wrap justify-content-center gap-1"
+         th:if="${adoptante == true or adoptanteActivo == true or acogida == true or acogidaActiva == true}">
+        <span class="badge badge-turquesa" th:if="${adoptante == true}">Antiguo adoptante</span>
+        <span class="badge badge-amarillo" th:if="${adoptanteActivo == true}">Adoptante activo</span>
+        <span class="badge badge-violeta" th:if="${acogida == true}">Antiguo acogedor</span>
+        <span class="badge badge-rosa" th:if="${acogidaActiva == true}">Acogedor activo</span>
+    </div>
+    <span class="texto-suave"
+          th:unless="${adoptante == true or adoptanteActivo == true or acogida == true or acogidaActiva == true}">-</span>
+</th:block>

@@ -15,4 +15,9 @@ public class HistorialEstanciaDto {
     private MotivoFinEstanciaEnum motivoFin;
     private String observaciones;
     private boolean actual;
+    private Long animalId;
+    private String nombreAnimal;
+    private Long personaId;
+    private String nombreResponsable;
+
 }

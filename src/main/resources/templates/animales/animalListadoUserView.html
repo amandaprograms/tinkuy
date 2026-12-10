@@ -16,7 +16,7 @@
             <main class="py-4 px-3 px-md-4">
 
                 <header th:replace="~{fragments/cabeceraPagina :: cabecera('Animales en adopción', ~{fragments/cabeceraPagina :: sinAcciones}, false)}"></header>
-
+                
                 <section aria-label="Filtros de animales"
                          class="p-3 rounded borde-controles-form tarjeta-estandar shadow-sm"
                          id="seccionFiltros"
@@ -95,7 +95,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-12 col-md-4 col-xl-2 d-flex justify-content-center justify-content-md-end">
+                            <div class="col-12 col-xl-2 d-flex justify-content-center justify-content-xl-end mt-1 mt-sm-4">
                                 <div class="d-flex justify-content-center justify-content-md-end gap-2">
                                     <button aria-label="Filtrar"
                                             class="btn color-acento px-3 py-2 d-inline-flex align-items-center justify-content-center"
@@ -106,7 +106,7 @@
                                     </button>
 
                                     <a aria-label="Reiniciar filtros"
-                                       class="btn color-suave-oscuro px-3 py-2 d-inline-flex align-items-center justify-content-center"
+                                       class="btn color-suave px-3 py-2 d-inline-flex align-items-center justify-content-center"
                                        th:href="@{/animales/filtros}"
                                        title="Reiniciar filtros">
                                         <th:block
@@ -248,6 +248,6 @@
         </div>
     </div>
 </div>
-
+<script th:src="@{/js/validacion-formulario-animal.js}"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ package com.protectora.tinkuy.services;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 
@@ -21,4 +22,12 @@ public interface ArchivosService {
     Resource cargarDocumento(String nombreDocumento);
 
     List<String> obtenerImagenesAntiguas(Instant fechaLimite);
+
+    Path guardarPdfContrato(MultipartFile archivo);
+
+    String obtenerUrlRelativa(Path rutaArchivo);
+
+    String calcularSha256(Path rutaArchivo);
+
+    void eliminarSilenciosamente(Path rutaArchivo);
 }

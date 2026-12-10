@@ -18,5 +18,10 @@ public interface DocumentoAcogidaRepository extends JpaRepository<DocumentoAcogi
     Optional<DocumentoAcogida> findByIdAndEstanciaAnimal_Animal_Id(Long id, Long animalId);
 
     List<DocumentoAcogida> findByEstanciaAnimal_IdAndFechaExtincionIsNull(Long estanciaAnimalId);
-    
+
+    @Query("SELECT d FROM DocumentoAcogida d WHERE d.id = :id AND d.estanciaAnimal.persona.id = :personaId")
+    Optional<DocumentoAcogida> obtenerPorIdYPersonaId(@Param("id") Long id, @Param("personaId") Long personaId);
+
+    @Query("SELECT d FROM DocumentoAcogida d JOIN FETCH d.estanciaAnimal e WHERE e.persona.id = :personaId ORDER BY d.fechaFirma DESC")
+    List<DocumentoAcogida> obtenerDocumentosPorPersonaId(@Param("personaId") Long personaId);
 }

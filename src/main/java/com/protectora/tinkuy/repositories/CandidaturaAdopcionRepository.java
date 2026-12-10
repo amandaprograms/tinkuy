@@ -15,6 +15,8 @@ public interface CandidaturaAdopcionRepository extends JpaRepository<Candidatura
 
     List<CandidaturaAdopcion> findByAnimalId(Long animalId);
 
+    List<CandidaturaAdopcion> findBySolicitudId(Long solicitudId);
+
     // List<CandidaturaAdopcion> findByAnimalIdOrderBySolicitudIdDesc(Long animalId);
 
     // Optional<CandidaturaAdopcion> findFirstByAnimalIdOrderBySolicitudIdDesc(Long animalId);

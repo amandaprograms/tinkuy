@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div class="row g-2 w-100 justify-content-center justify-content-xl-end"
+     th:fragment="listadoAdmin(rutaNuevo, textoNuevo)">
+    <div class="col-6 col-sm-auto">
+        <button aria-controls="seccionEstadisticas"
+                aria-expanded="true"
+                class="btn color-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                id="btnToggleEstadisticas"
+                type="button">
+            <span class="d-inline-flex align-items-center justify-content-center lh-1"
+                  id="iconoEstadisticas">
+                <span class="d-inline-flex align-items-center justify-content-center lh-1"
+                      id="iconoEstadisticasOcultar">
+                    <th:block
+                            th:replace="~{fragments/iconos :: ocultar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                </span>
+                <span class="d-inline-flex align-items-center justify-content-center lh-1 d-none"
+                      id="iconoEstadisticasMostrar">
+                    <th:block
+                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                </span>
+            </span>
+            <span id="textoEstadisticas">Estadísticas</span>
+        </button>
+    </div>
+
+    <div class="col-6 col-sm-auto"
+         th:if="${rutaNuevo != null and !#strings.isEmpty(rutaNuevo)}">
+        <a class="btn color-acento py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+           th:href="@{${rutaNuevo}}">
+            <th:block
+                    th:replace="~{fragments/iconos :: agregar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+            <span th:text="${textoNuevo}">Nuevo registro</span>
+        </a>
+    </div>
+</div>
+
+<div class="row g-2 w-100 justify-content-center justify-content-xl-end"
+     th:fragment="detalleAdmin(rutaVolver, rutaEditar, textoEditar)">
+    <div class="col-6 col-sm-auto">
+        <a class="btn color-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+           id="btnVolver"
+           th:attr="data-fallback=${rutaVolver != null and !#strings.isEmpty(rutaVolver) ? rutaVolver : '/'}"
+           th:href="${rutaVolver != null and !#strings.isEmpty(rutaVolver) ? rutaVolver : '/'}">
+            <th:block
+                    th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+            <span>Volver</span>
+        </a>
+    </div>
+
+    <div class="col-6 col-sm-auto">
+        <a class="btn color-acento py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+           th:href="@{${rutaEditar}}">
+            <th:block
+                    th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+            <span th:text="${textoEditar}">Editar</span>
+        </a>
+    </div>
+</div>
+
+<div class="row g-2 w-100 justify-content-center justify-content-xl-end"
+     th:fragment="formularioAdmin(rutaCancelar, idFormulario, textoGuardar)"
+     th:with="cancelarHref=${rutaCancelar != null and !#strings.isEmpty(rutaCancelar) ? rutaCancelar : '/animal/'},
+              formId=${idFormulario != null and !#strings.isEmpty(idFormulario) ? idFormulario : 'formularioNuevoAnimal'},
+              guardarLabel=${textoGuardar != null and !#strings.isEmpty(textoGuardar) ? textoGuardar : 'Guardar'}">
+    <div class="col-6 col-sm-auto">
+        <a class="btn color-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+           th:href="@{${cancelarHref}}">
+            <span>Cancelar</span>
+        </a>
+    </div>
+
+    <div class="col-6 col-sm-auto">
+        <button aria-label="Guardar ficha del animal"
+                class="btn color-acento py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                data-guardar-animal
+                th:attr="form=${formId}, aria-label=${'Guardar ' + #strings.toLowerCase(guardarLabel)}"
+                type="button">
+            <th:block
+                    th:replace="~{fragments/iconos :: guardar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+            <span th:text="${guardarLabel}">Guardar</span>
+        </button>
+    </div>
+</div>
+
+<div class="row g-2 w-100 justify-content-center justify-content-xl-end"
+     th:fragment="formularioUsuarioAdmin(rutaCancelar, idFormulario, textoGuardar, deshabilitarGuardar)">
+    <div class="col-6 col-sm-auto"
+         th:if="${rutaCancelar != null and !#strings.isEmpty(rutaCancelar)}">
+        <a class="btn color-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+           th:href="@{${rutaCancelar}}">
+            <span>Cancelar</span>
+        </a>
+    </div>
+
+    <div class="col-6 col-sm-auto">
+        <button class="btn color-acento py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                th:attr="form=${idFormulario}, aria-label=${textoGuardar}"
+                th:disabled="${deshabilitarGuardar}"
+                type="submit">
+            <th:block
+                    th:replace="~{fragments/iconos :: guardar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+            <span th:text="${textoGuardar}">Guardar</span>
+        </button>
+    </div>
+</div>
+
+</body>
+</html>

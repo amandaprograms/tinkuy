@@ -13,4 +13,6 @@ public interface DocumentoAdopcionService {
     List<DocumentoAdopcion> obtenerDocumentosPorAnimalId(Long animalId);
 
     Optional<DocumentoAdopcion> obtenerPorIdYAnimalId(Long id, Long animalId);
+
+    Optional<DocumentoAdopcion> obtenerPorIdYPersonaId(Long id, Long personaId);
 }

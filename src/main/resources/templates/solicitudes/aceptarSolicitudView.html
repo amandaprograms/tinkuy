@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Aceptar solicitud', ~{fragments/cabeceraPagina :: sinAcciones}, true)}"></header>
+
+                <div aria-live="polite"
+                     class="alerta-problema mb-3"
+                     role="alert"
+                     th:if="${mensajeError != null}">
+                    <p class="my-auto" th:text="${mensajeError}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-correcto mb-3"
+                     role="status"
+                     th:if="${mensajeExito != null}">
+                    <p class="my-auto" th:text="${mensajeExito}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="p-3 p-md-4 rounded-4 borde-controles-form tarjeta-urgente shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
+                     role="status"
+                     th:if="${!fichaPersonaCompleta}">
+                    <div class="small texto-acento">
+                        <div class="fw-bold mb-1">
+                            Ficha de persona incompleta
+                        </div>
+                        <div>
+                            Debes completar la ficha de la persona antes de aceptar la solicitud.
+                        </div>
+                    </div>
+
+                    <a class="btn color-acento-oscuro d-inline-flex align-items-center gap-1 text-nowrap text-decoration-none"
+                       th:href="@{/solicitudes/{solicitudId}/ficha-persona(solicitudId=${solicitud.id})}">
+                        <th:block
+                                th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                        <span>Completar ficha de persona</span>
+                    </a>
+                </div>
+
+                <form enctype="multipart/form-data"
+                      id="formularioAceptarSolicitud"
+                      method="post"
+                      novalidate
+                      th:action="@{/solicitudes/{solicitudId}/aceptar(solicitudId=${solicitud.id})}"
+                      th:object="${aceptarSolicitudDto}">
+
+                    <div aria-live="polite"
+                         class="alerta-problema mb-4"
+                         role="alert"
+                         th:if="${#fields.hasGlobalErrors()}">
+                        <p class="my-auto"
+                           th:each="error : ${#fields.globalErrors()}"
+                           th:text="${error}"></p>
+                    </div>
+
+                    <section aria-label="Resumen de solicitud y contrato"
+                             class="row g-4 mb-4 align-items-stretch">
+
+                        <div class="col-12 col-xl-4 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: informacion(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Datos de la solicitud</h2>
+                                </div>
+
+                                <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                    <li class="row align-items-center g-0 py-1">
+                                        <span class="col-5 texto-suave">Solicitud</span>
+                                        <span class="col-7 fw-semibold color-texto text-start"
+                                              th:text="'#' + ${solicitud.id}">#1</span>
+                                    </li>
+                                    <li class="row align-items-center g-0 py-1">
+                                        <span class="col-5 texto-suave">Solicitante</span>
+                                        <span class="col-7 fw-semibold color-texto text-start"
+                                              th:text="${persona.nombre + ' ' + persona.apellido1}">Nombre</span>
+                                    </li>
+                                    <li class="row align-items-center g-0 py-1">
+                                        <span class="col-5 texto-suave">Ficha persona</span>
+                                        <span class="col-7 text-start">
+                                            <span class="badge badge-verde"
+                                                  th:if="${fichaPersonaCompleta}">Completa</span>
+                                            <span class="badge badge-resaltado-fuerte"
+                                                  th:unless="${fichaPersonaCompleta}">Incompleta</span>
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-xl-4 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: informacion(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Contrato firmado</h2>
+                                </div>
+
+                                <div class="small">
+                                    <label class="form-label fw-semibold color-texto" for="archivoContrato">
+                                        Archivo de contrato (PDF) *
+                                    </label>
+                                    <input accept="application/pdf,.pdf"
+                                           class="form-control"
+                                           id="archivoContrato"
+                                           th:attr="aria-describedby=${#fields.hasErrors('archivoContrato')} ? 'errorArchivoContrato' : null,
+                                                    aria-invalid=${#fields.hasErrors('archivoContrato')}"
+                                           th:classappend="${#fields.hasErrors('archivoContrato')} ? ' campo-error' : ''"
+                                           th:field="*{archivoContrato}"
+                                           type="file">
+                                    <small class="form-text texto-suave d-block mt-1 leyenda-campo">
+                                        Solo se admite archivo en formato PDF.
+                                    </small>
+                                    <div aria-live="polite"
+                                         class="mensaje-error-campo mt-1"
+                                         id="errorArchivoContrato"
+                                         th:errors="*{archivoContrato}"
+                                         th:if="${#fields.hasErrors('archivoContrato')}"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-xl-4 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: fechas_destacadas(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Fechas y observaciones</h2>
+                                </div>
+
+                                <div class="row g-3 small">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label fw-semibold color-texto" for="fechaFirma">
+                                            Fecha de firma *
+                                        </label>
+                                        <input class="form-control"
+                                               id="fechaFirma"
+                                               th:attr="aria-describedby=${#fields.hasErrors('fechaFirma')} ? 'errorFechaFirma' : null,
+                                                        aria-invalid=${#fields.hasErrors('fechaFirma')}"
+                                               th:classappend="${#fields.hasErrors('fechaFirma')} ? ' campo-error' : ''"
+                                               th:field="*{fechaFirma}"
+                                               type="date">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorFechaFirma"
+                                             th:errors="*{fechaFirma}"
+                                             th:if="${#fields.hasErrors('fechaFirma')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="fechaLimiteEsterilizacion">
+                                            Límite esterilización
+                                        </label>
+                                        <input class="form-control"
+                                               id="fechaLimiteEsterilizacion"
+                                               th:attr="aria-describedby=${#fields.hasErrors('fechaLimiteEsterilizacion')} ? 'errorFechaLimiteEsterilizacion' : null,
+                                                        aria-invalid=${#fields.hasErrors('fechaLimiteEsterilizacion')}"
+                                               th:classappend="${#fields.hasErrors('fechaLimiteEsterilizacion')} ? ' campo-error' : ''"
+                                               th:field="*{fechaLimiteEsterilizacion}"
+                                               type="date">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorFechaLimiteEsterilizacion"
+                                             th:errors="*{fechaLimiteEsterilizacion}"
+                                             th:if="${#fields.hasErrors('fechaLimiteEsterilizacion')}"></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold color-texto" for="observaciones">
+                                            Observaciones
+                                        </label>
+                                        <textarea class="form-control"
+                                                  id="observaciones"
+                                                  rows="2"
+                                                  th:attr="aria-describedby=${#fields.hasErrors('observaciones')} ? 'errorObservaciones' : null,
+                                                           aria-invalid=${#fields.hasErrors('observaciones')}"
+                                                  th:classappend="${#fields.hasErrors('observaciones')} ? ' campo-error' : ''"
+                                                  th:field="*{observaciones}"></textarea>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorObservaciones"
+                                             th:errors="*{observaciones}"
+                                             th:if="${#fields.hasErrors('observaciones')}"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <div class="d-flex justify-content-end gap-2 pt-1">
+                        <a class="btn color-claro py-2 px-4 text-decoration-none"
+                           th:href="@{/solicitudes/{solicitudId}(solicitudId=${solicitud.id})}">
+                            Cancelar
+                        </a>
+                        <button class="btn color-acento py-2 px-4" type="submit">
+                            Aceptar solicitud
+                        </button>
+                    </div>
+
+                </form>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/validacion-aceptar-solicitud.js}"></script>
+<script th:src="@{/js/volver-atras.js}"></script>
+</body>
+</html>

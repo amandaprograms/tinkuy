@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body class="min-vh-100 fondo-suave">
+
+<main class="min-vh-100 d-flex flex-column align-items-center justify-content-center position-relative p-3 p-md-4">
+
+    <section class="container-fluid p-0 overflow-hidden rounded-4 shadow fondo-claro login-contenedor">
+
+        <div class="row g-0 align-items-stretch h-100">
+
+            <div class="col-12 col-md-7 position-relative overflow-hidden login-columna-imagen">
+
+                <img alt="Un perro y un gato juntos"
+                     class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover login-imagen"
+                     th:src="@{/images/login.jpg}">
+
+                <div class="position-absolute bottom-0 start-0 w-100 p-4 p-md-5 texto-claro login-overlay-imagen">
+                    <h1 class="fw-bold mb-2">
+                        Adopta
+                    </h1>
+                    <p class="mb-0">
+                        Cambia su vida
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-5 d-flex align-items-center justify-content-center px-4 px-lg-5 py-2 fondo-suave">
+
+                <div class="w-100 login-formulario-caja">
+
+                    <a class="d-flex flex-column align-items-center justify-content-center mb-4 text-decoration-none login-logo-enlace"
+                       th:href="@{/animales}"
+                       title="Ir al inicio">
+                        <img alt=""
+                             class="login-logo-icono"
+                             th:src="@{/images/logotipo_imagen_transparente.svg}">
+                        <img alt="Tinkuy"
+                             class="login-logo-texto"
+                             th:src="@{/images/logotipo_texto_transparente.svg}">
+                    </a>
+
+                    <div class="alert alerta-problema rounded-3"
+                         id="alertaCredenciales"
+                         role="alert"
+                         th:if="${param.error}">
+                        El nombre de usuario o la contraseña no son correctos
+                    </div>
+
+                    <form id="formLogin" method="post" novalidate th:action="@{/login}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="username">
+                                Usuario
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text fondo-claro">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: usuarios_menu(clase='icono-svg icono-mini', color='var(--color-gris-intermedio)')}"></th:block>
+                                </span>
+                                <input autocomplete="username"
+                                       class="form-control"
+                                       id="username"
+                                       name="username"
+                                       placeholder="Introduce tu nombre de usuario"
+                                       type="text">
+                            </div>
+                            <div class="invalid-feedback d-block small mt-1 error" id="errorUsername"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="password">
+                                Contraseña
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text fondo-claro">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: candado(clase='icono-svg icono-mini', color='var(--color-gris-intermedio)')}"></th:block>
+                                </span>
+                                <input autocomplete="current-password"
+                                       class="form-control"
+                                       id="password"
+                                       name="password"
+                                       placeholder="Introduce tu contraseña"
+                                       type="password">
+                            </div>
+                            <div class="invalid-feedback d-block small mt-1 mensaje-error-acento error"
+                                 id="errorPassword"></div>
+                        </div>
+
+                        <div class="my-3 small">
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       id="remember-me"
+                                       name="remember-me"
+                                       type="checkbox">
+                                <label class="form-check-label" for="remember-me">
+                                    Recordarme
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <button class="btn color-principal w-100 rounded-3 py-3 fw-bold"
+                                type="submit">
+                            Iniciar sesión
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <span>¿No tienes cuenta?</span>
+                        <a class="text-decoration-none fw-bold texto-acento"
+                           th:href="@{/registro}">
+                            Regístrate
+                        </a>
+                    </div>
+
+                    <p class="text-center texto-intermedio small mt-2 mb-0">
+                        Tinkuy · Protectora de animales
+                    </p>
+
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/validacion-formulario-login.js}"></script>
+</body>
+</html>

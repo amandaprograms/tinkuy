@@ -22,4 +22,10 @@ public interface DocumentoAdopcionRepository extends JpaRepository<DocumentoAdop
     Optional<DocumentoAdopcion> findByIdAndCustodiaAnimal_Animal_Id(Long id, Long animalId);
 
     List<DocumentoAdopcion> findByCustodiaAnimal_IdAndFechaExtincionIsNull(Long custodiaAnimalId);
+
+    @Query("SELECT d FROM DocumentoAdopcion d WHERE d.id = :id AND d.custodiaAnimal.persona.id = :personaId")
+    Optional<DocumentoAdopcion> obtenerPorIdYPersonaId(@Param("id") Long id, @Param("personaId") Long personaId);
+
+    @Query("SELECT d FROM DocumentoAdopcion d JOIN FETCH d.custodiaAnimal c WHERE c.persona.id = :personaId ORDER BY d.fechaFirma DESC")
+    List<DocumentoAdopcion> obtenerDocumentosPorPersonaId(@Param("personaId") Long personaId);
 }

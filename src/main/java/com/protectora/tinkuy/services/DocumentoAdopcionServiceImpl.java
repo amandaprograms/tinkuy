@@ -50,4 +50,16 @@ public class DocumentoAdopcionServiceImpl implements DocumentoAdopcionService {
         return documento;
     }
 
+    @Override
+    public Optional<DocumentoAdopcion> obtenerPorIdYPersonaId(Long id, Long personaId) {
+
+        Optional<DocumentoAdopcion> documento = Optional.empty();
+
+        if (id != null && personaId != null) {
+            documento = documentoAdopcionRepository.obtenerPorIdYPersonaId(id, personaId);
+        }
+
+        return documento;
+    }
+
 }

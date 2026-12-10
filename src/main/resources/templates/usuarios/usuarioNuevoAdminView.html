@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Nuevo usuario', ~{fragments/accionesCabecera :: formularioUsuarioAdmin('/usuario/', 'formularioNuevoUsuario', 'Guardar usuario', false)}, true)}"></header>
+                <form class="formulario-nuevo-usuario"
+                      id="formularioNuevoUsuario"
+                      method="post"
+                      novalidate
+                      th:action="@{/usuario/nuevo}"
+                      th:object="${usuarioDto}">
+
+                    <div aria-live="polite"
+                         class="alerta-problema mb-3"
+                         role="alert"
+                         th:if="${#fields.hasGlobalErrors()}">
+                        <p class="my-auto"
+                           th:each="error : ${#fields.globalErrors()}"
+                           th:text="${error}">
+                        </p>
+                    </div>
+
+                    <section aria-label="Datos de cuenta y roles"
+                             class="row g-4 mb-4 align-items-stretch">
+
+                        <div class="col-12 col-xl-7 col-xxl-8 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: informacion(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Datos de cuenta</h2>
+                                </div>
+
+                                <div class="row g-3 small">
+
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="nombreUsuario">Usuario *</label>
+                                        <input aria-required="true"
+                                               class="form-control"
+                                               id="nombreUsuario"
+                                               maxlength="80"
+                                               placeholder="Ej. ana.garcia"
+                                               th:attr="aria-describedby=${#fields.hasErrors('nombreUsuario')} ? 'errorNombreUsuario' : null,
+                                                    aria-invalid=${#fields.hasErrors('nombreUsuario')}"
+                                               th:classappend="${#fields.hasErrors('nombreUsuario')} ? ' campo-error' : ''"
+                                               th:field="*{nombreUsuario}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorNombreUsuario"
+                                             th:errors="*{nombreUsuario}"
+                                             th:if="${#fields.hasErrors('nombreUsuario')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="password">Contraseña *</label>
+
+                                        <div class="position-relative">
+                                            <input aria-required="true"
+                                                   autocomplete="new-password"
+                                                   class="form-control pe-5"
+                                                   id="password"
+                                                   maxlength="100"
+                                                   placeholder="Entre 8 y 100 caracteres"
+                                                   th:attr="aria-describedby=${#fields.hasErrors('password')} ? 'errorPassword' : null,
+                                                        aria-invalid=${#fields.hasErrors('password')}"
+                                                   th:classappend="${#fields.hasErrors('password')} ? ' campo-error' : ''"
+                                                   th:field="*{password}"
+                                                   type="password">
+
+                                            <button aria-label="Mostrar contraseña"
+                                                    aria-pressed="false"
+                                                    class="btn btn-link position-absolute top-0 end-0 text-decoration-none texto-suave boton-mostrar-password"
+                                                    data-toggle-password="password"
+                                                    type="button">
+                                                <span data-icono-oculto>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ocultar(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                                <span class="d-none" data-icono-visible>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                            </button>
+                                        </div>
+
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorPassword"
+                                             th:errors="*{password}"
+                                             th:if="${#fields.hasErrors('password')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="repetirPassword">Repetir contraseña *</label>
+                                        <div class="position-relative">
+                                            <input aria-required="true"
+                                                   autocomplete="new-password"
+                                                   class="form-control pe-5"
+                                                   id="repetirPassword"
+                                                   maxlength="100"
+                                                   placeholder="Repite la contraseña"
+                                                   type="password">
+                                            <button aria-label="Mostrar repetir contraseña"
+                                                    aria-pressed="false"
+                                                    class="btn btn-link position-absolute top-0 end-0 d-flex align-items-center text-decoration-none texto-suave pe-3 boton-mostrar-password"
+                                                    data-toggle-password="repetirPassword"
+                                                    type="button">
+                                                <span data-icono-oculto>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ocultar(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                                <span class="d-none" data-icono-visible>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                            </button>
+                                        </div>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1 d-none"
+                                             id="errorRepetirPassword"></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="form-check form-switch pt-1">
+                                            <input class="form-check-input"
+                                                   id="activo"
+                                                   th:field="*{activo}"
+                                                   type="checkbox">
+                                            <label class="form-check-label fw-semibold color-texto"
+                                                   for="activo">
+                                                Usuario activo
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-xl-5 col-xxl-4 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: roles(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Roles *</h2>
+                                </div>
+
+                                <div class="d-flex flex-column gap-2 small">
+                                    <div class="form-check"
+                                         th:each="rol : ${rolesDisponibles}">
+                                        <input class="form-check-input"
+                                               th:field="*{rolIds}"
+                                               th:id="${'rol_' + rol.id}"
+                                               th:value="${rol.id}"
+                                               type="checkbox">
+                                        <label class="form-check-label color-texto"
+                                               th:for="${'rol_' + rol.id}"
+                                               th:text="${rol.nombre}"></label>
+                                    </div>
+                                    <div aria-live="polite"
+                                         class="mensaje-error-campo"
+                                         id="errorRolIds"
+                                         th:errors="*{rolIds}"
+                                         th:if="${#fields.hasErrors('rolIds')}"></div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <section aria-label="Persona vinculada"
+                             class="row g-4 mb-4">
+                        <div class="col-12">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm">
+
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                                    <div class="d-flex align-items-center gap-2 fw-bold titulo-tarjeta">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: persona_vinculada(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                        <h2 class="h6 fw-bold mb-0">Crear y vincular persona</h2>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-0">
+                                        <input aria-label="Crear y vincular persona al usuario"
+                                               class="form-check-input"
+                                               id="crearPersona"
+                                               th:field="*{crearPersona}"
+                                               type="checkbox">
+                                    </div>
+                                </div>
+
+                                <p class="small texto-suave mb-3">
+                                    Déjalo desactivado para usuarios sin persona asociada (por ejemplo, cuentas de
+                                    administración). Si lo activas, se creará la persona vinculada de forma única e
+                                    irreversible.
+                                </p>
+
+                                <div class="row g-3 small"
+                                     id="camposPersona"
+                                     th:classappend="${!usuarioDto.crearPersona} ? ' d-none' : ''">
+
+                                    <div class="col-12 col-lg-4">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="nombre">Nombre *</label>
+                                        <input class="form-control"
+                                               id="nombre"
+                                               maxlength="100"
+                                               placeholder="Ej. Ana"
+                                               th:attr="aria-describedby=${#fields.hasErrors('nombre')} ? 'errorNombre' : null,
+                                                   aria-invalid=${#fields.hasErrors('nombre')}"
+                                               th:classappend="${#fields.hasErrors('nombre')} ? ' campo-error' : ''"
+                                               th:field="*{nombre}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorNombre"
+                                             th:errors="*{nombre}"
+                                             th:if="${#fields.hasErrors('nombre')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-lg-4">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="apellido1">Primer apellido *</label>
+                                        <input class="form-control"
+                                               id="apellido1"
+                                               maxlength="100"
+                                               placeholder="Ej. García"
+                                               th:attr="aria-describedby=${#fields.hasErrors('apellido1')} ? 'errorApellido1' : null,
+                                                    aria-invalid=${#fields.hasErrors('apellido1')}"
+                                               th:classappend="${#fields.hasErrors('apellido1')} ? ' campo-error' : ''"
+                                               th:field="*{apellido1}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorApellido1"
+                                             th:errors="*{apellido1}"
+                                             th:if="${#fields.hasErrors('apellido1')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-lg-4">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="apellido2">Segundo apellido</label>
+                                        <input class="form-control"
+                                               id="apellido2"
+                                               maxlength="100"
+                                               placeholder="Opcional"
+                                               th:field="*{apellido2}"
+                                               type="text">
+                                    </div>
+
+                                    <div class="col-12 col-lg-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="email">Correo electrónico *</label>
+                                        <input class="form-control"
+                                               id="email"
+                                               maxlength="255"
+                                               placeholder="Ej. ana.garcia@ejemplo.es"
+                                               th:attr="aria-describedby=${#fields.hasErrors('email')} ? 'errorEmail' : null,
+                                                    aria-invalid=${#fields.hasErrors('email')}"
+                                               th:classappend="${#fields.hasErrors('email')} ? ' campo-error' : ''"
+                                               th:field="*{email}"
+                                               type="email">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorEmail"
+                                             th:errors="*{email}"
+                                             th:if="${#fields.hasErrors('email')}"></div>
+                                    </div>
+
+                                    <div class="col-5 col-sm-4 col-lg-2">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="prefijoPais">Prefijo</label>
+                                        <div class="input-group">
+                                            <span aria-hidden="true"
+                                                  class="input-group-text">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: agregar(clase='icono-svg icono-micro', color='currentColor')}"></th:block>
+                                            </span>
+                                            <input class="form-control"
+                                                   id="prefijoPais"
+                                                   inputmode="numeric"
+                                                   maxlength="4"
+                                                   placeholder="34"
+                                                   th:attr="aria-describedby=${#fields.hasErrors('prefijoPais')} ? 'errorPrefijoPais' : null,
+                                                        aria-invalid=${#fields.hasErrors('prefijoPais')}"
+                                                   th:classappend="${#fields.hasErrors('prefijoPais')} ? ' campo-error' : ''"
+                                                   th:field="*{prefijoPais}"
+                                                   type="text">
+                                        </div>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorPrefijoPais"
+                                             th:errors="*{prefijoPais}"
+                                             th:if="${#fields.hasErrors('prefijoPais')}"></div>
+                                    </div>
+
+                                    <div class="col-7 col-sm-8 col-lg-4">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="telefono">Teléfono</label>
+                                        <input class="form-control"
+                                               id="telefono"
+                                               maxlength="15"
+                                               placeholder="Ej. 600123456"
+                                               th:attr="aria-describedby=${#fields.hasErrors('telefono')} ? 'errorTelefono' : null,
+                                                    aria-invalid=${#fields.hasErrors('telefono')}"
+                                               th:classappend="${#fields.hasErrors('telefono')} ? ' campo-error' : ''"
+                                               th:field="*{telefono}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorTelefono"
+                                             th:errors="*{telefono}"
+                                             th:if="${#fields.hasErrors('telefono')}"></div>
+                                    </div>
+
+                                    <div class="col-12 pt-1">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input"
+                                                   id="consentimientoRgpd"
+                                                   th:field="*{consentimientoRgpd}"
+                                                   type="checkbox">
+                                            <label class="form-check-label color-texto"
+                                                   for="consentimientoRgpd">
+                                                Consentimiento RGPD registrado
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="row g-2 justify-content-center justify-content-xl-end  pt-2">
+                        <div class="col-6 col-sm-auto">
+                            <a class="btn color-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+                               th:href="@{/usuario/}">
+                                <span>Cancelar</span>
+                            </a>
+                        </div>
+
+                        <div class="col-6 col-sm-auto">
+                            <button aria-label="Guardar usuario"
+                                    class="btn color-acento py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                    form="formularioNuevoUsuario"
+                                    type="submit">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: guardar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                <span>Guardar usuario</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+
+            </main>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/validacion-campos-comunes.js}"></script>
+<script th:src="@{/js/validacion-formulario-usuario.js}"></script>
+</body>
+</html>

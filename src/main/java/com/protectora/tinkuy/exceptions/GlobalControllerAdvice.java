@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.nio.file.AccessDeniedException;
 
 @Slf4j
 @ControllerAdvice
@@ -18,6 +21,15 @@ public class GlobalControllerAdvice {
 
         log.warn("Recurso no encontrado: {}", ex.getMessage());
         model.addAttribute("error", ex.getMessage());
+        return "error/404";
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String manejarRecursoEstaticoNoEncontrado(NoResourceFoundException ex, Model model) {
+        
+        log.warn("Recurso estático no encontrado: {}", ex.getResourcePath());
+        model.addAttribute("error", "Recurso no encontrado.");
         return "error/404";
     }
 
@@ -54,5 +66,13 @@ public class GlobalControllerAdvice {
         log.error("Error interno no controlado", ex);
         model.addAttribute("error", "Ha ocurrido un error interno en el servidor.");
         return "error/500";
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String manejarAccesoDenegado(AccessDeniedException ex, Model model) {
+        log.warn("Acceso denegado: {}", ex.getMessage());
+        model.addAttribute("error", "No tienes permisos para acceder a este recurso.");
+        return "error/403";
     }
 }

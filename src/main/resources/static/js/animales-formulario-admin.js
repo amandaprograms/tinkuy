@@ -1,5 +1,37 @@
 document.addEventListener("DOMContentLoaded", function () {
 
+    function sincronizarEstadoTarjetaDesactivada(tarjeta, excluirIds) {
+        if (tarjeta === null) {
+            return;
+        }
+
+        let excluidos = excluirIds || [];
+        let estaDesactivada = tarjeta.classList.contains("tarjeta-desactivada");
+        let controles = tarjeta.querySelectorAll("input, select, textarea, button");
+
+        for (let i = 0; i < controles.length; i++) {
+            let control = controles[i];
+
+            if (excluidos.indexOf(control.id) !== -1) {
+                continue;
+            }
+
+            if (estaDesactivada) {
+                if (control.dataset.deshabilitadoPrevio === undefined) {
+                    control.dataset.deshabilitadoPrevio = control.disabled ? "true" : "false";
+                }
+                control.disabled = true;
+            } else {
+                if (control.dataset.deshabilitadoPrevio !== undefined) {
+                    control.disabled = control.dataset.deshabilitadoPrevio === "true";
+                    delete control.dataset.deshabilitadoPrevio;
+                } else {
+                    control.disabled = false;
+                }
+            }
+        }
+    }
+
     let especieSelect = document.getElementById("especie");
     let razaSelect = document.getElementById("raza");
 
@@ -125,6 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let motivoUrgencia = document.getElementById("motivoUrgencia");
     let detalleUrgencia = document.getElementById("detalleUrgencia");
     let tarjetaUrgencia = document.getElementById("tarjetaUrgencia");
+    let fallecido = document.getElementById("fallecido");
 
     let urgenteInicial = false;
     let motivoUrgenciaInicial = "";
@@ -145,22 +178,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function actualizarEstiloUrgencia() {
 
-        if (tarjetaUrgencia !== null) {
+        if (tarjetaUrgencia !== null && urgente !== null) {
 
             let tituloTarjetaUrgencia = tarjetaUrgencia.querySelector(".titulo-tarjeta");
 
             if (urgente.checked) {
                 tarjetaUrgencia.classList.add("tarjeta-urgente");
+                tarjetaUrgencia.classList.remove("tarjeta-desactivada");
 
                 if (tituloTarjetaUrgencia !== null) {
                     tituloTarjetaUrgencia.classList.add("titulo-tarjeta-urgente");
                 }
             } else {
                 tarjetaUrgencia.classList.remove("tarjeta-urgente");
+                tarjetaUrgencia.classList.add("tarjeta-desactivada");
 
                 if (tituloTarjetaUrgencia !== null) {
                     tituloTarjetaUrgencia.classList.remove("titulo-tarjeta-urgente");
                 }
+            }
+
+            sincronizarEstadoTarjetaDesactivada(tarjetaUrgencia, ["urgente"]);
+
+            if (urgente.checked) {
+                if (motivoUrgencia !== null) {
+                    motivoUrgencia.disabled = false;
+                }
+                if (detalleUrgencia !== null) {
+                    detalleUrgencia.disabled = false;
+                }
+            } else {
+                if (motivoUrgencia !== null) {
+                    motivoUrgencia.disabled = true;
+                }
+                if (detalleUrgencia !== null) {
+                    detalleUrgencia.disabled = true;
+                }
+            }
+
+            if (fallecido !== null && fallecido.checked) {
+                urgente.disabled = true;
+            } else {
+                urgente.disabled = false;
             }
         }
     }
@@ -224,7 +283,6 @@ document.addEventListener("DOMContentLoaded", function () {
         actualizarFechaNacimientoEstimada();
     }
 
-    let fallecido = document.getElementById("fallecido");
     let camposFallecimiento = document.getElementById("camposFallecimiento");
     let fechaFallecimiento = document.getElementById("fechaFallecimiento");
     let fechaFallecimientoEstimada = document.getElementById("fechaFallecimientoEstimada");

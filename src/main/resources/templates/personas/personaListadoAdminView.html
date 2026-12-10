@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Gestión de personas', ~{fragments/accionesCabecera :: listadoAdmin('', '')}, true)}"></header>
+
+                <section aria-label="Estadísticas generales de personas"
+                         class="row mb-3 g-3"
+                         id="seccionEstadisticas">
+                    <div class="col-6 col-xl-3">
+                        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-sm-start h-100 p-2 p-sm-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm">
+                            <div class="d-flex align-items-center p-2 texto-muy-suave">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: personas_adoptantes(clase='icono-tarjeta')}"></th:block>
+                            </div>
+                            <div class="d-flex flex-column ms-0 ms-sm-3 text-center text-sm-start">
+                                <div class="fw-bold h4 mb-0"
+                                     th:text="${estadisticas.totalAdoptantes}">0
+                                </div>
+                                <div class="small texto-suave">Antiguos adoptantes</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-sm-start h-100 p-2 p-sm-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm">
+                            <div class="d-flex align-items-center p-2 texto-muy-suave">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: personas_adoptantes_activos(clase='icono-tarjeta')}"></th:block>
+                            </div>
+                            <div class="d-flex flex-column ms-0 ms-sm-3 text-center text-sm-start">
+                                <div class="fw-bold h4 mb-0"
+                                     th:text="${estadisticas.totalAdoptantesActivos}">0
+                                </div>
+                                <div class="small texto-suave">Adoptantes activos</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-sm-start h-100 p-2 p-sm-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm">
+                            <div class="d-flex align-items-center p-2 texto-muy-suave">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: personas_acogida(clase='icono-tarjeta')}"></th:block>
+                            </div>
+                            <div class="d-flex flex-column ms-0 ms-sm-3 text-center text-sm-start">
+                                <div class="fw-bold h4 mb-0"
+                                     th:text="${estadisticas.totalAcogida}">0
+                                </div>
+                                <div class="small texto-suave">Antiguos acogedores</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-3">
+                        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-center justify-content-sm-start h-100 p-2 p-sm-3 rounded-4 borde-controles-form tarjeta-estandar shadow-sm">
+                            <div class="d-flex align-items-center p-2 texto-muy-suave">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: personas_acogida_activos(clase='icono-tarjeta')}"></th:block>
+                            </div>
+                            <div class="d-flex flex-column ms-0 ms-sm-3 text-center text-sm-start">
+                                <div class="fw-bold h4 mb-0"
+                                     th:text="${estadisticas.totalAcogidaActivos}">0
+                                </div>
+                                <div class="small texto-suave">Acogedores activos</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section aria-label="Filtros de personas"
+                         class="mt-3 p-3 rounded shadow-sm border listado-persona-admin"
+                         id="seccionFiltrosPersonas">
+                    <form class="mb-0"
+                          method="get"
+                          th:action="@{/persona/filtros}"
+                          th:object="${personaFiltroDto}">
+                        <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2">
+                            <div class="buscador-filtros-admin">
+                                <div class="input-group borde-controles-form rounded shadow-sm">
+                                    <span class="input-group-text border-0">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: buscar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                    </span>
+                                    <input aria-label="Buscar personas"
+                                           class="form-control border-0 shadow-none"
+                                           id="buscadorExterno"
+                                           placeholder="Buscar..."
+                                           type="search">
+                                </div>
+                            </div>
+
+                            <div class="d-inline-flex align-items-center gap-2 justify-content-center justify-content-sm-end pt-2 pt-sm-0">
+                                <button aria-pressed="false"
+                                        class="btn color-claro px-3 py-2 d-inline-flex align-items-center justify-content-center"
+                                        id="btnPersistirFiltros"
+                                        title="Guardar filtros entre visitas"
+                                        type="button">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: pin(clase='icono-svg icono-boton-texto-mini me-2', color='var(--color-acento)')}"></th:block>
+                                    <span>Guardar</span>
+                                </button>
+
+                                <button aria-controls="panelFiltros"
+                                        aria-expanded="true"
+                                        class="btn color-claro d-inline-flex align-items-center justify-content-center"
+                                        id="btnToggleFiltros"
+                                        type="button">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: filtros(clase='icono-svg icono-boton-texto me-2', color='currentColor')}"></th:block>
+                                    <span>Filtros</span>
+                                    <span class="d-inline-flex align-items-center justify-content-center lh-1 ms-1 me-2"
+                                          id="iconoFiltros">
+                                        <span class="d-inline-flex align-items-center justify-content-center lh-1"
+                                              id="iconoFiltrosDesplegar">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: desplegar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                        </span>
+                                        <span class="d-inline-flex align-items-center justify-content-center lh-1 d-none"
+                                              id="iconoFiltrosPlegar">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: plegar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                        </span>
+                                    </span>
+                                    <span class="contador-filtros d-none ms-1"
+                                          id="contadorFiltros">0</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-none filtros-ocultos-init" id="panelFiltros">
+                            <div class="pt-3 mt-3 mb-0 border-top">
+                                <div class="row g-2 align-items-end">
+
+                                    <div class="col-6 col-sm-6 col-lg-3">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="vinculacion">Función</label>
+                                        <select class="form-select" id="vinculacion" name="vinculacion">
+                                            <option th:selected="${personaFiltroDto == null or #strings.isEmpty(personaFiltroDto.vinculacion)}"
+                                                    value="">
+                                                Todas
+                                            </option>
+                                            <option th:selected="${personaFiltroDto != null and #strings.equalsIgnoreCase(personaFiltroDto.vinculacion, 'ADOPTANTE')}"
+                                                    value="ADOPTANTE">
+                                                Antiguo adoptante
+                                            </option>
+                                            <option th:selected="${personaFiltroDto != null and #strings.equalsIgnoreCase(personaFiltroDto.vinculacion, 'ADOPTANTE_ACTIVO')}"
+                                                    value="ADOPTANTE_ACTIVO">
+                                                Adoptante activo
+                                            </option>
+                                            <option th:selected="${personaFiltroDto != null and #strings.equalsIgnoreCase(personaFiltroDto.vinculacion, 'ACOGIDA')}"
+                                                    value="ACOGIDA">
+                                                Antiguo acogedor
+                                            </option>
+                                            <option th:selected="${personaFiltroDto != null and #strings.equalsIgnoreCase(personaFiltroDto.vinculacion, 'ACOGIDA_ACTIVO')}"
+                                                    value="ACOGIDA_ACTIVO">
+                                                Acogedor activo
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-6 col-sm-6 col-lg-3">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="consentimientoRgpd">RGPD</label>
+                                        <select class="form-select filtros" id="consentimientoRgpd"
+                                                th:field="*{consentimientoRgpd}">
+                                            <option value="">Todos</option>
+                                            <option value="true">Con consentimiento</option>
+                                            <option value="false">Sin consentimiento</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-6 col-sm-6 col-lg-3">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="estado">Estado</label>
+                                        <select class="form-select filtros" id="estado" th:field="*{estado}">
+                                            <option value="">Todos</option>
+                                            <option value="VIGENTE">Vigente</option>
+                                            <option value="DADO_DE_BAJA">Dado de baja</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-6 col-lg-3">
+                                        <div class="d-flex justify-content-center justify-content-lg-end gap-2 pt-2 pt-lg-0">
+                                            <button aria-label="Filtrar"
+                                                    class="btn color-acento px-3 pb-2 d-inline-flex align-items-center justify-content-center"
+                                                    title="Filtrar"
+                                                    type="submit">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: filtrar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                            </button>
+                                            <a aria-label="Limpiar filtros"
+                                               class="btn color-claro px-3 pb-2 d-inline-flex align-items-center justify-content-center"
+                                               id="enlaceReiniciarFiltros"
+                                               th:href="@{/persona/}"
+                                               title="Limpiar filtros">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: limpiar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <section aria-label="Listado de personas" class="mt-3" id="tablaAdmin">
+                    <div class="cargando-tabla contenedor-indicador-tabla">
+                        <div class="indicador-carga-tabla" role="status">
+                            <div aria-hidden="true" class="spinner-border spinner-border-sm"></div>
+                            <span>Cargando listado...</span>
+                        </div>
+                        <table class="table align-middle text-center" id="tablaPersonasAdmin">
+                            <thead>
+                            <tr class="text-nowrap text-center">
+                                <th scope="col"></th>
+                                <th class="text-start" scope="col">Nombre</th>
+                                <th class="text-start" scope="col">Apellidos</th>
+                                <th class="text-start" scope="col">E-mail</th>
+                                <th scope="col">Teléfono</th>
+                                <th scope="col">Documento</th>
+                                <th scope="col">RGPD</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Función</th>
+                                <th scope="col"></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:classappend="${per.dadoDeBaja} ? 'fila-suave' : ''"
+                                th:each="per : ${personasTablaDto}">
+                                <td class="text-center">
+                                    <a class="d-inline-flex align-items-center justify-content-center h-100 w-100 text-decoration-none"
+                                       th:href="@{/persona/{id}(id=${per.id})}"
+                                       th:title="'Ver ficha de ' + ${per.nombreCompleto}">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: personas_menu(clase='icono-svg icono-tabla-maxi', color='var(--color-gris)')}"></th:block>
+                                    </a>
+                                </td>
+                                <td class="text-start"
+                                    th:text="${per.nombre}"
+                                    th:title="${per.nombre}"></td>
+                                <td class="text-start">
+                                    <span th:if="${!#strings.isEmpty(per.apellidos)}"
+                                          th:text="${per.apellidos}"
+                                          th:title="${per.apellidos}"></span>
+                                    <span class="d-block w-100 text-center texto-suave"
+                                          th:if="${#strings.isEmpty(per.apellidos)}">-</span>
+                                </td>
+                                <td class="text-start">
+                                    <span th:if="${!#strings.isEmpty(per.email)}"
+                                          th:text="${per.email}"
+                                          th:title="${per.email}"></span>
+                                    <span class="texto-suave" th:if="${#strings.isEmpty(per.email)}">-</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <span th:if="${!#strings.isEmpty(per.telefonoFormateado)}"
+                                          th:text="${per.telefonoFormateado}"
+                                          th:title="${per.telefonoFormateado}"></span>
+                                    <span class="texto-suave"
+                                          th:if="${#strings.isEmpty(per.telefonoFormateado)}">-</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-neutro"
+                                          th:if="${!#strings.isEmpty(per.documentoIdentidad)}"
+                                          th:text="${per.documentoIdentidad}"
+                                          th:title="${per.documentoIdentidad}"></span>
+                                    <span class="texto-suave"
+                                          th:if="${#strings.isEmpty(per.documentoIdentidad)}">-</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-verde" th:if="${per.tieneConsentimientoRgpd}">Sí</span>
+                                    <span class="badge badge-neutro"
+                                          th:unless="${per.tieneConsentimientoRgpd}">No</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-neutro" th:if="${per.dadoDeBaja}">Dado de baja</span>
+                                    <span class="badge badge-verde" th:unless="${per.dadoDeBaja}">Vigente</span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <th:block th:replace="~{fragments/badgesEstilo :: funcionPersona(
+                                        ${per.adoptante},
+                                        ${per.adoptanteActivo},
+                                        ${per.personaAcogida},
+                                        ${per.personaAcogidaActiva}
+                                    )}"></th:block>
+                                </td>
+                                <td class="text-nowrap">
+                                    <div class="d-inline-flex align-items-center justify-content-center gap-1">
+                                        <a class="btn btn-sm botones-accion border-0 d-inline-flex align-items-center justify-content-center p-2 lh-1"
+                                           th:aria-label="'Ver ficha de ' + ${per.nombreCompleto}"
+                                           th:href="@{/persona/{id}(id=${per.id})}"
+                                           th:title="'Ver ficha de ' + ${per.nombreCompleto}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-tabla opacity-75', color='var(--color-gris-oscuro)')}"></th:block>
+                                        </a>
+                                        <a class="btn btn-sm botones-accion border-0 d-inline-flex align-items-center justify-content-center p-2 lh-1"
+                                           th:aria-label="'Editar ' + ${per.nombreCompleto}"
+                                           th:href="@{/persona/{id}/editar(id=${per.id})}"
+                                           th:title="'Editar ' + ${per.nombreCompleto}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-tabla opacity-75', color='var(--color-gris-oscuro)')}"></th:block>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/datatable :: datatable}"></th:block>
+<script th:src="@{/js/personas-listado-admin.js}"></script>
+<script th:src="@{/js/filtros-contador-admin.js}"></script>
+<script th:src="@{/js/filtros-preferencias-listado.js}"></script>
+<script th:src="@{/js/filtros-activos.js}"></script>
+</body>
+</html>

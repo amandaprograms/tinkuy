@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha de usuario', ~{fragments/accionesCabecera :: detalleAdmin(${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : '/usuario/'}, '/usuario/' + ${usuario.id} + '/editar', 'Editar usuario')}, true)}"></header>
+
+                <div aria-live="polite"
+                     class="alerta-problema mb-3"
+                     role="alert"
+                     th:if="${mensajeError != null}">
+                    <p class="my-auto" th:text="${mensajeError}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-correcto mb-3"
+                     role="status"
+                     th:if="${mensajeExito != null}">
+                    <p class="my-auto" th:text="${mensajeExito}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="p-3 p-md-4 rounded-4 borde-controles-form tarjeta-urgente shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
+                     role="status"
+                     th:if="${personaCreadaId != null}">
+                    <div class="small texto-acento">
+                        <div class="fw-bold mb-1">
+                            Persona vinculada creada
+                            <span th:if="${personaCreadaNombre != null}"
+                                  th:text="'(' + ${personaCreadaNombre} + ')'"></span>
+                        </div>
+                        <div>
+                            Si esta persona va a tramitar una adopción, puedes completar ahora sus datos legales en su
+                            ficha.
+                        </div>
+                    </div>
+
+                    <a class="btn btn color-acento-oscuro d-inline-flex align-items-center gap-1 text-nowrap"
+                       th:href="@{/admin/personas/{id}(id=${personaCreadaId}, seccion='datos-legales')}">
+                        <th:block
+                                th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-mini', color='var(color-acento)')}"></th:block>
+                        <span>Completar datos legales</span>
+                    </a>
+                </div>
+
+                <section aria-label="Detalle del usuario"
+                         class="row g-4 mb-4 align-items-stretch" role="region">
+
+                    <div class="col-12 col-xl-6 col-xxl-4 d-flex flex-column">
+                        <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: informacion(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                <h2 class="h6 fw-bold mb-0">Datos generales</h2>
+                            </div>
+
+                            <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                <li class="row align-items-center g-0 py-1">
+                                    <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: usuarios_menu(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Usuario
+                                    </span>
+                                    <span class="col-7 fw-semibold color-texto text-start"
+                                          th:text="${!#strings.isEmpty(usuario.nombreUsuario) ? usuario.nombreUsuario : '-'}">-</span>
+                                </li>
+                                <li class="row align-items-center g-0 py-1">
+                                    <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: estado(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Estado
+                                    </span>
+                                    <span class="col-7 text-start">
+                                        <span class="badge badge-resaltado-fuerte"
+                                              th:if="${usuario.dadoDeBaja}">Dado de baja</span>
+                                        <span class="badge badge-verde" th:unless="${usuario.dadoDeBaja}">Vigente</span>
+                                    </span>
+                                </li>
+                                <li class="row align-items-center g-0 py-1">
+                                    <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: estado(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Situación
+                                    </span>
+                                    <span class="col-7 text-start">
+                                        <span class="badge"
+                                              th:classappend="${usuario.activo} ? 'badge-verde' : 'badge-neutro'"
+                                              th:text="${usuario.activo} ? 'Cuenta activa' : 'Cuenta inactiva'">Cuenta activa</span>
+                                    </span>
+                                </li>
+                                <li class="row align-items-start g-0 py-1">
+                                    <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: roles(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Roles
+                                    </span>
+                                    <span class="col-7 d-flex flex-wrap gap-2 text-start">
+                                        <span class="badge badge-principal"
+                                              th:each="rol : ${usuario.roles}"
+                                              th:text="${rol}">ROL</span>
+                                        <span class="texto-suave small fst-italic"
+                                              th:if="${usuario.roles == null or #lists.isEmpty(usuario.roles)}">
+                                            Sin roles asignados
+                                        </span>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xl-6 col-xxl-4 d-flex flex-column">
+                        <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                <div class="d-flex align-items-center gap-2">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: persona_vinculada(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Persona vinculada</h2>
+                                </div>
+                                <a class="btn btn-sm color-principal-suave d-inline-flex align-items-center gap-1"
+                                   th:href="@{/persona/{id}(id=${usuario.personaId})}"
+                                   th:if="${usuario.vinculadaPersona and usuario.personaId != null}">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                    <span>Ver ficha</span>
+                                </a>
+                            </div>
+
+                            <div th:if="${usuario.vinculadaPersona and usuario.personaId != null}">
+                                <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                    <li class="row align-items-center g-0 py-1">
+                                        <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: nombre_persona(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                            Nombre
+                                        </span>
+                                        <span class="col-7 fw-semibold color-texto text-start"
+                                              th:text="${!#strings.isEmpty(usuario.nombreCompletoPersona) ? usuario.nombreCompletoPersona : '-'}">-</span>
+                                    </li>
+                                    <li class="row align-items-center g-0 py-1">
+                                        <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: email_usuario(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                            E-mail
+                                        </span>
+                                        <span class="col-7 fw-semibold color-texto text-start"
+                                              th:text="${!#strings.isEmpty(usuario.emailPersona) ? usuario.emailPersona : '-'}">-</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="py-1 d-flex justify-content-center align-items-center h-100"
+                                 th:unless="${usuario.vinculadaPersona and usuario.personaId != null}">
+                                <p class="texto-suave small fst-italic">
+                                    No está vinculado a ninguna persona
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xxl-4 d-flex flex-column">
+                        <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: fechas_destacadas(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                <h2 class="h6 fw-bold">Fechas destacadas</h2>
+                            </div>
+
+                            <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                <li class="row align-items-center g-0 py-1">
+                                    <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: miembro_desde(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Miembro desde
+                                    </span>
+                                    <span class="col-6 fw-semibold color-texto text-start"
+                                          th:text="${usuario.fechaCreacion != null ? #temporals.format(usuario.fechaCreacion, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                </li>
+                                <li class="row align-items-center g-0 py-1">
+                                    <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: ultimo_acceso(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Último acceso
+                                    </span>
+                                    <span class="col-6 fw-semibold color-texto text-start"
+                                          th:text="${usuario.fechaUltimoAcceso != null ? #temporals.format(usuario.fechaUltimoAcceso, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                </li>
+                                <li class="row align-items-center g-0 py-1">
+                                    <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: ultima_actualizacion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Última actualización
+                                    </span>
+                                    <span class="col-6 fw-semibold color-texto text-start"
+                                          th:text="${usuario.fechaActualizacion != null ? #temporals.format(usuario.fechaActualizacion, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                </li>
+                                <li class="row align-items-center g-0 py-1">
+                                    <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: fecha_baja(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        Fecha de baja
+                                    </span>
+                                    <span class="col-6 fw-semibold color-texto text-start"
+                                          th:text="${usuario.fechaBaja != null ? #temporals.format(usuario.fechaBaja, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="row g-2 w-100 justify-content-center justify-content-xl-end pt-1">
+                    <div class="col-6 col-sm-auto">
+                        <form class="m-0 w-100"
+                              method="get"
+                              th:action="@{/usuario/{id}/password(id=${usuario.id})}">
+                            <button aria-label="Cambiar contraseña"
+                                    class="btn color-principal py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                    th:disabled="${usuario.dadoDeBaja}"
+                                    type="submit">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: cambiar_password(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                <span>Cambiar contraseña</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-6 col-sm-auto">
+                        <form class="m-0 w-100"
+                              id="formBajaUsuario"
+                              method="post"
+                              th:action="@{/usuario/{id}/baja(id=${usuario.id})}">
+                            <input th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}"
+                                   type="hidden">
+                            <button aria-label="Dar de baja al usuario"
+                                    class="btn color-acento-fuerte py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                    data-bs-target="#modalBajaUsuario"
+                                    data-bs-toggle="modal"
+                                    th:disabled="${usuario.dadoDeBaja}"
+                                    type="button">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                <span>Dar de baja</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div aria-hidden="true"
+                     aria-labelledby="modalBajaUsuarioTitulo"
+                     aria-modal="true"
+                     class="modal fade"
+                     id="modalBajaUsuario"
+                     tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title fs-5" id="modalBajaUsuarioTitulo">
+                                    Confirmar baja de usuario
+                                </h2>
+                                <button aria-label="Cerrar" class="btn-close"
+                                        data-bs-dismiss="modal" type="button"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <p class="mb-2">¿Estás seguro de que deseas dar de baja este usuario?</p>
+                                <p class="mb-0 texto-suave small">
+                                    Esta operación no se puede deshacer. Una vez guardado, el usuario quedará
+                                    inactivo y no podrás volver a darle de alta.
+                                </p>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button class="btn color-claro" data-bs-dismiss="modal" type="button">Cancelar</button>
+                                <button class="btn color-acento d-inline-flex align-items-center gap-2"
+                                        id="confirmarBajaUsuario" type="button">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                    <span>Confirmar baja</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/usuarios-formulario-admin.js}"></script>
+<script th:src="@{/js/volver-atras.js}"></script>
+</body>
+</html>

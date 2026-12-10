@@ -40,7 +40,7 @@ public class Usuario {
     @Column(name = "fecha_baja")
     private LocalDateTime fechaBaja;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "persona_id", unique = true, nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "persona_id", unique = true)
     private Persona persona;
 }

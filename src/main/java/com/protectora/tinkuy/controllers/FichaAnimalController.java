@@ -3,7 +3,6 @@ package com.protectora.tinkuy.controllers;
 import com.protectora.tinkuy.dto.*;
 import com.protectora.tinkuy.entities.*;
 import com.protectora.tinkuy.enumerations.*;
-import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
 import com.protectora.tinkuy.exceptions.ValidacionException;
 import com.protectora.tinkuy.mappers.AnimalMapper;
 import com.protectora.tinkuy.services.*;
@@ -36,6 +35,8 @@ public class FichaAnimalController {
     private static final String REDIRECT_LISTADO = "redirect:/animal/";
     private static final String VISTA_LISTADO_USER = RUTA_VISTA + "animalListadoUserView";
     private static final String VISTA_DETALLE_USER = RUTA_VISTA + "animalDetalleUserView";
+    private static final String SECCION_USUARIO = "inicio";
+    private static final String SECCION_ADMIN = "animales";
 
     private final FichaAnimalService fichaAnimalService;
     private final AnimalService animalService;
@@ -52,13 +53,7 @@ public class FichaAnimalController {
     private final DescargaRespuestaHelper descargaRespuestaHelper;
     private final SolicitudAnimalService solicitudAnimalService;
 
-    @ModelAttribute
-    public void cargarDatosComunes(Model model) {
-
-        model.addAttribute("seccionActiva", "animales");
-    }
-
-    @GetMapping(RUTA_USER)
+    @GetMapping({RUTA_USER, "/"})
     public String showListadoAnimalUser(Model model) {
 
         List<FichaAnimal> animalesDisponibles = fichaAnimalService.obtenerAnimalesDisponiblesParaAdopcion();
@@ -81,6 +76,7 @@ public class FichaAnimalController {
         List<ImagenAnimal> imagenesAnimal = animalService.obtenerImagenesPrincipalesPorAnimalIds(animalesIds);
         List<ListadoAnimalesUserDto> animalesDto = animalMapper.toListadoUserDtoList(fichas, imagenesAnimal);
 
+        model.addAttribute("seccionActiva", SECCION_USUARIO);
         model.addAttribute("animalesDto", animalesDto);
         model.addAttribute("animalesFiltroDto", filtrosDto);
         model.addAttribute("especies", especieService.obtenerTodos());
@@ -106,6 +102,7 @@ public class FichaAnimalController {
         List<ImagenAnimal> imagenes = imagenAnimalService.obtenerPorAnimalId(animalId);
         DetalleAnimalUserDto detalleDto = animalMapper.toDetalleUserDto(ficha, imagenes);
 
+        model.addAttribute("seccionActiva", SECCION_USUARIO);
         model.addAttribute("animal", detalleDto);
 
         return VISTA_DETALLE_USER;
@@ -169,6 +166,7 @@ public class FichaAnimalController {
             }
         }
 
+        model.addAttribute("seccionActiva", SECCION_ADMIN);
         model.addAttribute("ficha", detalleDto);
         model.addAttribute("situacionActual", situacionActual);
 
@@ -179,19 +177,13 @@ public class FichaAnimalController {
     public ResponseEntity<Resource> descargarDocumento(@PathVariable Long animalId, @PathVariable String tipo, @PathVariable Long documentoId) {
 
         String nombreArchivo = resolverNombreDocumento(animalId, tipo, documentoId);
-
-        if (nombreArchivo.isBlank()) {
-            throw new RecursoNoEncontradoException("El documento solicitado no existe.");
-        }
-
-        Resource recurso = archivosService.cargarDocumento(nombreArchivo);
-
-        return descargaRespuestaHelper.crearRespuestaDescarga(nombreArchivo, recurso);
+        return descargaRespuestaHelper.responderDescargaDocumento(nombreArchivo, archivosService);
     }
 
     @GetMapping(RUTA_ADMIN + "/nuevo")
     public String agregarFichaAnimal(Model model) {
 
+        model.addAttribute("seccionActiva", SECCION_ADMIN);
         model.addAttribute("animalCompletoDto", new AnimalCompletoDto());
         cargarDatosFormularioNuevo(model);
 
@@ -205,6 +197,7 @@ public class FichaAnimalController {
 
         if (bindingResult.hasErrors()) {
 
+            model.addAttribute("seccionActiva", SECCION_ADMIN);
             cargarDatosFormularioNuevo(model);
             vista = VISTA_NUEVO_EDITAR;
 
@@ -220,10 +213,12 @@ public class FichaAnimalController {
                     bindingResult.reject("animalCompletoDto", e.getMessage());
                 }
 
+                model.addAttribute("seccionActiva", SECCION_ADMIN);
                 cargarDatosFormularioNuevo(model);
                 vista = VISTA_NUEVO_EDITAR;
 
             } catch (IllegalArgumentException e) {
+                model.addAttribute("seccionActiva", SECCION_ADMIN);
                 bindingResult.reject("animalCompletoDto", e.getMessage());
                 cargarDatosFormularioNuevo(model);
                 vista = VISTA_NUEVO_EDITAR;
@@ -239,6 +234,7 @@ public class FichaAnimalController {
         FichaAnimal ficha = animalCompletoService.obtenerAnimalCompletoParaEditar(id);
         List<ImagenAnimal> imagenes = imagenAnimalService.obtenerPorAnimalId(id);
 
+        model.addAttribute("seccionActiva", SECCION_ADMIN);
         model.addAttribute("animalCompletoDto", animalMapper.toAnimalCompletoDto(ficha, imagenes));
         prepararContextoEdicion(id, ficha, model);
 
@@ -290,6 +286,7 @@ public class FichaAnimalController {
             animalCompletoDto.setImagenesExistentes(animalActualizado.getImagenesExistentes());
         }
 
+        model.addAttribute("seccionActiva", SECCION_ADMIN);
         prepararContextoEdicion(id, ficha, model);
 
         return VISTA_NUEVO_EDITAR;
@@ -305,6 +302,7 @@ public class FichaAnimalController {
 
     private String renderizarListado(Model model, List<FichaAnimal> animalesConFicha, FiltrosAnimalesAdminDto filtrosDto) {
 
+        model.addAttribute("seccionActiva", SECCION_ADMIN);
         cargarDatosFiltros(model);
         cargarAnimalesConFichaConImagenEnTabla(model, animalesConFicha, filtrosDto);
         cargarEstadisticas(model);

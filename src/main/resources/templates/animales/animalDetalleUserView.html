@@ -13,8 +13,10 @@
                 <div class="container-xxl px-0">
                     <div th:replace="~{fragments/cabeceraPagina :: cabecera('Conóceme', ~{:: .accion-volver-usuario}, false)}">
                         <div class="accion-volver-usuario">
-                            <a class="btn color-suave rounded-3 d-inline-flex align-items-center gap-2"
-                               th:href="@{/animales}">
+                            <a class="btn color-claro rounded-3 d-inline-flex align-items-center gap-2"
+                               id="btnVolver"
+                               th:attr="data-fallback=${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : '/animales'}"
+                               th:href="@{${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : '/animales'}}">
                                 <th:block
                                         th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
                                 Volver
@@ -33,7 +35,7 @@
                                         <div class="d-flex align-items-center gap-2">
                                             <th:block
                                                     th:replace="~{fragments/iconos :: alerta_urgente(clase='icono-svg texto-acento flex-shrink-0', color='currentColor')}"></th:block>
-                                            <h5 class="fw-bold mb-0">Ayuda urgente</h5>
+                                            <h2 class="h5 fw-bold mb-0">Ayuda urgente</h2>
                                         </div>
                                         <span class="badge badge-urgente-motivo rounded-pill px-3 py-2 flex-shrink-0"
                                               th:if="${animal.motivoUrgencia != null and !#strings.isEmpty(animal.motivoUrgencia)}"
@@ -379,5 +381,6 @@
     </div>
 </div>
 <script th:src="@{/js/visor-galeria-user.js}"></script>
+<script th:src="@{/js/volver-atras.js}"></script>
 </body>
 </html>

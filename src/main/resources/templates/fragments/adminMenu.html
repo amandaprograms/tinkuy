@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:th="http://www.thymeleaf.org">
 <body>
 
 <div th:fragment="movil">
@@ -45,54 +47,72 @@
                 <span>Inicio</span>
             </a>
         </li>
-        <li class="nav-item rounded fondo-item-menu"
-            th:classappend="${seccionActiva == 'animales'} ? 'fondo-selec-item-menu' : ''">
-            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/animal/}">
-                <th:block
-                        th:replace="~{fragments/iconos :: animales_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
-                <span>Animales</span>
-            </a>
-        </li>
-        <li class="nav-item rounded fondo-item-menu"
-            th:classappend="${seccionActiva == 'solicitudes'} ? 'fondo-selec-item-menu' : ''">
-            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/solicitudes/}">
-                <th:block
-                        th:replace="~{fragments/iconos :: solicitudes_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
-                <span>Solicitudes</span>
-            </a>
-        </li>
-        <li class="nav-item rounded fondo-item-menu"
-            th:classappend="${seccionActiva == 'personas'} ? 'fondo-selec-item-menu' : ''">
-            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/personas/}">
-                <th:block
-                        th:replace="~{fragments/iconos :: personas_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
-                <span>Personas</span>
-            </a>
-        </li>
-        <li class="nav-item rounded fondo-item-menu"
-            th:classappend="${seccionActiva == 'usuarios'} ? 'fondo-selec-item-menu' : ''">
-            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/usuarios/}">
-                <th:block
-                        th:replace="~{fragments/iconos :: usuarios_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
-                <span>Usuarios</span>
-            </a>
-        </li>
-        <li class="nav-item rounded fondo-item-menu"
-            th:classappend="${seccionActiva == 'anuncios'} ? 'fondo-selec-item-menu' : ''">
-            <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/anuncios/}">
-                <th:block
-                        th:replace="~{fragments/iconos :: anuncios_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
-                <span>Anuncios</span>
-            </a>
-        </li>
+
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <li class="nav-item rounded fondo-item-menu"
+                th:classappend="${seccionActiva == 'animales'} ? 'fondo-selec-item-menu' : ''">
+                <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/animal/}">
+                    <th:block
+                            th:replace="~{fragments/iconos :: animales_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
+                    <span>Animales</span>
+                </a>
+            </li>
+            <li class="nav-item rounded fondo-item-menu"
+                th:classappend="${seccionActiva == 'solicitudes'} ? 'fondo-selec-item-menu' : ''">
+                <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/solicitudes/}">
+                    <th:block
+                            th:replace="~{fragments/iconos :: solicitudes_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
+                    <span>Solicitudes</span>
+                </a>
+            </li>
+            <li class="nav-item rounded fondo-item-menu"
+                th:classappend="${seccionActiva == 'personas'} ? 'fondo-selec-item-menu' : ''">
+                <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/persona/}">
+                    <th:block
+                            th:replace="~{fragments/iconos :: personas_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
+                    <span>Personas</span>
+                </a>
+            </li>
+            <li class="nav-item rounded fondo-item-menu"
+                th:classappend="${seccionActiva == 'usuarios'} ? 'fondo-selec-item-menu' : ''">
+                <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/usuario/}">
+                    <th:block
+                            th:replace="~{fragments/iconos :: usuarios_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
+                    <span>Usuarios</span>
+                </a>
+            </li>
+        </th:block>
     </ul>
 
     <hr class="linea-degradado my-3">
 
-    <div class="d-flex align-items-center gap-2 mt-auto pt-2">
-        <img alt="" aria-hidden="true" class="rounded-circle borde-principal-oscuro"
-             height="40" th:src="@{/images/logotipo_imagen.svg}" width="40">
-        <span class="text-truncate">Usuario</span>
+    <div class="mt-auto pt-1" sec:authorize="isAuthenticated()">
+        <div class="d-flex align-items-center justify-content-between gap-2 px-2 py-1 mb-1">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <th:block
+                        th:replace="~{fragments/iconos :: usuarios_menu(clase='icono-svg icono-menu', color='var(--color-principal)')}"></th:block>
+                <span class="text-truncate fw-semibold small texto-color-principal-oscuro"
+                      sec:authentication="name">Usuario</span>
+            </div>
+
+            <form class="m-0 flex-shrink-0" method="post" th:action="@{/logout}">
+                <button aria-label="Cerrar sesión"
+                        class="btn btn-sm botones-accion border-0 d-inline-flex align-items-center justify-content-center p-2"
+                        title="Cerrar sesión"
+                        type="submit">
+                    <th:block
+                            th:replace="~{fragments/iconos :: cerrar_sesion(clase='icono-svg icono-mini', color='var(--color-gris-oscuro)')}"></th:block>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-auto pt-1" sec:authorize="!isAuthenticated()">
+        <a class="nav-link d-flex align-items-center p-2 gap-2" th:href="@{/login}">
+            <th:block
+                    th:replace="~{fragments/iconos :: personas_menu(clase='icono-svg icono-menu', color='currentColor')}"></th:block>
+            <span>Iniciar sesión</span>
+        </a>
     </div>
 </div>
 

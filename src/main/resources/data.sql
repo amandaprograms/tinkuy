@@ -5,13 +5,18 @@
 
 
 -- ============================================================
--- 1. CATALOGOS
+-- 1. CATALOGOS (INICIALIZACION IDEMPOTENTE)
 -- ============================================================
 
 INSERT INTO pais (id, codigo_pais, nombre)
-VALUES (1, 'ES', 'España'),
-       (2, 'PT', 'Portugal'),
-       (3, 'FR', 'Francia');
+SELECT v.id, v.codigo_pais, v.nombre
+FROM (VALUES (1, 'ES', 'España'),
+             (2, 'PT', 'Portugal'),
+             (3, 'FR', 'Francia')) AS v(id, codigo_pais, nombre)
+WHERE NOT EXISTS (SELECT 1
+                  FROM pais p
+                  WHERE p.id = v.id
+                     OR p.codigo_pais = v.codigo_pais);
 
 
 -- ============================================================
@@ -119,14 +124,17 @@ VALUES (49, 6, 'Sin determinar');
 
 
 -- ============================================================
--- ROLES
+-- ROLES (INICIALIZACION IDEMPOTENTE)
 -- ============================================================
 
 INSERT INTO rol (id, nombre, descripcion, activo)
-VALUES (1, 'ADMINISTRADOR', 'Acceso completo al sistema', TRUE),
-       (2, 'GESTOR', 'Gestión de animales y solicitudes', TRUE),
-       (3, 'VOLUNTARIO', 'Colaboración en tareas de la protectora', TRUE),
-       (4, 'USUARIO', 'Usuario registrado', TRUE);
+SELECT v.id, v.nombre, v.descripcion, v.activo
+FROM (VALUES (1, 'ADMIN', 'Acceso completo al sistema', TRUE),
+             (2, 'USUARIO', 'Usuario registrado', TRUE)) AS v(id, nombre, descripcion, activo)
+WHERE NOT EXISTS (SELECT 1
+                  FROM rol r
+                  WHERE r.id = v.id
+                     OR r.nombre = v.nombre);
 
 
 -- ============================================================
@@ -137,49 +145,46 @@ INSERT INTO persona
 (id, nombre, apellido1, apellido2, email, telefono, prefijo_pais,
  fecha_registro, fecha_actualizacion, fecha_baja,
  fecha_consentimiento_rgpd)
-VALUES (1, 'Aitana', 'García', 'Pérez', 'aitana@example.com', '600000001',
-        '+34', TIMESTAMP '2026-01-10 10:00:00', NULL, NULL,
-        TIMESTAMP '2026-01-10 10:00:00'),
-       (2, 'Carlos', 'Martínez', NULL, 'carlos@example.com', '600000002',
+VALUES (1, 'Carlos', 'Martínez', NULL, 'carlos@example.com', '600000002',
         '+34', TIMESTAMP '2026-01-11 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-11 10:00:00'),
-       (3, 'Ana', 'López', 'Sánchez', 'ana@example.com', '600000003',
+       (2, 'Ana', 'López', 'Sánchez', 'ana@example.com', '600000003',
         '+34', TIMESTAMP '2026-01-12 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-12 10:00:00'),
-       (4, 'Pedro', 'Fernández', 'Díaz', 'pedro@example.com', '600000004',
+       (3, 'Pedro', 'Fernández', 'Díaz', 'pedro@example.com', '600000004',
         '+34', TIMESTAMP '2026-01-13 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-13 10:00:00'),
-       (5, 'Marta', 'Rodríguez', NULL, 'marta@example.com', '600000005',
+       (4, 'Marta', 'Rodríguez', NULL, 'marta@example.com', '600000005',
         '+34', TIMESTAMP '2026-01-14 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-14 10:00:00'),
-       (6, 'Javier', 'Gómez', 'Ruiz', 'javier@example.com', '600000006',
+       (5, 'Javier', 'Gómez', 'Ruiz', 'javier@example.com', '600000006',
         '+34', TIMESTAMP '2026-01-15 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-15 10:00:00'),
-       (7, 'Lucía', 'Pérez', 'Alonso', 'lucia@example.com', '600000007',
+       (6, 'Lucía', 'Pérez', 'Alonso', 'lucia@example.com', '600000007',
         '+34', TIMESTAMP '2026-01-16 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-16 10:00:00'),
-       (8, 'David', 'Santos', NULL, 'david@example.com', '600000008',
+       (7, 'David', 'Santos', NULL, 'david@example.com', '600000008',
         '+34', TIMESTAMP '2026-01-17 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-17 10:00:00'),
-       (9, 'Noah', 'Díaz', 'Vázquez', 'noah@example.com', '600000009',
+       (8, 'Noah', 'Díaz', 'Vázquez', 'noah@example.com', '600000009',
         '+34', TIMESTAMP '2026-01-18 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-18 10:00:00'),
-       (10, 'Marco', 'Torres', 'López', 'marco@example.com', '600000010',
+       (9, 'Marco', 'Torres', 'López', 'marco@example.com', '600000010',
         '+34', TIMESTAMP '2026-01-19 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-19 10:00:00'),
-       (11, 'Sara', 'Romero', NULL, 'sara@example.com', '600000011',
+       (10, 'Sara', 'Romero', NULL, 'sara@example.com', '600000011',
         '+34', TIMESTAMP '2026-01-20 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-20 10:00:00'),
-       (12, 'Pablo', 'Suárez', 'Méndez', 'pablo@example.com', '600000012',
+       (11, 'Pablo', 'Suárez', 'Méndez', 'pablo@example.com', '600000012',
         '+34', TIMESTAMP '2026-01-21 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-21 10:00:00'),
-       (13, 'Inés', 'Castro', 'Gil', 'ines@example.com', '600000013',
+       (12, 'Inés', 'Castro', 'Gil', 'ines@example.com', '600000013',
         '+34', TIMESTAMP '2026-01-22 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-22 10:00:00'),
-       (14, 'Rui', 'Silva', NULL, 'rui@example.com', '600000014',
+       (13, 'Rui', 'Silva', NULL, 'rui@example.com', '600000014',
         '+351', TIMESTAMP '2026-01-23 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-23 10:00:00'),
-       (15, 'Claire', 'Martin', NULL, 'claire@example.com', '600000015',
+       (14, 'Claire', 'Martin', NULL, 'claire@example.com', '600000015',
         '+33', TIMESTAMP '2026-01-24 10:00:00', NULL, NULL,
         TIMESTAMP '2026-01-24 10:00:00');
 
@@ -192,59 +197,53 @@ INSERT INTO ficha_persona
  tipo_documento_identidad, numero_documento_identidad,
  codigo_postal, ciudad, provincia_estado, detalles_direccion,
  direccion_basica)
-VALUES (1, DATE '1988-04-12', NULL, 1, 'DNI', '11111111A',
-        '15001', 'A Coruña', 'A Coruña', 'Piso 2', 'Calle Real 10'),
-       (2, DATE '1990-06-20', NULL, 1, 'DNI', '22222222B',
+VALUES (1, DATE '1990-06-20', NULL, 1, 'DNI', '22222222B',
         '15002', 'A Coruña', 'A Coruña', NULL, 'Avenida Finisterre 20'),
-       (3, DATE '1995-09-15', NULL, 1, 'DNI', '33333333C',
+       (2, DATE '1995-09-15', NULL, 1, 'DNI', '33333333C',
         '15701', 'Santiago de Compostela', 'A Coruña', NULL, 'Rúa do Vilar 15'),
-       (4, DATE '1982-02-01', NULL, 1, 'DNI', '44444444D',
+       (3, DATE '1982-02-01', NULL, 1, 'DNI', '44444444D',
         '15003', 'A Coruña', 'A Coruña', 'Casa con jardín', 'Calle Norte 30'),
-       (5, DATE '1992-11-10', NULL, 1, 'DNI', '55555555E',
+       (4, DATE '1992-11-10', NULL, 1, 'DNI', '55555555E',
         '15100', 'Carballo', 'A Coruña', NULL, 'Calle Sur 5'),
-       (6, DATE '1978-07-25', NULL, 1, 'DNI', '66666666F',
+       (5, DATE '1978-07-25', NULL, 1, 'DNI', '66666666F',
         '15004', 'A Coruña', 'A Coruña', NULL, 'Calle Centro 8'),
-       (7, DATE '1985-03-17', NULL, 1, 'DNI', '77777777G',
+       (6, DATE '1985-03-17', NULL, 1, 'DNI', '77777777G',
         '15005', 'A Coruña', 'A Coruña', NULL, 'Calle Este 12'),
-       (8, DATE '1998-12-03', NULL, 1, 'DNI', '88888888H',
+       (7, DATE '1998-12-03', NULL, 1, 'DNI', '88888888H',
         '15006', 'A Coruña', 'A Coruña', NULL, 'Calle Oeste 14'),
-       (9, DATE '1987-08-19', NULL, 1, 'DNI', '99999999J',
+       (8, DATE '1987-08-19', NULL, 1, 'DNI', '99999999J',
         '15702', 'Santiago de Compostela', 'A Coruña', NULL, 'Calle Nova 4'),
-       (10, DATE '1975-05-05', NULL, 1, 'DNI', '10101010K',
+       (9, DATE '1975-05-05', NULL, 1, 'DNI', '10101010K',
         '15007', 'A Coruña', 'A Coruña', NULL, 'Plaza Mayor 2'),
-       (11, DATE '1993-10-30', NULL, 1, 'DNI', '12121212L',
+       (10, DATE '1993-10-30', NULL, 1, 'DNI', '12121212L',
         '15160', 'Sada', 'A Coruña', NULL, 'Calle del Mar 7'),
-       (12, DATE '1980-01-14', NULL, 1, 'DNI', '13131313M',
+       (11, DATE '1980-01-14', NULL, 1, 'DNI', '13131313M',
         '15008', 'A Coruña', 'A Coruña', NULL, 'Calle del Parque 9'),
-       (13, DATE '2000-06-22', NULL, 1, 'DNI', '14141414N',
+       (12, DATE '2000-06-22', NULL, 1, 'DNI', '14141414N',
         '15009', 'A Coruña', 'A Coruña', NULL, 'Calle Jardines 3'),
-       (14, DATE '1989-04-09', NULL, 2, 'PASAPORTE', 'PT123456',
+       (13, DATE '1989-04-09', NULL, 2, 'PASAPORTE', 'PT123456',
         '4000-001', 'Oporto', 'Oporto', NULL, 'Rua Central 10'),
-       (15, DATE '1991-02-18', NULL, 3, 'PASAPORTE', 'FR123456',
+       (14, DATE '1991-02-18', NULL, 3, 'PASAPORTE', 'FR123456',
         '75001', 'París', 'París', NULL, 'Rue Exemple 20');
 
 -- ============================================================
--- 4. USUARIOS Y ROLES
+-- 4. USUARIOS Y ROLES (TODOS CON ROL USUARIO; ADMIN EN RUNNER)
 -- ============================================================
 
 INSERT INTO usuario
 (id, persona_id, nombre_usuario, password_hash, activo,
  fecha_creacion, fecha_actualizacion, fecha_baja, fecha_ultimo_acceso)
-VALUES (1, 1, 'admin', '$2a$10$hashadmin', TRUE,
-        TIMESTAMP '2026-01-10 10:00:00', NULL, NULL, TIMESTAMP '2026-11-10 09:00:00'),
-       (2, 2, 'gestor', '$2a$10$hashgestor', TRUE,
+VALUES (1, 1, 'carlos', '$2a$10$hashcarlos', TRUE,
         TIMESTAMP '2026-01-11 10:00:00', NULL, NULL, TIMESTAMP '2026-11-09 10:00:00'),
-       (3, 3, 'voluntaria', '$2a$10$hashvoluntaria', TRUE,
+       (2, 2, 'ana', '$2a$10$hashana', TRUE,
         TIMESTAMP '2026-01-12 10:00:00', NULL, NULL, NULL),
-       (4, 4, 'usuario', '$2a$10$hashusuario', TRUE,
+       (3, 3, 'usuario', '$2a$10$iRppi1NBvCNqsfNt1cqxPefaJLoNmF6tpgktyxLTquTaq43PrD9fO', TRUE,
         TIMESTAMP '2026-01-13 10:00:00', NULL, NULL, NULL);
 
 INSERT INTO usuario_rol (usuario_id, rol_id)
-VALUES (1, 1),
-       (1, 2),
+VALUES (1, 2),
        (2, 2),
-       (3, 3),
-       (4, 4);
+       (3, 2);
 
 
 -- ============================================================
@@ -293,7 +292,7 @@ VALUES (1, TIMESTAMP '2026-01-01 10:00:00', '900000000000001', FALSE,
        Con el paso del tiempo se ha mostrado sociable y tranquila con las personas que se acercan a ella. Disfruta especialmente de los paseos y de los momentos en los que puede explorar su entorno sin prisas. Cuando conoce a alguien, suele acercarse con curiosidad, mostrando interés por lo que ocurre a su alrededor. Parece disfrutar de la compañía y de las interacciones cotidianas, especialmente cuando se desarrollan con calma y naturalidad.
 
        Luna necesita encontrar un hogar en el que pueda sentirse parte de una familia y recuperar la estabilidad de una convivencia duradera. Sería positivo que sus futuros cuidadores mantuvieran unas rutinas claras, le dedicaran tiempo y continuaran ofreciéndole oportunidades para pasear, jugar y descubrir nuevos lugares. Con paciencia, cariño y una adaptación respetuosa, podrá construir una nueva relación de confianza y comenzar una etapa feliz.',
-        NULL, NULL, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE),
+        NULL, NULL, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE),
 
        (2, TIMESTAMP '2026-01-02 10:00:00', '900000000000002', TRUE,
         'COMPORTAMIENTO', 'Necesita experiencia con perros grandes.',
@@ -498,59 +497,59 @@ INSERT INTO solicitud
  estado_solicitud, fecha_solicitud, fecha_actualizacion,
  fecha_resolucion, motivo_rechazo, fecha_cancelacion,
  motivo_cancelacion, comentarios_solicitud, comentarios_internos)
-VALUES (1, 1, 'ADOPCION', 'NORMAL', 'APROBADA',
-        TIMESTAMP '2026-02-01 10:00:00', TIMESTAMP '2026-02-10 10:00:00',
-        TIMESTAMP '2026-02-10 10:00:00', NULL, NULL, NULL,
-        'Solicitud de adopción.', 'Solicitud aprobada.'),
-       (2, 2, 'ADOPCION', 'ALTA', 'EN_TRAMITE',
+VALUES (1, 1, 'ADOPCION', 'ALTA', 'EN_TRAMITE',
         TIMESTAMP '2026-02-02 10:00:00', NULL, NULL, NULL, NULL, NULL,
         'Interesado en un perro.', NULL),
-       (3, 3, 'ADOPCION', 'NORMAL', 'ESPERANDO_CUESTIONARIO',
+       (2, 2, 'ADOPCION', 'NORMAL', 'ESPERANDO_CUESTIONARIO',
         TIMESTAMP '2026-02-03 10:00:00', NULL, NULL, NULL, NULL, NULL,
         'Pendiente de completar cuestionario.', NULL),
-       (4, 4, 'ACOGIDA', 'URGENTE', 'APROBADA',
+       (3, 3, 'ACOGIDA', 'URGENTE', 'APROBADA',
         TIMESTAMP '2026-02-04 10:00:00', TIMESTAMP '2026-02-08 10:00:00',
         TIMESTAMP '2026-02-08 10:00:00', NULL, NULL, NULL,
         'Disponible para acogida.', 'Acogida aprobada.'),
-       (5, 5, 'ACOGIDA', 'NORMAL', 'EN_TRAMITE',
+       (4, 4, 'ACOGIDA', 'NORMAL', 'EN_TRAMITE',
         TIMESTAMP '2026-02-05 10:00:00', NULL, NULL, NULL, NULL, NULL,
         'Interesada en acogida temporal.', NULL),
-       (6, 6, 'ACOGIDA', 'BAJA', 'RECHAZADA',
+       (5, 5, 'ACOGIDA', 'BAJA', 'RECHAZADA',
         TIMESTAMP '2026-02-06 10:00:00', TIMESTAMP '2026-02-12 10:00:00',
         TIMESTAMP '2026-02-12 10:00:00', 'No cumple las condiciones.',
         NULL, NULL, 'Solicitud de acogida.', NULL),
-       (7, 7, 'ANUNCIO', 'NORMAL', 'EN_TRAMITE',
+       (6, 6, 'ANUNCIO', 'NORMAL', 'EN_TRAMITE',
         TIMESTAMP '2026-02-07 10:00:00', NULL, NULL, NULL, NULL, NULL,
         'Comunicación de animal perdido.', NULL),
-       (8, 8, 'ANUNCIO', 'ALTA', 'APROBADA',
+       (7, 7, 'ANUNCIO', 'ALTA', 'APROBADA',
         TIMESTAMP '2026-02-08 10:00:00', TIMESTAMP '2026-02-09 10:00:00',
         TIMESTAMP '2026-02-09 10:00:00', NULL, NULL, NULL,
         'Comunicación de animal encontrado.', NULL),
-       (9, 9, 'ADOPCION', 'NORMAL', 'RECHAZADA',
+       (8, 8, 'ADOPCION', 'NORMAL', 'RECHAZADA',
         TIMESTAMP '2026-02-09 10:00:00', TIMESTAMP '2026-02-15 10:00:00',
         TIMESTAMP '2026-02-15 10:00:00', 'No supera la valoración.',
         NULL, NULL, 'Solicitud de adopción.', NULL),
-       (10, 10, 'ADOPCION', 'BAJA', 'CANCELADA',
+       (9, 9, 'ADOPCION', 'BAJA', 'CANCELADA',
         TIMESTAMP '2026-02-10 10:00:00', TIMESTAMP '2026-02-11 10:00:00',
         NULL, NULL, TIMESTAMP '2026-02-11 10:00:00',
         'La persona retira la solicitud.', 'Solicitud retirada.', NULL),
-       (11, 11, 'ACOGIDA', 'URGENTE', 'PENDIENTE',
+       (10, 10, 'ACOGIDA', 'URGENTE', 'PENDIENTE',
         TIMESTAMP '2026-02-11 10:00:00', NULL, NULL, NULL, NULL, NULL,
         'Interés en acogida urgente.', NULL),
-       (12, 12, 'ANUNCIO', 'NORMAL', 'RECHAZADA',
+       (11, 11, 'ANUNCIO', 'NORMAL', 'RECHAZADA',
         TIMESTAMP '2026-02-12 10:00:00', TIMESTAMP '2026-02-13 10:00:00',
         TIMESTAMP '2026-02-13 10:00:00', 'Información insuficiente.',
         NULL, NULL, 'Aviso incompleto.', NULL),
-       (13, 13, 'ADOPCION', 'NORMAL', 'PENDIENTE',
+       (12, 12, 'ADOPCION', 'NORMAL', 'PENDIENTE',
         TIMESTAMP '2026-02-13 10:00:00', NULL, NULL, NULL, NULL, NULL,
         'Solicitud reciente.', NULL),
-       (14, 14, 'ACOGIDA', 'ALTA', 'APROBADA',
+       (13, 13, 'ACOGIDA', 'ALTA', 'APROBADA',
         TIMESTAMP '2026-02-14 10:00:00', TIMESTAMP '2026-02-20 10:00:00',
         TIMESTAMP '2026-02-20 10:00:00', NULL, NULL, NULL,
         'Acogida temporal.', 'Solicitud aprobada.'),
-       (15, 15, 'ADOPCION', 'NORMAL', 'ESPERANDO_REVISION',
+       (14, 14, 'ADOPCION', 'NORMAL', 'ESPERANDO_REVISION',
         TIMESTAMP '2026-02-15 10:00:00', NULL, NULL, NULL, NULL, NULL,
-        'Cuestionario enviado.', NULL);
+        'Cuestionario enviado.', NULL),
+       (15, 1, 'ADOPCION', 'ALTA', 'APROBADA',
+        TIMESTAMP '2026-02-16 10:00:00', TIMESTAMP '2026-02-17 10:00:00',
+        TIMESTAMP '2026-02-17 10:00:00', NULL, NULL, NULL,
+        'Solicitud de adopción para Luna.', 'Adopción aprobada y formalizada.');
 
 -- ============================================================
 -- 9. CUESTIONARIOS INICIALES
@@ -560,16 +559,15 @@ INSERT INTO cuestionario_inicial
 (id, solicitud_id, tipo_vivienda, numero_perros, numero_gatos,
  numero_ninos_menores_6_anios, numero_ninos_mayores_6_anios,
  numero_otros, dispone_licencia_ppp, duracion_maxima_meses)
-VALUES (1, 1, 'PISO', 0, 1, 0, 0, 0, FALSE, NULL),
-       (2, 2, 'CASA_JARDIN', 1, 0, 0, 1, 0, TRUE, NULL),
-       (3, 4, 'CASA', 0, 0, 0, 0, 1, FALSE, 6),
-       (4, 5, 'PISO', 0, 0, 0, 0, 0, FALSE, 12),
-       (5, 6, 'OTRO', 2, 1, 1, 0, 0, FALSE, 3),
-       (6, 9, 'CASA', 0, 2, 0, 0, 0, FALSE, NULL),
-       (7, 11, 'CASA_JARDIN', 0, 0, 0, 0, 0, FALSE, 6),
-       (8, 13, 'PISO', 0, 1, 0, 0, 0, FALSE, NULL),
-       (9, 14, 'CASA', 1, 0, 0, 0, 0, TRUE, 6),
-       (10, 15, 'PISO', 0, 0, 0, 0, 0, FALSE, NULL);
+VALUES (1, 1, 'CASA_JARDIN', 1, 0, 0, 1, 0, TRUE, NULL),
+       (2, 3, 'CASA', 0, 0, 0, 0, 1, FALSE, 6),
+       (3, 4, 'PISO', 0, 0, 0, 0, 0, FALSE, 12),
+       (4, 5, 'OTRO', 2, 1, 1, 0, 0, FALSE, 3),
+       (5, 8, 'CASA', 0, 2, 0, 0, 0, FALSE, NULL),
+       (6, 10, 'CASA_JARDIN', 0, 0, 0, 0, 0, FALSE, 6),
+       (7, 12, 'PISO', 0, 1, 0, 0, 0, FALSE, NULL),
+       (8, 13, 'CASA', 1, 0, 0, 0, 0, TRUE, 6),
+       (9, 14, 'PISO', 0, 0, 0, 0, 0, FALSE, NULL);
 
 -- ============================================================
 -- 10. DOCUMENTOS DE CUESTIONARIOS
@@ -578,21 +576,18 @@ VALUES (1, 1, 'PISO', 0, 1, 0, 0, 0, FALSE, NULL),
 INSERT INTO cuestionario_documento
 (id, solicitud_id, tipo_documento, fecha_registro,
  hash_integridad, url_archivo)
-VALUES (1, 1, 'GENERAL', TIMESTAMP '2026-02-01 11:00:00',
-        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-        'https://example.com/cuestionarios/1.pdf'),
-       (2, 4, 'GENERAL', TIMESTAMP '2026-02-04 11:00:00',
+VALUES (1, 3, 'GENERAL', TIMESTAMP '2026-02-04 11:00:00',
         'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-        'https://example.com/cuestionarios/4.pdf'),
-       (3, 5, 'REDUCIDO', TIMESTAMP '2026-02-05 11:00:00',
+        'https://example.com/cuestionarios/3.pdf'),
+       (2, 4, 'REDUCIDO', TIMESTAMP '2026-02-05 11:00:00',
         'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
-        'https://example.com/cuestionarios/5.pdf'),
-       (4, 14, 'GENERAL', TIMESTAMP '2026-02-14 11:00:00',
+        'https://example.com/cuestionarios/4.pdf'),
+       (3, 13, 'GENERAL', TIMESTAMP '2026-02-14 11:00:00',
         'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
-        'https://example.com/cuestionarios/14.pdf'),
-       (5, 15, 'GENERAL', TIMESTAMP '2026-02-15 11:00:00',
+        'https://example.com/cuestionarios/13.pdf'),
+       (4, 14, 'GENERAL', TIMESTAMP '2026-02-15 11:00:00',
         'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
-        'https://example.com/cuestionarios/15.pdf');
+        'https://example.com/cuestionarios/14.pdf');
 
 -- ============================================================
 -- 11. CANDIDATURAS DE ADOPCION
@@ -601,24 +596,22 @@ VALUES (1, 1, 'GENERAL', TIMESTAMP '2026-02-01 11:00:00',
 INSERT INTO candidatura_animal
 (id, solicitud_id, animal_id, fecha_inicio, fecha_fin,
  estado_candidatura, motivo_fin)
-VALUES (1, 1, 1, TIMESTAMP '2026-02-01 10:00:00',
-        TIMESTAMP '2026-02-10 10:00:00', 'FORMALIZADO', NULL),
-       (2, 2, 2, TIMESTAMP '2026-02-02 10:00:00',
+VALUES (1, 1, 2, TIMESTAMP '2026-02-02 10:00:00',
         NULL, 'PROPUESTO', NULL),
-       (3, 3, 3, TIMESTAMP '2026-02-03 10:00:00',
+       (2, 2, 3, TIMESTAMP '2026-02-03 10:00:00',
         NULL, 'PROPUESTO', NULL),
-       (4, 9, 1, TIMESTAMP '2026-02-09 10:00:00',
+       (3, 8, 1, TIMESTAMP '2026-02-09 10:00:00',
         TIMESTAMP '2026-02-15 10:00:00', 'DESCARTADO', 'Solicitud rechazada'),
-       (5, 10, 5, TIMESTAMP '2026-02-10 10:00:00',
+       (4, 9, 5, TIMESTAMP '2026-02-10 10:00:00',
         TIMESTAMP '2026-02-11 10:00:00', 'CANCELADO', 'Solicitud cancelada'),
-       (6, 13, 1, TIMESTAMP '2026-02-13 10:00:00',
+       (5, 12, 1, TIMESTAMP '2026-02-13 10:00:00',
         NULL, 'PROPUESTO', NULL),
-       (7, 15, 9, TIMESTAMP '2026-02-15 10:00:00',
+       (6, 14, 9, TIMESTAMP '2026-02-15 10:00:00',
         NULL, 'PROPUESTO', NULL),
-       (8, 2, 1, TIMESTAMP '2026-02-16 10:00:00',
+       (7, 1, 1, TIMESTAMP '2026-02-16 10:00:00',
         NULL, 'PROPUESTO', NULL),
-       (9, 1, 3, TIMESTAMP '2026-02-01 12:00:00',
-        TIMESTAMP '2026-02-10 10:00:00', 'FINALIZADO', 'Se formalizó otra adopción');
+       (8, 15, 1, TIMESTAMP '2026-02-16 10:00:00',
+        TIMESTAMP '2026-02-17 10:00:00', 'FORMALIZADO', NULL);
 
 -- ============================================================
 -- 12. PROPUESTAS DE ACOGIDA
@@ -628,22 +621,22 @@ INSERT INTO propuesta_acogida
 (id, solicitud_id, animal_id, fecha_propuesta,
  fecha_limite_respuesta, fecha_respuesta, fecha_retirada,
  estado_propuesta, motivo_rechazo, motivo_retirada, observaciones)
-VALUES (1, 4, 4, TIMESTAMP '2026-02-05 10:00:00',
+VALUES (1, 3, 4, TIMESTAMP '2026-02-05 10:00:00',
         TIMESTAMP '2026-02-07 10:00:00', TIMESTAMP '2026-02-06 10:00:00',
         NULL, 'ACEPTADA', NULL, NULL, 'Acogida aceptada.'),
-       (2, 5, 11, TIMESTAMP '2026-02-06 10:00:00',
+       (2, 4, 11, TIMESTAMP '2026-02-06 10:00:00',
         TIMESTAMP '2026-02-10 10:00:00', NULL, NULL,
         'PENDIENTE', NULL, NULL, 'Pendiente de respuesta.'),
-       (3, 6, 9, TIMESTAMP '2026-02-07 10:00:00',
+       (3, 5, 9, TIMESTAMP '2026-02-07 10:00:00',
         TIMESTAMP '2026-02-09 10:00:00', TIMESTAMP '2026-02-08 10:00:00',
         NULL, 'RECHAZADA', 'No puede asumir los cuidados.', NULL, NULL),
-       (4, 11, 11, TIMESTAMP '2026-02-12 10:00:00',
+       (4, 10, 11, TIMESTAMP '2026-02-12 10:00:00',
         TIMESTAMP '2026-02-13 10:00:00', NULL, NULL,
         'CADUCADA', NULL, NULL, 'No hubo respuesta dentro del plazo.'),
-       (5, 14, 14, TIMESTAMP '2026-02-15 10:00:00',
+       (5, 13, 14, TIMESTAMP '2026-02-15 10:00:00',
         TIMESTAMP '2026-02-18 10:00:00', TIMESTAMP '2026-02-16 10:00:00',
         NULL, 'ACEPTADA', NULL, NULL, 'Acogida aceptada.'),
-       (6, 4, 12, TIMESTAMP '2026-02-06 12:00:00',
+       (6, 3, 12, TIMESTAMP '2026-02-06 12:00:00',
         TIMESTAMP '2026-02-09 10:00:00', NULL,
         TIMESTAMP '2026-02-08 10:00:00',
         'RETIRADA', NULL, 'Se retira por cambio de disponibilidad.', NULL);
@@ -655,26 +648,26 @@ VALUES (1, 4, 4, TIMESTAMP '2026-02-05 10:00:00',
 INSERT INTO estancia_animal
 (id, animal_id, persona_id, solicitud_id, tipo_estancia,
  fecha_inicio, fecha_fin, motivo_fin, observaciones)
-VALUES (1, 1, 1, 1, 'ADOPCION',
-        TIMESTAMP '2026-02-10 10:00:00', NULL, NULL, 'Adopción formalizada.'),
-       (2, 4, 4, 4, 'ACOGIDA',
+VALUES (1, 4, 3, 3, 'ACOGIDA',
         TIMESTAMP '2026-02-08 10:00:00', NULL, NULL, 'Acogida vigente.'),
-       (3, 5, NULL, NULL, 'PROTECTORA',
+       (2, 5, NULL, NULL, 'PROTECTORA',
         TIMESTAMP '2026-01-05 10:00:00', NULL, NULL, 'Permanece en la protectora.'),
-       (4, 9, NULL, NULL, 'PROTECTORA',
+       (3, 9, NULL, NULL, 'PROTECTORA',
         TIMESTAMP '2026-01-09 10:00:00', NULL, NULL, 'Estancia vigente en protectora.'),
-       (5, 11, NULL, NULL, 'PROTECTORA',
+       (4, 11, NULL, NULL, 'PROTECTORA',
         TIMESTAMP '2026-01-11 10:00:00', NULL, NULL, 'Cachorro en protectora.'),
-       (6, 12, 5, 5, 'ACOGIDA',
+       (5, 12, 4, 4, 'ACOGIDA',
         TIMESTAMP '2026-02-06 10:00:00', TIMESTAMP '2026-02-20 10:00:00',
         'DEVOLUCION_ANTICIPADA', 'Acogida finalizada anticipadamente.'),
-       (7, 3, NULL, NULL, 'PROTECTORA',
+       (6, 3, NULL, NULL, 'PROTECTORA',
         TIMESTAMP '2026-01-03 10:00:00', TIMESTAMP '2026-02-01 10:00:00',
         'ADOPCION', 'Finaliza al pasar a adopción.'),
-       (8, 14, 14, 14, 'ACOGIDA',
+       (7, 14, 13, 13, 'ACOGIDA',
         TIMESTAMP '2026-02-20 10:00:00', NULL, NULL, 'Acogida vigente.'),
-       (9, 16, NULL, NULL, 'PROTECTORA',
-        TIMESTAMP '2026-01-16 10:00:00', NULL, NULL, 'Estancia en protectora.');
+       (8, 16, NULL, NULL, 'PROTECTORA',
+        TIMESTAMP '2026-01-16 10:00:00', NULL, NULL, 'Estancia en protectora.'),
+       (9, 1, 1, 15, 'ADOPCION',
+        TIMESTAMP '2026-02-17 10:00:00', NULL, NULL, 'Adopción formalizada.');
 
 -- ============================================================
 -- 14. CUSTODIAS
@@ -682,9 +675,9 @@ VALUES (1, 1, 1, 1, 'ADOPCION',
 
 INSERT INTO custodia_animal
     (id, animal_id, persona_id, solicitud_id, fecha_inicio, fecha_fin)
-VALUES (1, 1, 1, 1, TIMESTAMP '2026-02-10 10:00:00', NULL),
-       (2, 3, 3, 3, TIMESTAMP '2026-02-01 10:00:00', TIMESTAMP '2026-02-05 10:00:00'),
-       (3, 5, 10, 10, TIMESTAMP '2026-02-10 10:00:00', TIMESTAMP '2026-02-11 10:00:00');
+VALUES (1, 3, 2, 2, TIMESTAMP '2026-02-01 10:00:00', TIMESTAMP '2026-02-05 10:00:00'),
+       (2, 5, 9, 9, TIMESTAMP '2026-02-10 10:00:00', TIMESTAMP '2026-02-11 10:00:00'),
+       (3, 1, 1, 15, TIMESTAMP '2026-02-17 10:00:00', NULL);
 
 -- ============================================================
 -- 15. DOCUMENTOS VINCULANTES
@@ -694,49 +687,44 @@ INSERT INTO documento_vinculante
 (id, fecha_firma, fecha_registro, fecha_anulacion,
  fecha_resolucion, hash_integridad, url_archivo,
  motivo_anulacion, motivo_resolucion, observaciones)
-VALUES (1, DATE '2026-02-10', TIMESTAMP '2026-02-10 10:00:00',
-        NULL, NULL,
-        '1111111111111111111111111111111111111111111111111111111111111111',
-        'contrato-1.pdf',
-        NULL, NULL, 'Documento de adopción.'),
-       (2, DATE '2026-02-08', TIMESTAMP '2026-02-08 10:00:00',
+VALUES (1, DATE '2026-02-08', TIMESTAMP '2026-02-08 10:00:00',
         NULL, NULL,
         '2222222222222222222222222222222222222222222222222222222222222222',
         'contrato-2.pdf',
         NULL, NULL, 'Contrato de acogida.'),
-       (3, DATE '2026-02-20', TIMESTAMP '2026-02-20 10:00:00',
+       (2, DATE '2026-02-20', TIMESTAMP '2026-02-20 10:00:00',
         NULL, NULL,
         '3333333333333333333333333333333333333333333333333333333333333333',
         'contrato-2.pdf',
         NULL, NULL, 'Contrato de acogida.'),
-       (4, DATE '2026-02-11', TIMESTAMP '2026-02-11 10:00:00',
+       (3, DATE '2026-02-11', TIMESTAMP '2026-02-11 10:00:00',
         TIMESTAMP '2026-02-12 10:00:00', NULL,
         '4444444444444444444444444444444444444444444444444444444444444444',
         'anulado.pdf',
         'Error en los datos del documento.', NULL,
-        'Documento anulado para probar el caso.');
-
--- ============================================================
--- 16. DOCUMENTOS DE ADOPCION
--- ============================================================
+        'Documento anulado para probar el caso.'),
+       (4, DATE '2026-02-17', TIMESTAMP '2026-02-17 10:00:00',
+        NULL, NULL,
+        '5555555555555555555555555555555555555555555555555555555555555555',
+        'contrato-1.pdf',
+        NULL, NULL, 'unas');
 
 INSERT INTO documento_adopcion
-(id, custodia_animal_id, fecha_limite_esterilizacion,
- fecha_esterilizacion_acreditada)
-VALUES (1, 1, DATE '2026-08-10', NULL);
+(id, custodia_animal_id, fecha_limite_esterilizacion, fecha_esterilizacion_acreditada)
+VALUES (4, 3, DATE '2026-08-17', NULL);
 
 -- ============================================================
--- 17. DOCUMENTOS DE ACOGIDA
+-- 16. DOCUMENTOS DE ACOGIDA
 -- ============================================================
 
 INSERT INTO documento_acogida
 (id, estancia_animal_id, fecha_fin_prevista,
  tipo_documento_acogida, documento_anterior_id)
-VALUES (2, 2, DATE '2026-05-08', 'CONTRATO_ACOGIDA', NULL),
-       (3, 8, DATE '2026-05-20', 'CONTRATO_ACOGIDA', NULL);
+VALUES (1, 1, DATE '2026-05-08', 'CONTRATO_ACOGIDA', NULL),
+       (2, 7, DATE '2026-05-20', 'CONTRATO_ACOGIDA', NULL);
 
 -- ============================================================
--- 18. ANUNCIOS
+-- 17. ANUNCIOS
 -- ============================================================
 
 INSERT INTO anuncio
@@ -747,7 +735,7 @@ INSERT INTO anuncio
  localidad, provincia, zona, nombre_publicado,
  sexo_publicado, tamano_publicado, edad_meses_publicada,
  url_imagen, descripcion_publicada)
-VALUES (1, 7, 18, 'PERDIDO', 'PUBLICADO',
+VALUES (1, 6, 18, 'PERDIDO', 'PUBLICADO',
         FALSE, FALSE,
         TIMESTAMP '2026-02-08 10:00:00', DATE '2026-05-08',
         TIMESTAMP '2026-03-08 10:00:00', NULL, NULL,
@@ -755,7 +743,7 @@ VALUES (1, 7, 18, 'PERDIDO', 'PUBLICADO',
         'MACHO', 'GRANDE', 72,
         'https://example.com/anuncios/perdido.jpg',
         'Perro perdido en la zona centro.'),
-       (2, 8, 19, 'ENCONTRADO', 'RESUELTO',
+       (2, 7, 19, 'ENCONTRADO', 'RESUELTO',
         FALSE, TRUE,
         TIMESTAMP '2026-02-09 10:00:00', DATE '2026-05-09',
         NULL, TIMESTAMP '2026-02-12 10:00:00',
@@ -764,7 +752,7 @@ VALUES (1, 7, 18, 'PERDIDO', 'PUBLICADO',
         'HEMBRA', 'PEQUENO', 48,
         'https://example.com/anuncios/encontrado.jpg',
         'Animal encontrado y reunido con su familia.'),
-       (3, 12, 17, 'ENCONTRADO', 'RECHAZADO',
+       (3, 11, 17, 'ENCONTRADO', 'RECHAZADO',
         FALSE, FALSE, NULL, NULL, NULL, NULL, NULL,
         'A Coruña', 'A Coruña', 'Monte Alto', 'Desconocido',
         'DESCONOCIDO', 'MEDIANO', NULL,
@@ -772,7 +760,7 @@ VALUES (1, 7, 18, 'PERDIDO', 'PUBLICADO',
         'Aviso rechazado por falta de información.');
 
 -- ============================================================
--- 19. CONFIGURACION DEL SISTEMA
+-- 18. CONFIGURACION DEL SISTEMA
 -- ============================================================
 
 INSERT INTO configuracion_sistema (id, clave, valor)
@@ -781,7 +769,7 @@ VALUES (1, 'nombre_aplicacion', 'Tinkuy'),
        (3, 'dias_vigencia_anuncio', '90');
 
 -- ============================================================
--- 20. REINICIO DE SECUENCIAS IDENTITY
+-- 19. REINICIO DE SECUENCIAS IDENTITY
 -- ============================================================
 
 ALTER TABLE pais
@@ -789,13 +777,13 @@ ALTER TABLE pais
 ALTER TABLE especie
     ALTER COLUMN id RESTART WITH 7;
 ALTER TABLE raza
-    ALTER COLUMN id RESTART WITH 49;
+    ALTER COLUMN id RESTART WITH 50;
 ALTER TABLE rol
-    ALTER COLUMN id RESTART WITH 5;
+    ALTER COLUMN id RESTART WITH 3;
 ALTER TABLE persona
-    ALTER COLUMN id RESTART WITH 16;
+    ALTER COLUMN id RESTART WITH 15;
 ALTER TABLE usuario
-    ALTER COLUMN id RESTART WITH 5;
+    ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE animal
     ALTER COLUMN id RESTART WITH 21;
 ALTER TABLE imagen_animal
@@ -803,11 +791,11 @@ ALTER TABLE imagen_animal
 ALTER TABLE solicitud
     ALTER COLUMN id RESTART WITH 16;
 ALTER TABLE cuestionario_inicial
-    ALTER COLUMN id RESTART WITH 11;
-ALTER TABLE cuestionario_documento
-    ALTER COLUMN id RESTART WITH 6;
-ALTER TABLE candidatura_animal
     ALTER COLUMN id RESTART WITH 10;
+ALTER TABLE cuestionario_documento
+    ALTER COLUMN id RESTART WITH 5;
+ALTER TABLE candidatura_animal
+    ALTER COLUMN id RESTART WITH 9;
 ALTER TABLE propuesta_acogida
     ALTER COLUMN id RESTART WITH 7;
 ALTER TABLE estancia_animal
@@ -815,9 +803,12 @@ ALTER TABLE estancia_animal
 ALTER TABLE custodia_animal
     ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE documento_vinculante
-    ALTER COLUMN id RESTART WITH 5;
+    ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE documento_acogida
+    ALTER COLUMN id RESTART WITH 3;
 ALTER TABLE anuncio
     ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE configuracion_sistema
     ALTER COLUMN id RESTART WITH 4;
-
+ALTER TABLE documento_vinculante
+    ALTER COLUMN id RESTART WITH 5;

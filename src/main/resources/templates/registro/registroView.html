@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <aside th:replace="~{fragments/adminMenu :: menu}"></aside>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4 d-flex align-items-center justify-content-center min-vh-100">
+                <div class="container" style="max-width: 46rem;">
+
+                    <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
+
+                        <div class="text-center mb-4">
+                            <h1 class="h3 fw-bold color-texto mb-1">Crear cuenta</h1>
+                            <p class="small texto-suave mb-0">
+                                Completa tus datos personales y de acceso
+                            </p>
+                        </div>
+
+                        <div class="alert alert-danger rounded-3 small"
+                             role="alert"
+                             th:if="${errorValidacion != null}"
+                             th:text="${errorValidacion}">
+                        </div>
+
+                        <form id="formularioRegistro"
+                              method="post"
+                              novalidate
+                              th:action="@{/registro}"
+                              th:object="${registroDto}">
+
+                            <section class="mb-4">
+                                <h2 class="h6 fw-bold color-texto mb-3 pb-2 border-bottom">
+                                    Datos personales
+                                </h2>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="nombre">Nombre *</label>
+                                        <input class="form-control filtros"
+                                               id="nombre"
+                                               required
+                                               th:field="*{nombre}"
+                                               type="text">
+                                    </div>
+
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="apellido1">Primer apellido *</label>
+                                        <input class="form-control filtros"
+                                               id="apellido1"
+                                               required
+                                               th:field="*{apellido1}"
+                                               type="text">
+                                    </div>
+
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="apellido2">Segundo apellido</label>
+                                        <input class="form-control filtros"
+                                               id="apellido2"
+                                               th:field="*{apellido2}"
+                                               type="text">
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-5">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="email">Correo electrónico *</label>
+                                        <input autocomplete="email"
+                                               class="form-control filtros"
+                                               id="email"
+                                               required
+                                               th:field="*{email}"
+                                               type="email">
+                                    </div>
+
+                                    <div class="col-4 col-md-2">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="prefijoPais">Prefijo</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">+</span>
+                                            <input class="form-control filtros"
+                                                   id="prefijoPais"
+                                                   inputmode="numeric"
+                                                   maxlength="4"
+                                                   placeholder="34"
+                                                   th:field="*{prefijoPais}"
+                                                   type="text">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-8 col-md-5">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="telefono">Teléfono</label>
+                                        <input autocomplete="tel-national"
+                                               class="form-control filtros"
+                                               id="telefono"
+                                               inputmode="numeric"
+                                               th:field="*{telefono}"
+                                               type="tel">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="mb-4">
+                                <h2 class="h6 fw-bold color-texto mb-3 pb-2 border-bottom">
+                                    Datos de acceso
+                                </h2>
+
+                                <div class="mb-3">
+                                    <label class="form-label small texto-suave fw-semibold"
+                                           for="nombreUsuario">Nombre de usuario *</label>
+                                    <input autocomplete="username"
+                                           class="form-control filtros"
+                                           id="nombreUsuario"
+                                           required
+                                           th:attr="aria-describedby=${#fields.hasErrors('nombreUsuario')} ? 'errorNombreUsuario' : null,
+                                                aria-invalid=${#fields.hasErrors('nombreUsuario')}"
+                                           th:classappend="${#fields.hasErrors('nombreUsuario')} ? ' campo-error' : ''"
+                                           th:field="*{nombreUsuario}"
+                                           type="text">
+                                    <div aria-live="polite"
+                                         class="mensaje-error-campo mt-1"
+                                         id="errorNombreUsuario"
+                                         th:errors="*{nombreUsuario}"
+                                         th:if="${#fields.hasErrors('nombreUsuario')}"></div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="password">Contraseña *</label>
+                                        <input autocomplete="new-password"
+                                               class="form-control filtros"
+                                               id="password"
+                                               minlength="8"
+                                               placeholder="Mínimo 8 caracteres"
+                                               required
+                                               th:field="*{password}"
+                                               type="password">
+                                    </div>
+
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small texto-suave fw-semibold"
+                                               for="confirmarPassword">Confirmar contraseña *</label>
+                                        <input autocomplete="new-password"
+                                               class="form-control filtros"
+                                               id="confirmarPassword"
+                                               minlength="8"
+                                               required
+                                               th:field="*{confirmarPassword}"
+                                               type="password">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           id="consentimientoRgpd"
+                                           required
+                                           th:attr="aria-describedby=${#fields.hasErrors('consentimientoRgpd')} ? 'errorConsentimientoRgpd' : null,
+                                            aria-invalid=${#fields.hasErrors('consentimientoRgpd')}"
+                                           th:classappend="${#fields.hasErrors('consentimientoRgpd')} ? ' campo-error' : ''"
+                                           th:field="*{consentimientoRgpd}"
+                                           type="checkbox">
+                                    <label class="form-check-label small texto-suave"
+                                           for="consentimientoRgpd">
+                                        He leído y acepto el tratamiento de mis datos personales (RGPD) *
+                                    </label>
+                                </div>
+                                <div aria-live="polite"
+                                     class="mensaje-error-campo mt-1"
+                                     id="errorConsentimientoRgpd"
+                                     th:errors="*{consentimientoRgpd}"
+                                     th:if="${#fields.hasErrors('consentimientoRgpd')}"></div>
+                            </div>
+
+                            <button class="btn color-principal rounded-3 w-100 py-2 fw-bold mb-3"
+                                    type="submit">
+                                Registrarme
+                            </button>
+
+                            <div class="text-center small">
+                                <span class="texto-suave">¿Ya tienes cuenta?</span>
+                                <a class="fw-semibold text-decoration-none ms-1"
+                                   th:href="@{/login}">Inicia sesión</a>
+                            </div>
+
+                        </form>
+
+                    </article>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+</div>
+<script th:src="@{/js/validacion-campos-comunes.js}"></script>
+<script th:src="@{/js/validacion-formulario-registro.js}"></script>
+</body>
+</html>

@@ -169,7 +169,7 @@
 </svg>
 
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
-     stroke-linejoin="round" th:class="${clase}" th:fragment="restaurar(clase, color)"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="restaurar(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-width="2"/>
     <path d="M3 3v5h5" stroke-width="3"/>
@@ -592,23 +592,555 @@
     <path d="M15 13h3"/>
 </svg>
 
-<svg aria-hidden="true" fill="none" preserveAspectRatio="none" th:class="${clase}"
-     th:fragment="ondas_fondo_tarjeta(clase, color)" th:style="${color != null} ? 'color:' + ${color} : ''"
-     viewBox="0 0 1200 900">
-    <path d="M0 420 C300 310, 560 540, 860 400 C1020 325, 1120 370, 1200 340 L1200 900 L0 900 Z"
-          fill="currentColor" fill-opacity="0.22"/>
-    <path d="M0 560 C340 680, 610 450, 900 585 C1045 650, 1135 605, 1200 625 L1200 900 L0 900 Z"
-          fill="currentColor" fill-opacity="0.34"/>
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="correo(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="15" rx="2.5" width="18" x="3" y="4.5"/>
+    <path d="m3.8 6 8.2 6.2L20.2 6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="candado(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="10.5" rx="2.5" width="14" x="5" y="10.5"/>
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+    <circle cx="12" cy="15.8" fill="currentColor" r="1" stroke="none"/>
+</svg>
+
+<!-- A1: Llave para cambio de contrasena -->
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="cambiar_password(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <circle cx="7.5" cy="15.5" r="4"/>
+    <path d="m10.8 12.2 8.7-8.7"/>
+    <path d="m17 6 2.5 2.5"/>
+    <path d="m14.5 8.5 2 2"/>
+</svg>
+
+<!-- B1: Usuario con menos para dar de baja -->
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="dar_de_baja(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+    <circle cx="8.5" cy="7" r="4"/>
+    <path d="M16 11h6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="cerrar_sesion(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/>
+    <path d="M15 16l4-4-4-4"/>
+    <path d="M9.5 12H19"/>
 </svg>
 
 <svg aria-hidden="true"
-     fill="currentColor"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="2"
      th:class="${clase}"
-     th:fragment="marca_agua_tinkuy(clase, color)"
+     th:fragment="pin(clase, color)"
      th:style="${color != null} ? 'color:' + ${color} : ''"
-     viewBox="64 42 247 291"
+     viewBox="0 0 24 24">
+    <path d="M12 17v5"/>
+    <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="usuarios_registrados(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#DDF1F1" r="32"/>
+    <g fill="none" stroke="#2B7E80" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M17.5 6.5h4.2"/>
+        <path d="M17.5 9.8h4.2"/>
+        <path d="M17.5 13.1h2.8"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="usuarios_activos(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#E6F1DF" r="32"/>
+    <g fill="none" stroke="#4E9650" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="m16 11 2 2 4-4"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="usuarios_vigentes(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F8E8DA" r="32"/>
+    <g fill="none" stroke="#CC6A2C" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <circle cx="19" cy="10" r="3.2"/>
+        <path d="M19 8.5v1.6l1 .6"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="usuarios_vinculados(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F0ECF5" r="32"/>
+    <g fill="none" stroke="#594875" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <circle cx="20" cy="5.5" r="1.7"/>
+        <circle cx="20" cy="13.5" r="1.7"/>
+        <path d="m15.8 9.5 2.7-2.7"/>
+        <path d="m15.8 9.5 2.7 2.7"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_registradas(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#DDF1F1" r="32"/>
+    <g fill="none" stroke="#2B7E80" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <circle cx="9.2" cy="8.2" r="3.1"/>
+        <path d="M3.8 15.8c.4-2.5 2.4-4 5.4-4s5 1.5 5.4 4"/>
+        <path d="M6 18.8h6.4"/>
+        <path d="M17.5 6.8h4.2"/>
+        <path d="M17.5 10.1h4.2"/>
+        <path d="M17.5 13.4h2.8"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_vigentes(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F8E8DA" r="32"/>
+    <g fill="none" stroke="#CC6A2C" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <circle cx="9.2" cy="8.2" r="3.1"/>
+        <path d="M3.8 15.8c.4-2.5 2.4-4 5.4-4s5 1.5 5.4 4"/>
+        <path d="M6 18.8h6.4"/>
+        <circle cx="19" cy="10" r="3.2"/>
+        <path d="M19 8.5v1.6l1 .6"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_vinculadas(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F0ECF5" r="32"/>
+    <g fill="none" stroke="#594875" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <circle cx="9.2" cy="8.2" r="3.1"/>
+        <path d="M3.8 15.8c.4-2.5 2.4-4 5.4-4s5 1.5 5.4 4"/>
+        <path d="M6 18.8h6.4"/>
+        <circle cx="20" cy="5.5" r="1.7"/>
+        <circle cx="20" cy="13.5" r="1.7"/>
+        <path d="m15.8 9.5 2.7-2.7"/>
+        <path d="m15.8 9.5 2.7 2.7"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_sin_rgpd(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F8E3EA" r="32"/>
+    <g fill="none" stroke="#B32250" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="M12 3l7.5 2.8v5.6c0 4.6-3.2 8-7.5 9.6-4.3-1.6-7.5-5-7.5-9.6V5.8z"/>
+        <path d="M12 8.3v4.4"/>
+        <path d="M12 16h.01"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_adoptantes(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#DDF1F1" r="32"/>
+    <g fill="none" stroke="#2B7E80" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <circle cx="9.2" cy="8.2" r="3.1"/>
+        <path d="M3.8 15.8c.4-2.5 2.4-4 5.4-4s5 1.5 5.4 4"/>
+        <path d="M6 18.8h6.4"/>
+        <path d="M18.8 10.6l-2.3-2.3a1.5 1.5 0 0 1 2.1-2.1l.2.2.2-.2a1.5 1.5 0 0 1 2.1 2.1z"
+              stroke-width="1.75"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_adoptantes_activos(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F8E8DA" r="32"/>
+    <g fill="none" stroke="#CC6A2C" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="m15.3 9.8 1.2 1.2 2.3-2.3"/>
+        <circle cx="9.2" cy="9.2" r="3.1"/>
+        <path d="M3.8 16.5c.4-2.4 2.4-3.8 5.4-3.8s5 1.4 5.4 3.8"/>
+        <path d="M6 19.3h6.4"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_acogida(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F0ECF5" r="32"/>
+    <g fill="none" stroke="#594875" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="M3.5 11.2L12 4l8.5 7.2"/>
+        <path d="M6 9.5V19.5a1.2 1.2 0 0 0 1.2 1.2h9.6a1.2 1.2 0 0 0 1.2-1.2V9.5"/>
+        <path d="M12 17.6l-2.5-2.5a1.7 1.7 0 0 1 2.4-2.4l.1.1.1-.1a1.7 1.7 0 0 1 2.4 2.4z"
+              stroke-width="1.75"/>
+    </g>
+</svg>
+
+<svg aria-hidden="true" fill="none" th:class="${clase}" th:fragment="personas_acogida_activos(clase)"
+     viewBox="0 0 64 64">
+    <circle cx="32" cy="32" fill="#F8E3EA" r="32"/>
+    <g fill="none" stroke="#B32250" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+       transform="translate(16 16) scale(1.3333)">
+        <path d="M3.5 11.2L12 4l8.5 7.2"/>
+        <path d="M6 9.5V19.5a1.2 1.2 0 0 0 1.2 1.2h9.6a1.2 1.2 0 0 0 1.2-1.2V9.5"/>
+        <path d="m9.2 14.5 2 2 3.8-3.8"/>
+    </g>
+</svg>
+
+<!-- Detalle de usuario: titulos y campos -->
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="persona_vinculada(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M14.5 20v-1.8a3.8 3.8 0 0 0-3.8-3.8H6.2a3.8 3.8 0 0 0-3.8 3.8V20"/>
+    <circle cx="8.5" cy="7.5" r="3.5"/>
+    <circle cx="19" cy="6.5" r="1.6"/>
+    <circle cx="19" cy="13.5" r="1.6"/>
+    <path d="m14.8 10 2.6-2.5"/>
+    <path d="m14.8 10 2.6 2.5"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="fechas_destacadas(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="17" rx="2" width="18" x="3" y="4"/>
+    <path d="M16 2v4M8 2v4M3 9.5h18"/>
+    <path d="m12 12.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z" stroke-width="1.6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="estado(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M12 3.5v8"/>
+    <path d="M17.7 7a8.2 8.2 0 1 1-11.4 0"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="roles(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M12 21s7.5-3.8 7.5-10.2V5.5L12 2.8 4.5 5.5v5.3C4.5 17.2 12 21 12 21z"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="nombre_persona(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="15" rx="2.5" width="18" x="3" y="4.5"/>
+    <circle cx="8.5" cy="12" r="2.3"/>
+    <path d="M13 9.5h5M13 13h5M13 16h3"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="email_usuario(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.6 7.2"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="miembro_desde(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="17" rx="2" width="18" x="3" y="4"/>
+    <path d="M16 2v4M8 2v4M3 9.5h18"/>
+    <path d="m9.5 15 1.8 1.8 3.4-3.6"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="ultimo_acceso(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7.5v4.7l3 1.8"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="ultima_actualizacion(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <path d="M21 12a9 9 0 0 0-15.4-6.3L3 8"/>
+    <path d="M3 3v5h5"/>
+    <path d="M3 12a9 9 0 0 0 15.4 6.3L21 16"/>
+    <path d="M21 21v-5h-5"/>
+</svg>
+
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"
+     stroke-linejoin="round" stroke-width="2" th:class="${clase}" th:fragment="fecha_baja(clase, color)"
+     th:style="${color != null} ? 'color:' + ${color} : ''" viewBox="0 0 24 24">
+    <rect height="17" rx="2" width="18" x="3" y="4"/>
+    <path d="M16 2v4M8 2v4M3 9.5h18"/>
+    <path d="m10 12.6 4 4m0-4-4 4"/>
+</svg>
+
+<!-- Documento de identidad -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="documento_identidad(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
      xmlns="http://www.w3.org/2000/svg">
-    <path d="M 155.679688 44.605469 C 156.21875 43.789062 157.03125 42.855469 158.144531 43.144531 C 159.875 44.03125 160.777344 45.871094 161.863281 47.398438 C 166.855469 55.1875 172.265625 62.734375 176.515625 70.972656 C 180.445312 78.242188 183.511719 86.160156 184.210938 94.460938 C 184.761719 101.5 183.488281 108.558594 181.355469 115.257812 C 185.476562 110.71875 188.234375 104.78125 188.59375 98.617188 C 194.628906 105.457031 198.945312 113.597656 202.742188 121.828125 C 203.765625 124.34375 205.226562 126.832031 205.066406 129.644531 C 205.519531 139.609375 203.078125 149.800781 197.476562 158.121094 C 192.816406 165.234375 186.132812 170.683594 179.292969 175.597656 C 170.617188 181.671875 161.503906 187.21875 153.644531 194.375 C 139.949219 206.46875 130.175781 223.125 127.195312 241.222656 C 124.015625 258.246094 126.949219 276.328125 135.128906 291.570312 C 133.636719 290.292969 132.449219 288.734375 131.277344 287.175781 C 118.597656 271.328125 112.257812 250.488281 114.324219 230.261719 C 115.085938 220.242188 118.203125 210.597656 121.964844 201.339844 C 124.019531 196.144531 126.339844 191.042969 128.0625 185.722656 C 129.386719 181.332031 130.25 176.457031 128.570312 172.035156 C 127.332031 168.585938 124.183594 165.988281 120.625 165.21875 C 115.550781 164.082031 110.339844 164.90625 105.21875 165.25 C 97.042969 166.097656 88.410156 164.902344 81.375 160.425781 C 75.601562 157.082031 71.851562 151.320312 68.796875 145.566406 C 67.113281 142.28125 64.878906 139.101562 64.464844 135.339844 C 64.367188 132.871094 66.523438 131.246094 68.523438 130.292969 C 76.269531 126.425781 84.519531 123.722656 92.46875 120.332031 C 95.417969 119.054688 98.5 117.960938 101.125 116.058594 C 103.660156 114.265625 105.488281 111.535156 106.289062 108.542969 C 107.039062 105.796875 107.542969 102.832031 109.449219 100.601562 C 111.382812 98.371094 113.84375 96.695312 116.210938 94.96875 C 125.6875 88.488281 136.824219 84.761719 148.148438 83.207031 C 148.542969 72.433594 149.214844 61.5 152.632812 51.195312 C 153.4375 48.914062 154.347656 46.632812 155.679688 44.605469 Z M 125.089844 52.140625 C 125.285156 51.3125 125.957031 50.777344 126.578125 50.253906 C 128.617188 51.179688 130.003906 52.996094 131.378906 54.691406 C 135.8125 60.113281 140.199219 65.578125 144.28125 71.277344 C 144.054688 74.035156 143.996094 76.800781 143.765625 79.558594 C 137.648438 80.40625 131.730469 82.265625 126.050781 84.648438 C 124.90625 77.324219 123.828125 69.953125 123.894531 62.527344 C 123.933594 59.046875 123.988281 55.476562 125.089844 52.140625 Z M 240.699219 80.515625 C 243.976562 77.917969 247.597656 75.773438 251.402344 74.042969 C 251.988281 76.351562 251.269531 78.734375 251.265625 81.078125 C 251.015625 85.953125 250.757812 91.238281 253.027344 95.691406 C 260.171875 97.632812 267.9375 99.867188 272.761719 105.902344 C 276.46875 110.046875 276.121094 116.328125 280.023438 120.351562 C 281.964844 122.710938 285.21875 123.636719 286.867188 126.277344 C 287.808594 128.804688 286.554688 131.441406 285.84375 133.867188 C 284.328125 138.503906 281.554688 142.9375 277.335938 145.546875 C 273.019531 148.265625 267.378906 147.476562 263.199219 150.519531 C 260.261719 152.3125 258.355469 155.613281 258.390625 159.066406 C 258.167969 166.59375 262.378906 173.191406 263.929688 180.371094 C 266.03125 188.796875 266.113281 197.796875 263.464844 206.113281 C 261.738281 211.9375 258.929688 217.347656 256.402344 222.847656 C 251.90625 232.578125 249.953125 243.429688 250.484375 254.113281 C 251.082031 262.5625 252.300781 271.035156 255.046875 279.082031 C 258.0625 278.847656 261.363281 279.132812 263.792969 281.132812 C 266.207031 282.945312 267.523438 285.867188 267.800781 288.828125 C 261.261719 294.359375 253.675781 298.621094 245.59375 301.433594 C 245.664062 296.378906 243.8125 291.296875 240.285156 287.644531 C 237.207031 284.1875 232.644531 282.324219 228.085938 282.015625 C 232.214844 273.574219 233.511719 263.683594 231.3125 254.515625 C 229.863281 247.75 226.5 241.449219 221.886719 236.316406 C 215.523438 229.421875 206.304688 225.148438 196.867188 225.273438 C 186.941406 225 177.304688 229.941406 171.203125 237.691406 C 175.574219 234.71875 180.339844 232.230469 185.554688 231.152344 C 193.414062 229.519531 201.890625 230.832031 208.792969 234.964844 C 215.746094 239.007812 220.941406 245.890625 223.136719 253.609375 C 225.703125 262.066406 225.011719 271.46875 221.242188 279.464844 C 219.386719 283.226562 216.871094 286.648438 213.988281 289.695312 C 218.085938 289.597656 222.1875 289.554688 226.28125 289.597656 C 230.523438 289.636719 234.820312 291.90625 236.746094 295.769531 C 238.144531 298.226562 238.109375 301.132812 237.824219 303.863281 C 226.8125 306.5625 215.296875 307.289062 204.042969 305.886719 C 192.296875 304.480469 181.019531 300.167969 170.941406 294.042969 C 184.3125 307.359375 203.328125 314.707031 222.175781 313.957031 C 232.738281 313.695312 243.164062 311.191406 252.894531 307.125 C 266.863281 301.308594 279.222656 291.152344 286.652344 277.867188 C 289.917969 271.851562 292.191406 265.160156 292.421875 258.273438 C 292.464844 253.386719 291.179688 248.351562 288.089844 244.488281 C 285.355469 241.121094 280.542969 239.535156 276.40625 241.035156 C 273.972656 241.957031 271.183594 242.324219 268.785156 241.105469 C 264.867188 239.335938 262.714844 234.46875 264.125 230.398438 C 264.9375 227.734375 267.089844 225.636719 269.65625 224.632812 C 275.550781 222.015625 282.351562 221.902344 288.457031 223.84375 C 296.058594 226.179688 302.609375 231.757812 306.128906 238.878906 C 310.066406 246.558594 311.210938 255.46875 310.164062 263.972656 C 309.101562 272.773438 305.792969 281.203125 301.140625 288.714844 C 294.570312 299.832031 285.078125 309.0625 274.292969 316.074219 C 258.125 326.503906 238.839844 331.933594 219.625 331.90625 C 201.9375 332.003906 184.082031 327.171875 169.355469 317.25 C 154.769531 307.632812 142.59375 293.613281 137.191406 276.8125 C 129.898438 255.292969 134.21875 230.414062 147.796875 212.28125 C 152.40625 205.789062 158.226562 200.234375 164.539062 195.417969 C 171.5 189.910156 179.175781 185.390625 186.292969 180.097656 C 193.707031 174.636719 200.5625 168.167969 205.324219 160.207031 C 208.882812 154.332031 211.195312 147.714844 212.1875 140.917969 C 213.148438 135.148438 213.019531 129.277344 213.683594 123.480469 C 214.554688 115.445312 217.828125 107.863281 222.027344 101.023438 C 226.898438 93.101562 233.234375 86.066406 240.699219 80.515625 Z M 240.699219 80.515625"/>
+    <rect height="15" rx="2.5" width="19" x="2.5" y="4.5"/>
+    <circle cx="8.5" cy="10.5" r="2"/>
+    <path d="M5.5 15.5c.6-1.6 1.8-2.3 3-2.3s2.4.7 3 2.3"/>
+    <line x1="14" x2="18.5" y1="10" y2="10"/>
+    <line x1="14" x2="18.5" y1="14" y2="14"/>
+</svg>
+
+<!-- Fecha de nacimiento -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="fecha_nacimiento(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
+    <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/>
+    <path d="M2 21h20"/>
+    <path d="M12 7v4"/>
+    <path d="M12 4.5c.8-.9 1.5-1.5 1.5-2.2a1.5 1.5 0 0 0-3 0c0 .7.7 1.3 1.5 2.2z"/>
+</svg>
+
+<!-- Teléfono / Contacto -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="telefono_contacto(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+</svg>
+
+<!-- Dirección postal -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="direccion_postal(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 10.5 12 3l9 7.5"/>
+    <path d="M5 9.5V20h14V9.5"/>
+    <path d="M9.5 20v-6h5v6"/>
+</svg>
+
+<!-- Código postal -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="codigo_postal(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <rect height="14" rx="2" width="18" x="3" y="5"/>
+    <polyline points="3 7 12 13 21 7"/>
+</svg>
+
+<!-- Ciudad / Localidad -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="ciudad_localidad(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M3 21h18"/>
+    <path d="M5 21V7l7-4v18"/>
+    <path d="M12 11h7v10"/>
+    <line x1="8" x2="8" y1="9" y2="9.01"/>
+    <line x1="8" x2="8" y1="13" y2="13.01"/>
+    <line x1="8" x2="8" y1="17" y2="17.01"/>
+    <line x1="15.5" x2="15.5" y1="14.5" y2="14.51"/>
+    <line x1="15.5" x2="15.5" y1="17.5" y2="17.51"/>
+</svg>
+
+<!-- Provincia / Estado -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="provincia_estado(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+    <circle cx="12" cy="11" r="2.2"/>
+</svg>
+
+<!-- País / Región -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="pais_region(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <circle cx="12" cy="12" r="9"/>
+    <line x1="3.6" x2="20.4" y1="9" y2="9"/>
+    <line x1="3.6" x2="20.4" y1="15" y2="15"/>
+    <path d="M12 3a13.5 13.5 0 0 1 0 18"/>
+    <path d="M12 3a13.5 13.5 0 0 0 0 18"/>
+</svg>
+
+<!-- Fecha de supresión legal -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="fecha_supresion_legal(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <circle cx="17.5" cy="17.5" r="4"/>
+    <line x1="15.3" x2="19.7" y1="15.3" y2="19.7"/>
+</svg>
+
+<!-- Consentimiento RGPD -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="consentimiento_rgpd(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 2.5 4.5 6v6c0 5 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.5 7.5-10.5V6L12 2.5z"/>
+    <polyline points="9 12.2 11.2 14.4 15.5 10"/>
+</svg>
+
+
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="campo_texto_simple(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <line x1="5" x2="19" y1="8" y2="8"/>
+    <line x1="5" x2="15" y1="12.5" y2="12.5"/>
+    <line x1="5" x2="11.5" y1="17" y2="17"/>
+</svg>
+
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="fecha_rgpd(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <rect height="10" rx="2" width="13" x="5.5" y="11"/>
+    <path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
+    <circle cx="12" cy="16" fill="currentColor" r="1.2" stroke="none"/>
+</svg>
+
+<!-- Móvil para cabecera de Contacto -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="movil_contacto(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <rect height="19" rx="2.3" width="11" x="6.5" y="2.5"/>
+    <line x1="10.2" x2="13.8" y1="5.5" y2="5.5"/>
+    <circle cx="12" cy="18.2" fill="currentColor" r="0.9" stroke="none"/>
+</svg>
+
+<!-- Fecha de supresión legal (calendario con marca de supresión/borrado) -->
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="fecha_supresion_legal(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <rect height="16.5" rx="2.2" width="18" x="3" y="4.5"/>
+    <line x1="8" x2="8" y1="2.5" y2="6.5"/>
+    <line x1="16" x2="16" y1="2.5" y2="6.5"/>
+    <line x1="3" x2="21" y1="9.5" y2="9.5"/>
+    <line x1="9.8" x2="14.2" y1="13.2" y2="17.6"/>
+    <line x1="14.2" x2="9.8" y1="13.2" y2="17.6"/>
+</svg>
+
+<svg aria-hidden="true"
+     fill="none"
+     stroke="currentColor"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-width="1.8"
+     th:class="${clase}"
+     th:fragment="supresion_legal_reloj(clase, color)"
+     th:style="'color:' + ${color}"
+     viewBox="0 0 24 24"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 3h12"/>
+    <path d="M6 21h12"/>
+    <path d="M7.5 3v4a4.5 4.5 0 0 0 4.5 4.5A4.5 4.5 0 0 0 16.5 7V3"/>
+    <path d="M16.5 21v-4a4.5 4.5 0 0 0-4.5-4.5A4.5 4.5 0 0 0 7.5 17v4"/>
 </svg>
 
 </body>

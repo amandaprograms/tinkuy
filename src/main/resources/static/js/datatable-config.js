@@ -13,14 +13,10 @@ window.initCustomDataTable = function (selectorId, customOptions) {
 
         if (typeof simpleDatatables !== "undefined" && simpleDatatables.DataTable) {
             ConstructorInstance = simpleDatatables.DataTable;
-        } else {
-            if (typeof simpleDatatables !== "undefined") {
-                ConstructorInstance = simpleDatatables;
-            } else {
-                if (typeof window.simpleDatatables !== "undefined") {
-                    ConstructorInstance = window.simpleDatatables;
-                }
-            }
+        } else if (typeof simpleDatatables !== "undefined") {
+            ConstructorInstance = simpleDatatables;
+        } else if (typeof window.simpleDatatables !== "undefined") {
+            ConstructorInstance = window.simpleDatatables;
         }
 
         if (!ConstructorInstance) {
@@ -104,7 +100,14 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                 finalOptions.labels = Object.assign({}, defaultOptions.labels, opcionesUsuario.labels);
             }
 
-            let indicadorCarga = document.querySelector("#tablaAdmin .indicador-carga-tabla");
+            let contenedorTabla = targetElement.closest("#tablaAdmin");
+            let indicadorCarga = null;
+
+            if (contenedorTabla) {
+                indicadorCarga = contenedorTabla.querySelector(".indicador-carga-tabla");
+            } else {
+                indicadorCarga = document.querySelector("#tablaAdmin .indicador-carga-tabla");
+            }
 
             if (indicadorCarga) {
                 indicadorCarga.style.display = "flex";
@@ -126,7 +129,8 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                     let mayorPagina = 1;
                     let paginaActiva = 1;
 
-                    for (let i = 0; i < controles.length; i++) {
+                    let i = 0;
+                    while (i < controles.length) {
                         let control = controles[i];
                         let texto = control.textContent.trim();
                         let numeroPagina = parseInt(texto, 10);
@@ -163,6 +167,8 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                                 paginaActiva = numeroPagina;
                             }
                         }
+
+                        i = i + 1;
                     }
 
                     resultado.paginaActual = paginaActiva;
@@ -236,7 +242,8 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                     let textoPrimero = finalOptions.firstText;
                     let textoUltimo = finalOptions.lastText;
 
-                    for (let i = 0; i < controles.length; i++) {
+                    let i = 0;
+                    while (i < controles.length) {
                         let control = controles[i];
                         let texto = control.textContent.trim();
 
@@ -247,6 +254,8 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                         if (texto === textoUltimo) {
                             aplicarEstadoControl(control, enUltimaPagina);
                         }
+
+                        i = i + 1;
                     }
                 }
             }
@@ -261,20 +270,38 @@ window.initCustomDataTable = function (selectorId, customOptions) {
                     targetElement.classList.add("datatable-init");
                     sincronizarBotonesExtremos(datatableInstance);
 
-                    let contenedorPadre = document.querySelector("#tablaAdmin .cargando-tabla");
+                    let contenedorCargando = null;
 
-                    if (contenedorPadre) {
-                        contenedorPadre.classList.remove("cargando-tabla");
+                    if (contenedorTabla) {
+                        contenedorCargando = contenedorTabla.querySelector(".cargando-tabla");
+                    } else {
+                        contenedorCargando = document.querySelector("#tablaAdmin .cargando-tabla");
+                    }
+
+                    if (contenedorCargando) {
+                        contenedorCargando.classList.remove("cargando-tabla");
                     }
 
                     if (indicadorCarga) {
                         indicadorCarga.style.display = "none";
                     }
 
-                    document.dispatchEvent(new Event("tablaAnimalesInicializada"));
+                    let detalleEvento = {
+                        selector: selectorId,
+                        elemento: targetElement,
+                        instancia: datatableInstance
+                    };
+
+                    document.dispatchEvent(new CustomEvent("tablaAdminInicializada", {
+                        detail: detalleEvento
+                    }));
+                    document.dispatchEvent(new CustomEvent("tablaAnimalesInicializada", {
+                        detail: detalleEvento
+                    }));
                 }
             }
 
+            window.ultimaTablaAdmin = datatableInstance;
             window.instanciaTablaAnimalesAdmin = datatableInstance;
 
             datatableInstance.on("datatable.init", alInicializarTabla);

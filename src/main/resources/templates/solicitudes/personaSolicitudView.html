@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha de persona', ~{fragments/cabeceraPagina :: sinAcciones}, true)}"></header>
+
+                <div aria-live="polite"
+                     class="alerta-problema mb-3"
+                     role="alert"
+                     th:if="${mensajeError != null}">
+                    <p class="my-auto" th:text="${mensajeError}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-correcto mb-3"
+                     role="status"
+                     th:if="${mensajeExito != null}">
+                    <p class="my-auto" th:text="${mensajeExito}"></p>
+                </div>
+
+                <form id="formularioFichaPersonaSolicitud"
+                      method="post"
+                      novalidate
+                      th:action="@{/solicitudes/{solicitudId}/ficha-persona(solicitudId=${solicitud.id})}"
+                      th:object="${personaCompletaDto}">
+
+                    <div aria-live="polite"
+                         class="alerta-problema mb-4"
+                         role="alert"
+                         th:if="${#fields.hasGlobalErrors()}">
+                        <p class="my-auto"
+                           th:each="error : ${#fields.globalErrors()}"
+                           th:text="${error}"></p>
+                    </div>
+
+                    <section aria-label="Identificación y dirección de la persona"
+                             class="row g-4 mb-4 align-items-stretch">
+
+                        <div class="col-12 col-xl-6 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: informacion(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                        <h2 class="h6 fw-bold mb-0">Identificación y nacimiento</h2>
+                                    </div>
+                                    <span class="small texto-suave"
+                                          th:text="'Solicitud #' + ${solicitud.id} + ' · ' + ${persona.nombre} + ' ' + ${persona.apellido1}">Solicitud</span>
+                                </div>
+
+                                <div class="row g-3 small">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="tipoDocumentoIdentidad">Tipo de documento *</label>
+                                        <select class="form-select"
+                                                id="tipoDocumentoIdentidad"
+                                                th:attr="aria-describedby=${#fields.hasErrors('tipoDocumentoIdentidad')} ? 'errorTipoDocumentoIdentidad' : null,
+                                                         aria-invalid=${#fields.hasErrors('tipoDocumentoIdentidad')}"
+                                                th:classappend="${#fields.hasErrors('tipoDocumentoIdentidad')} ? ' campo-error' : ''"
+                                                th:field="*{tipoDocumentoIdentidad}">
+                                            <option value="">Selecciona un tipo</option>
+                                            <option th:each="tipo : ${tiposDocumento}"
+                                                    th:text="${tipo.name()}"
+                                                    th:value="${tipo}"></option>
+                                        </select>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorTipoDocumentoIdentidad"
+                                             th:errors="*{tipoDocumentoIdentidad}"
+                                             th:if="${#fields.hasErrors('tipoDocumentoIdentidad')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="numeroDocumentoIdentidad">Número de documento *</label>
+                                        <input class="form-control"
+                                               id="numeroDocumentoIdentidad"
+                                               maxlength="10"
+                                               th:attr="aria-describedby=${#fields.hasErrors('numeroDocumentoIdentidad')} ? 'errorNumeroDocumentoIdentidad' : null,
+                                                        aria-invalid=${#fields.hasErrors('numeroDocumentoIdentidad')}"
+                                               th:classappend="${#fields.hasErrors('numeroDocumentoIdentidad')} ? ' campo-error' : ''"
+                                               th:field="*{numeroDocumentoIdentidad}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorNumeroDocumentoIdentidad"
+                                             th:errors="*{numeroDocumentoIdentidad}"
+                                             th:if="${#fields.hasErrors('numeroDocumentoIdentidad')}"></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="fechaNacimiento">Fecha de nacimiento *</label>
+                                        <input class="form-control"
+                                               id="fechaNacimiento"
+                                               th:attr="aria-describedby=${#fields.hasErrors('fechaNacimiento')} ? 'errorFechaNacimiento' : null,
+                                                        aria-invalid=${#fields.hasErrors('fechaNacimiento')}"
+                                               th:classappend="${#fields.hasErrors('fechaNacimiento')} ? ' campo-error' : ''"
+                                               th:field="*{fechaNacimiento}"
+                                               type="date">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorFechaNacimiento"
+                                             th:errors="*{fechaNacimiento}"
+                                             th:if="${#fields.hasErrors('fechaNacimiento')}"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-xl-6 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: persona_vinculada(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Dirección</h2>
+                                </div>
+
+                                <div class="row g-3 small">
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="direccionBasica">Dirección básica *</label>
+                                        <input class="form-control"
+                                               id="direccionBasica"
+                                               maxlength="255"
+                                               th:attr="aria-describedby=${#fields.hasErrors('direccionBasica')} ? 'errorDireccionBasica' : null,
+                                                        aria-invalid=${#fields.hasErrors('direccionBasica')}"
+                                               th:classappend="${#fields.hasErrors('direccionBasica')} ? ' campo-error' : ''"
+                                               th:field="*{direccionBasica}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorDireccionBasica"
+                                             th:errors="*{direccionBasica}"
+                                             th:if="${#fields.hasErrors('direccionBasica')}"></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="detallesDireccion">Detalles de dirección</label>
+                                        <input class="form-control"
+                                               id="detallesDireccion"
+                                               maxlength="255"
+                                               th:attr="aria-describedby=${#fields.hasErrors('detallesDireccion')} ? 'errorDetallesDireccion' : null,
+                                                        aria-invalid=${#fields.hasErrors('detallesDireccion')}"
+                                               th:classappend="${#fields.hasErrors('detallesDireccion')} ? ' campo-error' : ''"
+                                               th:field="*{detallesDireccion}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorDetallesDireccion"
+                                             th:errors="*{detallesDireccion}"
+                                             th:if="${#fields.hasErrors('detallesDireccion')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="codigoPostal">Código postal *</label>
+                                        <input class="form-control"
+                                               id="codigoPostal"
+                                               maxlength="20"
+                                               th:attr="aria-describedby=${#fields.hasErrors('codigoPostal')} ? 'errorCodigoPostal' : null,
+                                                        aria-invalid=${#fields.hasErrors('codigoPostal')}"
+                                               th:classappend="${#fields.hasErrors('codigoPostal')} ? ' campo-error' : ''"
+                                               th:field="*{codigoPostal}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorCodigoPostal"
+                                             th:errors="*{codigoPostal}"
+                                             th:if="${#fields.hasErrors('codigoPostal')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="ciudad">Ciudad *</label>
+                                        <input class="form-control"
+                                               id="ciudad"
+                                               maxlength="100"
+                                               th:attr="aria-describedby=${#fields.hasErrors('ciudad')} ? 'errorCiudad' : null,
+                                                        aria-invalid=${#fields.hasErrors('ciudad')}"
+                                               th:classappend="${#fields.hasErrors('ciudad')} ? ' campo-error' : ''"
+                                               th:field="*{ciudad}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorCiudad"
+                                             th:errors="*{ciudad}"
+                                             th:if="${#fields.hasErrors('ciudad')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="provinciaEstado">Provincia / Estado *</label>
+                                        <input class="form-control"
+                                               id="provinciaEstado"
+                                               maxlength="100"
+                                               th:attr="aria-describedby=${#fields.hasErrors('provinciaEstado')} ? 'errorProvinciaEstado' : null,
+                                                        aria-invalid=${#fields.hasErrors('provinciaEstado')}"
+                                               th:classappend="${#fields.hasErrors('provinciaEstado')} ? ' campo-error' : ''"
+                                               th:field="*{provinciaEstado}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorProvinciaEstado"
+                                             th:errors="*{provinciaEstado}"
+                                             th:if="${#fields.hasErrors('provinciaEstado')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="paisId">País *</label>
+                                        <select class="form-select"
+                                                id="paisId"
+                                                th:attr="aria-describedby=${#fields.hasErrors('paisId')} ? 'errorPaisId' : null,
+                                                         aria-invalid=${#fields.hasErrors('paisId')}"
+                                                th:classappend="${#fields.hasErrors('paisId')} ? ' campo-error' : ''"
+                                                th:field="*{paisId}">
+                                            <option value="">Selecciona un país</option>
+                                            <option th:each="pais : ${paises}"
+                                                    th:text="${pais.nombre}"
+                                                    th:value="${pais.id}"></option>
+                                        </select>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorPaisId"
+                                             th:errors="*{paisId}"
+                                             th:if="${#fields.hasErrors('paisId')}"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <div class="d-flex justify-content-end gap-2 pt-1">
+                        <a class="btn color-claro py-2 px-4 text-decoration-none"
+                           th:href="@{/solicitudes/{solicitudId}/aceptar(solicitudId=${solicitud.id})}">
+                            Volver a aceptar
+                        </a>
+                        <button class="btn color-acento py-2 px-4" type="submit">
+                            Guardar ficha
+                        </button>
+                    </div>
+
+                </form>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/volver-atras.js}"></script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container py-4 py-md-5">
+
+    <div class="mb-4">
+        <h1 class="h3 fw-bold color-texto mb-1">Registro y solicitud</h1>
+        <p class="texto-suave mb-0">
+            Crea tu cuenta, completa tus datos básicos y adjunta el cuestionario en PDF.
+        </p>
+    </div>
+
+    <form enctype="multipart/form-data"
+          id="formularioRegistroSolicitud"
+          method="post"
+          novalidate
+          th:action="@{/registro}"
+          th:object="${registroSolicitudDto}">
+
+        <input th:field="*{animalId}" type="hidden">
+
+        <div aria-live="polite"
+             class="alerta-problema mb-4"
+             role="alert"
+             th:if="${#fields.hasGlobalErrors()}">
+            <p class="my-auto"
+               th:each="error : ${#fields.globalErrors()}"
+               th:text="${error}"></p>
+        </div>
+
+        <section aria-label="Datos de acceso y persona" class="row g-4 mb-4">
+
+            <div class="col-12 col-lg-6">
+                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100">
+                    <h2 class="h6 fw-bold titulo-tarjeta pb-2 mb-3 border-bottom">Datos de usuario</h2>
+
+                    <div class="row g-3 small">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold color-texto" for="nombreUsuario">Nombre de usuario
+                                *</label>
+                            <input class="form-control"
+                                   id="nombreUsuario"
+                                   th:attr="aria-describedby=${#fields.hasErrors('nombreUsuario')} ? 'errorNombreUsuario' : null,
+                                            aria-invalid=${#fields.hasErrors('nombreUsuario')}"
+                                   th:classappend="${#fields.hasErrors('nombreUsuario')} ? ' campo-error' : ''"
+                                   th:field="*{nombreUsuario}"
+                                   type="text">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorNombreUsuario"
+                                 th:errors="*{nombreUsuario}"
+                                 th:if="${#fields.hasErrors('nombreUsuario')}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold color-texto" for="email">Correo electrónico *</label>
+                            <input class="form-control"
+                                   id="email"
+                                   th:attr="aria-describedby=${#fields.hasErrors('email')} ? 'errorEmail' : null,
+                                            aria-invalid=${#fields.hasErrors('email')}"
+                                   th:classappend="${#fields.hasErrors('email')} ? ' campo-error' : ''"
+                                   th:field="*{email}"
+                                   type="email">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorEmail"
+                                 th:errors="*{email}"
+                                 th:if="${#fields.hasErrors('email')}"></div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold color-texto" for="password">Contraseña *</label>
+                            <input class="form-control"
+                                   id="password"
+                                   th:attr="aria-describedby=${#fields.hasErrors('password')} ? 'errorPassword' : null,
+                                            aria-invalid=${#fields.hasErrors('password')}"
+                                   th:classappend="${#fields.hasErrors('password')} ? ' campo-error' : ''"
+                                   th:field="*{password}"
+                                   type="password">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorPassword"
+                                 th:errors="*{password}"
+                                 th:if="${#fields.hasErrors('password')}"></div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold color-texto" for="confirmarPassword">Confirmar
+                                contraseña *</label>
+                            <input class="form-control"
+                                   id="confirmarPassword"
+                                   th:attr="aria-describedby=${#fields.hasErrors('confirmarPassword')} ? 'errorConfirmarPassword' : null,
+                                            aria-invalid=${#fields.hasErrors('confirmarPassword')}"
+                                   th:classappend="${#fields.hasErrors('confirmarPassword')} ? ' campo-error' : ''"
+                                   th:field="*{confirmarPassword}"
+                                   type="password">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorConfirmarPassword"
+                                 th:errors="*{confirmarPassword}"
+                                 th:if="${#fields.hasErrors('confirmarPassword')}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100">
+                    <h2 class="h6 fw-bold titulo-tarjeta pb-2 mb-3 border-bottom">Datos personales</h2>
+
+                    <div class="row g-3 small">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold color-texto" for="nombre">Nombre *</label>
+                            <input class="form-control"
+                                   id="nombre"
+                                   th:attr="aria-describedby=${#fields.hasErrors('nombre')} ? 'errorNombre' : null,
+                                            aria-invalid=${#fields.hasErrors('nombre')}"
+                                   th:classappend="${#fields.hasErrors('nombre')} ? ' campo-error' : ''"
+                                   th:field="*{nombre}"
+                                   type="text">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorNombre"
+                                 th:errors="*{nombre}"
+                                 th:if="${#fields.hasErrors('nombre')}"></div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold color-texto" for="apellido1">Primer apellido *</label>
+                            <input class="form-control"
+                                   id="apellido1"
+                                   th:attr="aria-describedby=${#fields.hasErrors('apellido1')} ? 'errorApellido1' : null,
+                                            aria-invalid=${#fields.hasErrors('apellido1')}"
+                                   th:classappend="${#fields.hasErrors('apellido1')} ? ' campo-error' : ''"
+                                   th:field="*{apellido1}"
+                                   type="text">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorApellido1"
+                                 th:errors="*{apellido1}"
+                                 th:if="${#fields.hasErrors('apellido1')}"></div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold color-texto" for="apellido2">Segundo apellido</label>
+                            <input class="form-control"
+                                   id="apellido2"
+                                   th:attr="aria-describedby=${#fields.hasErrors('apellido2')} ? 'errorApellido2' : null,
+                                            aria-invalid=${#fields.hasErrors('apellido2')}"
+                                   th:classappend="${#fields.hasErrors('apellido2')} ? ' campo-error' : ''"
+                                   th:field="*{apellido2}"
+                                   type="text">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorApellido2"
+                                 th:errors="*{apellido2}"
+                                 th:if="${#fields.hasErrors('apellido2')}"></div>
+                        </div>
+
+                        <div class="col-4 col-md-2">
+                            <label class="form-label fw-semibold color-texto" for="prefijoPais">Prefijo</label>
+                            <input class="form-control"
+                                   id="prefijoPais"
+                                   th:attr="aria-describedby=${#fields.hasErrors('prefijoPais')} ? 'errorPrefijoPais' : null,
+                                            aria-invalid=${#fields.hasErrors('prefijoPais')}"
+                                   th:classappend="${#fields.hasErrors('prefijoPais')} ? ' campo-error' : ''"
+                                   th:field="*{prefijoPais}"
+                                   type="text">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorPrefijoPais"
+                                 th:errors="*{prefijoPais}"
+                                 th:if="${#fields.hasErrors('prefijoPais')}"></div>
+                        </div>
+
+                        <div class="col-8 col-md-4">
+                            <label class="form-label fw-semibold color-texto" for="telefono">Teléfono *</label>
+                            <input class="form-control"
+                                   id="telefono"
+                                   th:attr="aria-describedby=${#fields.hasErrors('telefono')} ? 'errorTelefono' : null,
+                                            aria-invalid=${#fields.hasErrors('telefono')}"
+                                   th:classappend="${#fields.hasErrors('telefono')} ? ' campo-error' : ''"
+                                   th:field="*{telefono}"
+                                   type="text">
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorTelefono"
+                                 th:errors="*{telefono}"
+                                 th:if="${#fields.hasErrors('telefono')}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section aria-label="Solicitud y cuestionario PDF" class="row g-4 mb-4">
+
+            <div class="col-12 col-lg-6">
+                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100">
+                    <h2 class="h6 fw-bold titulo-tarjeta pb-2 mb-3 border-bottom">Detalles de la solicitud</h2>
+
+                    <div class="row g-3 small">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold color-texto" for="tipoSolicitud">Tipo de solicitud
+                                *</label>
+                            <select class="form-select"
+                                    id="tipoSolicitud"
+                                    th:attr="aria-describedby=${#fields.hasErrors('tipoSolicitud')} ? 'errorTipoSolicitud' : null,
+                                             aria-invalid=${#fields.hasErrors('tipoSolicitud')}"
+                                    th:classappend="${#fields.hasErrors('tipoSolicitud')} ? ' campo-error' : ''"
+                                    th:field="*{tipoSolicitud}">
+                                <option value="">Selecciona una opción</option>
+                                <option th:each="tipo : ${tiposSolicitud}"
+                                        th:text="${tipo.etiqueta}"
+                                        th:value="${tipo}"></option>
+                            </select>
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorTipoSolicitud"
+                                 th:errors="*{tipoSolicitud}"
+                                 th:if="${#fields.hasErrors('tipoSolicitud')}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold color-texto" for="comentarios">Comentarios</label>
+                            <textarea class="form-control"
+                                      id="comentarios"
+                                      rows="3"
+                                      th:attr="aria-describedby=${#fields.hasErrors('comentarios')} ? 'errorComentarios' : null,
+                                               aria-invalid=${#fields.hasErrors('comentarios')}"
+                                      th:classappend="${#fields.hasErrors('comentarios')} ? ' campo-error' : ''"
+                                      th:field="*{comentarios}"></textarea>
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorComentarios"
+                                 th:errors="*{comentarios}"
+                                 th:if="${#fields.hasErrors('comentarios')}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       id="consentimientoRgpd"
+                                       th:attr="aria-describedby=${#fields.hasErrors('consentimientoRgpd')} ? 'errorConsentimientoRgpd' : null,
+                                                aria-invalid=${#fields.hasErrors('consentimientoRgpd')}"
+                                       th:classappend="${#fields.hasErrors('consentimientoRgpd')} ? ' campo-error' : ''"
+                                       th:field="*{consentimientoRgpd}"
+                                       type="checkbox">
+                                <label class="form-check-label fw-semibold color-texto"
+                                       for="consentimientoRgpd">
+                                    Acepto el consentimiento RGPD para el tratamiento de mis datos *
+                                </label>
+                            </div>
+                            <div aria-live="polite"
+                                 class="mensaje-error-campo mt-1"
+                                 id="errorConsentimientoRgpd"
+                                 th:errors="*{consentimientoRgpd}"
+                                 th:if="${#fields.hasErrors('consentimientoRgpd')}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100">
+                    <h2 class="h6 fw-bold titulo-tarjeta pb-2 mb-3 border-bottom">Cuestionario en PDF</h2>
+
+                    <div class="small">
+                        <p class="texto-suave mb-3">
+                            Descarga la plantilla del cuestionario, rellénala y súbela aquí en formato PDF.
+                        </p>
+
+                        <div class="mb-3">
+                            <a class="btn btn-sm color-sencillo"
+                               th:href="@{/registro/cuestionario-plantilla}">
+                                Descargar cuestionario PDF
+                            </a>
+                        </div>
+
+                        <label class="form-label fw-semibold color-texto" for="archivoCuestionario">
+                            Cuestionario completado (PDF) *
+                        </label>
+                        <input accept="application/pdf,.pdf"
+                               class="form-control"
+                               id="archivoCuestionario"
+                               th:attr="aria-describedby=${#fields.hasErrors('archivoCuestionario')} ? 'errorArchivoCuestionario' : null,
+                                        aria-invalid=${#fields.hasErrors('archivoCuestionario')}"
+                               th:classappend="${#fields.hasErrors('archivoCuestionario')} ? ' campo-error' : ''"
+                               th:field="*{archivoCuestionario}"
+                               type="file">
+                        <small class="form-text texto-suave d-block mt-1 leyenda-campo">
+                            Solo se admite archivo en formato PDF.
+                        </small>
+                        <div aria-live="polite"
+                             class="mensaje-error-campo mt-1"
+                             id="errorArchivoCuestionario"
+                             th:errors="*{archivoCuestionario}"
+                             th:if="${#fields.hasErrors('archivoCuestionario')}"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a class="btn color-claro py-2 px-4 text-decoration-none" th:href="@{/}">Cancelar</a>
+            <button class="btn color-acento py-2 px-4" type="submit">Enviar solicitud</button>
+        </div>
+
+    </form>
+
+</div>
+
+<script th:src="@{/js/validacion-registro-solicitud.js}"></script>
+</body>
+</html>

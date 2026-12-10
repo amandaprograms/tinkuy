@@ -19,6 +19,7 @@ public class ListadoAnimalesAdminDto {
     private String nombre;
     private String especie;
     private String estado;
+    private String numeroMicrochip;
     private SexoAnimalEnum sexo;
     private TamanoAnimalEnum tamano;
     private Integer edad;

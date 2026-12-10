@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Editar usuario', ~{fragments/accionesCabecera :: formularioUsuarioAdmin('/usuario/', 'formularioEditarUsuario', 'Guardar', ${usuarioDadoDeBaja})}, true)}"></header>
+
+                <form class="formulario-editar-usuario"
+                      id="formularioEditarUsuario"
+                      method="post"
+                      novalidate
+                      th:action="@{/usuario/{id}/editar(id=${usuarioId})}"
+                      th:object="${usuarioEdicionDto}">
+
+                    <div aria-live="polite"
+                         class="alerta-problema mb-3"
+                         role="alert"
+                         th:if="${#fields.hasGlobalErrors()}">
+                        <p class="my-auto"
+                           th:each="error : ${#fields.globalErrors()}"
+                           th:text="${error}">
+                        </p>
+                    </div>
+
+                    <div aria-live="polite"
+                         class="alerta-problema mb-3"
+                         role="alert"
+                         th:if="${usuarioDadoDeBaja}">
+                        <p class="my-auto">
+                            Este usuario está dado de baja. No puede volver a darse de alta.
+                        </p>
+                    </div>
+
+                    <section aria-label="Datos de cuenta y roles"
+                             class="row g-4 mb-4 align-items-stretch">
+
+                        <div class="col-12 col-xl-7 col-xxl-8 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: informacion(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Datos de cuenta</h2>
+                                </div>
+
+                                <div class="row g-3 small">
+
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="nombreUsuario">Nombre de usuario *</label>
+                                        <input aria-required="true"
+                                               class="form-control"
+                                               id="nombreUsuario"
+                                               maxlength="80"
+                                               placeholder="Ej. ana.garcia"
+                                               th:attr="aria-describedby=${#fields.hasErrors('nombreUsuario')} ? 'errorNombreUsuario' : null,
+                                                    aria-invalid=${#fields.hasErrors('nombreUsuario')}"
+                                               th:classappend="${#fields.hasErrors('nombreUsuario')} ? ' campo-error' : ''"
+                                               th:field="*{nombreUsuario}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorNombreUsuario"
+                                             th:errors="*{nombreUsuario}"
+                                             th:if="${#fields.hasErrors('nombreUsuario')}"></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="form-check form-switch pt-1">
+                                            <input class="form-check-input"
+                                                   id="activo"
+                                                   th:disabled="${usuarioDadoDeBaja}"
+                                                   th:field="*{activo}"
+                                                   type="checkbox">
+                                            <label class="form-check-label fw-semibold color-texto"
+                                                   for="activo">
+                                                Usuario activo
+                                            </label>
+                                        </div>
+                                        <p class="small texto-suave mt-1 mb-0">
+                                            Desactivar esta opción bloquea o suspende el acceso de la cuenta sin
+                                            registrar una baja formal.
+                                        </p>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorActivo"
+                                             th:errors="*{activo}"
+                                             th:if="${#fields.hasErrors('activo')}"></div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-xl-5 col-xxl-4 d-flex flex-column">
+                            <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: roles(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Roles *</h2>
+                                </div>
+
+                                <div class="d-flex flex-column gap-2 small"
+                                     th:if="${rolesDisponibles != null}">
+                                    <th:block th:each="rol : ${rolesDisponibles}">
+                                        <div class="form-check"
+                                             th:if="${rol != null}">
+                                            <input class="form-check-input"
+                                                   th:disabled="${usuarioDadoDeBaja}"
+                                                   th:field="*{rolIds}"
+                                                   th:id="${'rol_' + rol.id}"
+                                                   th:value="${rol.id}"
+                                                   type="checkbox">
+                                            <label class="form-check-label color-texto"
+                                                   th:for="${'rol_' + rol.id}"
+                                                   th:text="${rol.nombre}"></label>
+                                        </div>
+                                    </th:block>
+                                    <div aria-live="polite"
+                                         class="mensaje-error-campo"
+                                         id="errorRolIds"
+                                         th:errors="*{rolIds}"
+                                         th:if="${#fields.hasErrors('rolIds')}"></div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </section>
+
+                </form>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

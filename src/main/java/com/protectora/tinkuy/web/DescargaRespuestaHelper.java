@@ -1,5 +1,7 @@
 package com.protectora.tinkuy.web;
 
+import com.protectora.tinkuy.exceptions.RecursoNoEncontradoException;
+import com.protectora.tinkuy.services.ArchivosService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +13,18 @@ import java.nio.charset.StandardCharsets;
 
 @Component
 public class DescargaRespuestaHelper {
+
+    public ResponseEntity<Resource> responderDescargaDocumento(
+            String nombreArchivo,
+            ArchivosService archivosService
+    ) {
+        if (nombreArchivo == null || nombreArchivo.isBlank()) {
+            throw new RecursoNoEncontradoException("El documento solicitado no existe.");
+        }
+
+        Resource recurso = archivosService.cargarDocumento(nombreArchivo);
+        return crearRespuestaDescarga(nombreArchivo, recurso);
+    }
 
     public ResponseEntity<Resource> crearRespuestaDescarga(String nombreArchivo, Resource recurso) {
 

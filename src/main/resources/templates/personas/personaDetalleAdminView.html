@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+        </div>
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha de persona', ~{fragments/accionesCabecera :: detalleAdmin(${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : '/persona/'}, '/persona/' + ${persona.id} + '/editar', 'Editar persona')}, true)}"></header>
+
+                <div aria-live="polite"
+                     class="alerta-problema mb-3"
+                     role="alert"
+                     th:if="${mensajeError != null}">
+                    <p class="my-auto" th:text="${mensajeError}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-correcto mb-3"
+                     role="status"
+                     th:if="${mensajeExito != null}">
+                    <p class="my-auto" th:text="${mensajeExito}"></p>
+                </div>
+
+                <section aria-label="Datos principales y documentación de la persona"
+                         class="row g-4 mb-4 align-items-stretch" role="region">
+
+                    <div class="col-12 col-xxl-8 d-flex flex-column gap-4">
+                        <div class="row g-4 align-items-stretch">
+                            <div class="col-12 col-xl-6 d-flex flex-column">
+                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: nombre_persona(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                            <h2 class="h6 fw-bold mb-0">Datos personales</h2>
+                                        </div>
+                                        <span class="badge badge-resaltado-fuerte"
+                                              th:if="${persona.dadoDeBaja}">Dado de baja</span>
+                                    </div>
+
+                                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                        <li class="row align-items-center g-3 py-1">
+                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Nombre
+                                            </span>
+                                            <span class="col-6 fw-semibold color-texto text-start"
+                                                  th:text="${persona.nombre != null and !#strings.isEmpty(#strings.trim(persona.nombre)) ? persona.nombre : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-3 py-1">
+                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Primer apellido
+                                            </span>
+                                            <span class="col-6 fw-semibold color-texto text-start"
+                                                  th:text="${persona.apellido1 != null and !#strings.isEmpty(#strings.trim(persona.apellido1)) ? persona.apellido1 : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-3 py-1">
+                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Segundo apellido
+                                            </span>
+                                            <span class="col-6 fw-semibold color-texto text-start"
+                                                  th:text="${persona.apellido2 != null and !#strings.isEmpty(#strings.trim(persona.apellido2)) ? persona.apellido2 : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-3 py-1">
+                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: documento_identidad(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Documento
+                                            </span>
+                                            <span class="col-6 d-flex align-items-center flex-wrap gap-2 text-start">
+                                                <span class="badge badge-neutro"
+                                                      th:if="${persona.tipoDocumentoIdentidad != null and !#strings.isEmpty(#strings.trim(persona.tipoDocumentoIdentidad))}"
+                                                      th:text="${persona.tipoDocumentoIdentidad}">DNI</span>
+                                                <span class="fw-semibold color-texto"
+                                                      th:text="${persona.documentoIdentidad != null and !#strings.isEmpty(#strings.trim(persona.documentoIdentidad)) ? persona.documentoIdentidad : '-'}">-</span>
+                                            </span>
+                                        </li>
+                                        <li class="row align-items-center g-3 py-1">
+                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: fecha_nacimiento(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Fecha de nacimiento
+                                            </span>
+                                            <span class="col-6 fw-semibold color-texto text-start"
+                                                  th:text="${persona.fechaNacimiento != null ? #temporals.format(persona.fechaNacimiento, 'dd/MM/yyyy') : '-'}">-</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-xl-6 d-flex flex-column">
+                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                    <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: movil_contacto(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                        <h2 class="h6 fw-bold mb-0">Contacto</h2>
+                                    </div>
+
+                                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: email_usuario(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Email
+                                            </span>
+                                            <span class="col-7 fw-semibold color-texto text-start"
+                                                  th:text="${persona.email != null and !#strings.isEmpty(#strings.trim(persona.email)) ? persona.email : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: telefono_contacto(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Teléfono
+                                            </span>
+                                            <span class="col-7 fw-semibold color-texto text-start"
+                                                  th:text="${persona.telefono != null and !#strings.isEmpty(#strings.trim(persona.telefono)) ? persona.telefono : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: direccion_postal(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Dirección
+                                            </span>
+                                            <span class="col-7 fw-semibold color-texto text-start"
+                                                  th:text="${persona.direccion != null and !#strings.isEmpty(#strings.trim(persona.direccion)) ? persona.direccion : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: codigo_postal(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Código postal
+                                            </span>
+                                            <span class="col-7 fw-semibold color-texto text-start"
+                                                  th:text="${persona.codigoPostal != null and !#strings.isEmpty(#strings.trim(persona.codigoPostal)) ? persona.codigoPostal : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: ciudad_localidad(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Ciudad
+                                            </span>
+                                            <span class="col-7 fw-semibold color-texto text-start"
+                                                  th:text="${persona.ciudad != null and !#strings.isEmpty(#strings.trim(persona.ciudad)) ? persona.ciudad : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: provincia_estado(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Provincia
+                                            </span>
+                                            <span class="col-7 fw-semibold color-texto text-start"
+                                                  th:text="${persona.provincia != null and !#strings.isEmpty(#strings.trim(persona.provincia)) ? persona.provincia : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: pais_region(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                País
+                                            </span>
+                                            <span class="col-7 fw-semibold color-texto text-start"
+                                                  th:text="${persona.pais != null and !#strings.isEmpty(#strings.trim(persona.pais)) ? persona.pais : '-'}">-</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-4 align-items-stretch flex-grow-1">
+                            <div class="col-12 col-xl-6 d-flex flex-column">
+                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: usuarios_menu(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                            <h2 class="h6 fw-bold mb-0">Usuario asociado</h2>
+                                        </div>
+                                        <a class="btn btn-sm color-principal-suave d-inline-flex align-items-center gap-1"
+                                           th:href="@{/usuario/{id}(id=${persona.usuarioId})}"
+                                           th:if="${persona.usuarioId != null}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                            <span>Ver ficha</span>
+                                        </a>
+                                    </div>
+
+                                    <div class="d-flex flex-column justify-content-center"
+                                         th:if="${persona.nombreUsuario != null and !#strings.isEmpty(#strings.trim(persona.nombreUsuario))}">
+                                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                            <li class="row align-items-center g-0 py-1">
+                                                <span class="col-5 texto-suave d-flex align-items-center gap-2">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: usuarios_menu(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    Usuario
+                                                </span>
+                                                <span class="col-7 fw-semibold color-texto text-start"
+                                                      th:text="${persona.nombreUsuario}">usuario</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="py-2 d-flex justify-content-center align-items-center flex-grow-1"
+                                         th:unless="${persona.nombreUsuario != null and !#strings.isEmpty(#strings.trim(persona.nombreUsuario))}">
+                                        <p class="texto-suave small fst-italic mb-0">
+                                            No tiene usuario asociado
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-xl-6 d-flex flex-column">
+                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                    <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: consentimiento_rgpd(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                        <h2 class="h6 fw-bold mb-0">Consentimiento RGPD</h2>
+                                    </div>
+
+                                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-7 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: consentimiento_rgpd(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Consentimiento RGPD
+                                            </span>
+                                            <span class="col-5 text-start">
+                                                <span class="badge badge-verde"
+                                                      th:if="${persona.tieneConsentimientoRgpd}">Otorgado</span>
+                                                <span class="badge badge-neutro"
+                                                      th:unless="${persona.tieneConsentimientoRgpd}">Pendiente</span>
+                                            </span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-7 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: fecha_rgpd(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Fecha RGPD
+                                            </span>
+                                            <span class="col-5 fw-semibold color-texto text-start"
+                                                  th:text="${persona.fechaConsentimientoRgpd != null ? #temporals.format(persona.fechaConsentimientoRgpd, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xl-12 col-xxl-4 d-flex flex-column">
+                        <div class="row g-4 align-items-stretch flex-grow-1">
+                            <div class="col-12 col-xl-6 col-xxl-12 d-flex flex-column">
+                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                    <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: fechas_destacadas(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                        <h2 class="h6 fw-bold mb-0">Fechas</h2>
+                                    </div>
+
+                                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-7 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: miembro_desde(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Fecha de registro
+                                            </span>
+                                            <span class="col-5 fw-semibold color-texto text-start"
+                                                  th:text="${persona.fechaRegistro != null ? #temporals.format(persona.fechaRegistro, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-7 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: fecha_baja(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Fecha de baja
+                                            </span>
+                                            <span class="col-5 fw-semibold color-texto text-start"
+                                                  th:text="${persona.fechaBaja != null ? #temporals.format(persona.fechaBaja, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                        </li>
+                                        <li class="row align-items-center g-0 py-1">
+                                            <span class="col-7 texto-suave d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: supresion_legal_reloj(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                Fecha de supresión legal
+                                            </span>
+                                            <span class="col-5 fw-semibold color-texto text-start"
+                                                  th:text="${persona.fechaSupresionLegal != null ? #temporals.format(persona.fechaSupresionLegal, 'dd/MM/yyyy HH:mm') : '-'}">-</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-xl-6 col-xxl-12 d-flex flex-column flex-xxl-grow-1">
+                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                                    <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: documento(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                        <h2 class="h6 fw-bold mb-0">Documentos</h2>
+                                    </div>
+                                    <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small ps-1">
+                                        <li class="d-flex justify-content-between align-items-center py-1"
+                                            th:attr="data-bs-target=${total > 0 ? '#modalDocumentos' : null},
+                                                 data-bs-toggle=${total > 0 ? 'modal' : null},
+                                                 data-tipo=${total > 0 ? 'adopcion' : null},
+                                                 role=${total > 0 ? 'button' : null}"
+                                            th:with="docsValidos=${persona.documentosAdopcion != null ? persona.documentosAdopcion.?[urlArchivo != null and !#strings.isEmpty(#strings.trim(urlArchivo))] : #lists.emptyList()},
+                                                 total=${#lists.size(docsValidos)}">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: documento(clase='icono-svg d-block flex-shrink-0', color='var(--color-principal)')}"></th:block>
+                                                <div>
+                                                    <div class="fw-semibold color-texto">Contratos de adopción</div>
+                                                    <div class="texto-suave texto-contador-doc"
+                                                         th:text="${total == 1 ? '1 documento' : total + ' documentos'}">
+                                                        0 documentos
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <th:block th:if="${total != null and total > 0}">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: siguiente(clase='icono-svg', color='currentColor')}"></th:block>
+                                            </th:block>
+                                        </li>
+
+                                        <li class="d-flex justify-content-between align-items-center py-1"
+                                            th:attr="data-bs-target=${total > 0 ? '#modalDocumentos' : null},
+                                                 data-bs-toggle=${total > 0 ? 'modal' : null},
+                                                 data-tipo=${total > 0 ? 'acogida' : null},
+                                                 role=${total > 0 ? 'button' : null}"
+                                            th:with="docsValidos=${persona.documentosAcogida != null ? persona.documentosAcogida.?[urlArchivo != null and !#strings.isEmpty(#strings.trim(urlArchivo))] : #lists.emptyList()},
+                                                 total=${#lists.size(docsValidos)}">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: documento(clase='icono-svg d-block flex-shrink-0', color='var(--color-principal)')}"></th:block>
+                                                <div>
+                                                    <div class="fw-semibold color-texto">Contratos de acogida</div>
+                                                    <div class="texto-suave texto-contador-doc"
+                                                         th:text="${total == 1 ? '1 documento' : total + ' documentos'}">
+                                                        0 documentos
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <th:block th:if="${total != null and total > 0}">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: siguiente(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                            </th:block>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+</div>
+<div aria-hidden="true"
+     aria-labelledby="tituloModalDocumentos"
+     class="modal fade"
+     id="modalDocumentos"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content modal-galeria">
+
+            <div class="modal-header">
+                <h2 class="modal-title fs-5 fw-bold"
+                    id="tituloModalDocumentos">
+                    Documentación
+                </h2>
+
+                <button aria-label="Cerrar"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        type="button">
+                </button>
+            </div>
+
+            <div class="modal-body p-3 p-md-4">
+
+                <div class="d-none" id="documentosAdopcionModal">
+
+                    <div class="d-flex justify-content-between align-items-center gap-3 p-3 mb-2 rounded-3 border bg-white"
+                         th:each="documento : ${persona.documentosAdopcion}"
+                         th:if="${documento.urlArchivo != null and !#strings.isEmpty(documento.urlArchivo)}">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: pdf(clase='icono-svg', color='var(--color-principal)')}"></th:block>
+
+                            <div>
+                                <div class="fw-semibold">
+                                    Contrato de adopción
+                                </div>
+
+                                <small class="texto-suave"
+                                       th:text="${documento.fechaFirma != null ? #temporals.format(documento.fechaFirma, 'dd/MM/yyyy') : 'Sin fecha'}">
+                                    Sin fecha
+                                </small>
+                            </div>
+                        </div>
+
+                        <a aria-label="Descargar contrato de adopción"
+                           class="btn btn-sm color-sencillo"
+                           th:href="@{/persona/{personaId}/documentos/adopcion/{documentoId}/descargar(personaId=${persona.id}, documentoId=${documento.id})}"
+                           title="Descargar documento">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: descargar(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="d-none" id="documentosAcogidaModal">
+
+                    <div class="d-flex justify-content-between align-items-center gap-3 p-3 mb-2 rounded-3 border bg-white"
+                         th:each="documento : ${persona.documentosAcogida}"
+                         th:if="${documento.urlArchivo != null and !#strings.isEmpty(documento.urlArchivo)}">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: pdf(clase='icono-svg', color='var(--color-principal)')}"></th:block>
+
+                            <div>
+                                <div class="fw-semibold"
+                                     th:text="${documento.tipoDocumentoAcogida}">
+                                    Documento de acogida
+                                </div>
+
+                                <small class="texto-suave"
+                                       th:text="${documento.fechaFirma != null ? #temporals.format(documento.fechaFirma, 'dd/MM/yyyy') : 'Sin fecha'}">
+                                    Sin fecha
+                                </small>
+                            </div>
+                        </div>
+
+                        <a aria-label="Descargar documento de acogida"
+                           class="btn btn-sm color-sencillo"
+                           th:href="@{/persona/{personaId}/documentos/acogida/{documentoId}/descargar(personaId=${persona.id}, documentoId=${documento.id})}"
+                           title="Descargar documento">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: descargar(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/descarga-documentos-admin.js}"></script>
+<script th:src="@{/js/volver-atras.js}"></script>
+</body>
+</html>

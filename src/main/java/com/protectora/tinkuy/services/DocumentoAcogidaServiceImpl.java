@@ -39,4 +39,16 @@ public class DocumentoAcogidaServiceImpl implements DocumentoAcogidaService {
         return documento;
     }
 
+    @Override
+    public Optional<DocumentoAcogida> obtenerPorIdYPersonaId(Long id, Long personaId) {
+
+        Optional<DocumentoAcogida> documento = Optional.empty();
+
+        if (id != null && personaId != null) {
+            documento = documentoAcogidaRepository.obtenerPorIdYPersonaId(id, personaId);
+        }
+
+        return documento;
+    }
+
 }

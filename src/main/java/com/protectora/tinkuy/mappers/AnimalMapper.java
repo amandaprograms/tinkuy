@@ -46,6 +46,7 @@ public abstract class AnimalMapper {
 
     @Mapping(source = "animal.id", target = "id")
     @Mapping(source = "animal.ppp", target = "ppp")
+    @Mapping(source = "ficha.numeroMicrochip", target = "numeroMicrochip")
     @Mapping(source = "situacionCalculada", target = "situacion")
     public abstract ListadoAnimalesAdminDto toListadoDto(Animal animal, FichaAnimal ficha, ImagenAnimal imagen, String situacionCalculada);
 
@@ -229,6 +230,10 @@ public abstract class AnimalMapper {
                 if (estancia != null) {
                     HistorialEstanciaDto dto = new HistorialEstanciaDto();
                     dto.setTipoEstancia(estancia.getTipoEstancia());
+                    if (estancia.getPersona() != null) {
+                        dto.setPersonaId(estancia.getPersona().getId());
+                    }
+                    dto.setNombreResponsable(obtenerNombreResponsable(estancia.getPersona()));
                     dto.setFechaInicio(estancia.getFechaInicio());
                     dto.setFechaFin(estancia.getFechaFin());
                     dto.setMotivoFin(estancia.getMotivoFin());
@@ -251,6 +256,9 @@ public abstract class AnimalMapper {
             for (CustodiaAnimal custodia : custodias) {
                 if (custodia != null) {
                     HistorialCustodiaDto dto = new HistorialCustodiaDto();
+                    if (custodia.getPersona() != null) {
+                        dto.setPersonaId(custodia.getPersona().getId());
+                    }
                     dto.setNombreResponsable(obtenerNombreResponsable(custodia.getPersona()));
                     dto.setFechaInicio(custodia.getFechaInicio());
                     dto.setFechaFin(custodia.getFechaFin());
