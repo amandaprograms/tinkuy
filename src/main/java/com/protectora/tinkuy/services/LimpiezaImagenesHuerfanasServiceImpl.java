@@ -22,7 +22,6 @@ public class LimpiezaImagenesHuerfanasServiceImpl implements LimpiezaImagenesHue
     private final ImagenAnimalService imagenAnimalService;
 
     @Override
-
     @Scheduled(cron = "0 0 3 * * *", zone = "Europe/Madrid")
     public void limpiarImagenesHuerfanas() {
 
@@ -43,14 +42,18 @@ public class LimpiezaImagenesHuerfanasServiceImpl implements LimpiezaImagenesHue
 
         for (String nombreArchivo : imagenesAntiguas) {
 
-            boolean registrada = nombresRegistrados.contains(nombreArchivo);
+            boolean registrada = false;
+
+            if (nombresRegistrados.contains(nombreArchivo)) {
+                registrada = true;
+            }
 
             if (!registrada) {
 
                 try {
 
                     archivosService.eliminarImagen(nombreArchivo);
-                    eliminadas++;
+                    eliminadas = eliminadas + 1;
 
                 } catch (RuntimeException e) {
 

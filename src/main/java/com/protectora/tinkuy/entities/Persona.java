@@ -33,7 +33,7 @@ public class Persona {
     @Column(length = 15)
     private String telefono;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
     @Column(name = "fecha_registro", nullable = false)

@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
-
     let formulario = document.getElementById("formularioAceptarSolicitud");
-    let archivoContrato = document.getElementById("archivoContrato");
+    let archivoDocumentoVinculante = document.getElementById("archivoDocumentoVinculante");
     let fechaFirma = document.getElementById("fechaFirma");
     let fechaLimiteEsterilizacion = document.getElementById("fechaLimiteEsterilizacion");
 
@@ -39,18 +38,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function validarContratoPdf() {
+    function validarDocumentoVinculantePdf() {
         let valido = true;
-        if (archivoContrato !== null) {
-            if (!archivoContrato.files || archivoContrato.files.length === 0) {
-                mostrarError(
-                    archivoContrato,
-                    "errorArchivoContrato",
-                    "Debes adjuntar el contrato firmado en formato PDF"
-                );
+        if (archivoDocumentoVinculante !== null) {
+            if (!archivoDocumentoVinculante.files || archivoDocumentoVinculante.files.length === 0) {
+                mostrarError(archivoDocumentoVinculante, "errorArchivoDocumentoVinculante", "Debes adjuntar el contrato firmado en formato PDF");
                 valido = false;
             } else {
-                let archivo = archivoContrato.files[0];
+                let archivo = archivoDocumentoVinculante.files[0];
                 let nombreArchivo = archivo.name.toLowerCase();
                 let tieneExtensionPdf = false;
                 if (nombreArchivo.length >= 4) {
@@ -59,15 +54,11 @@ document.addEventListener("DOMContentLoaded", function () {
                         tieneExtensionPdf = true;
                     }
                 }
-                if (!tieneExtensionPdf) {
-                    mostrarError(
-                        archivoContrato,
-                        "errorArchivoContrato",
-                        "El contrato debe ser un archivo PDF"
-                    );
+                if (tieneExtensionPdf === false) {
+                    mostrarError(archivoDocumentoVinculante, "errorArchivoDocumentoVinculante", "El contrato debe ser un archivo PDF");
                     valido = false;
                 } else {
-                    limpiarError(archivoContrato, "errorArchivoContrato");
+                    limpiarError(archivoDocumentoVinculante, "errorArchivoDocumentoVinculante");
                 }
             }
         }
@@ -79,11 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (fechaFirma !== null) {
             let valor = fechaFirma.value.trim();
             if (valor === "") {
-                mostrarError(
-                    fechaFirma,
-                    "errorFechaFirma",
-                    "Debes indicar la fecha de firma"
-                );
+                mostrarError(fechaFirma, "errorFechaFirma", "Debes indicar la fecha de firma");
                 valido = false;
             } else {
                 limpiarError(fechaFirma, "errorFechaFirma");
@@ -98,11 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
             let firmaValor = fechaFirma.value.trim();
             let limiteValor = fechaLimiteEsterilizacion.value.trim();
             if (firmaValor !== "" && limiteValor !== "" && limiteValor < firmaValor) {
-                mostrarError(
-                    fechaLimiteEsterilizacion,
-                    "errorFechaLimiteEsterilizacion",
-                    "La fecha límite de esterilización no puede ser anterior a la fecha de firma"
-                );
+                mostrarError(fechaLimiteEsterilizacion, "errorFechaLimiteEsterilizacion", "La fecha límite de esterilización no puede ser anterior a la fecha de firma");
                 valido = false;
             } else {
                 limpiarError(fechaLimiteEsterilizacion, "errorFechaLimiteEsterilizacion");
@@ -111,9 +94,9 @@ document.addEventListener("DOMContentLoaded", function () {
         return valido;
     }
 
-    if (archivoContrato !== null) {
-        archivoContrato.addEventListener("change", function () {
-            validarContratoPdf();
+    if (archivoDocumentoVinculante !== null) {
+        archivoDocumentoVinculante.addEventListener("change", function () {
+            validarDocumentoVinculantePdf();
         });
     }
 
@@ -142,22 +125,17 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
 
-            let contratoOk = validarContratoPdf();
-            if (!contratoOk) {
-                registrarInvalido(archivoContrato);
+            if (validarDocumentoVinculantePdf() === false) {
+                registrarInvalido(archivoDocumentoVinculante);
             }
-
-            let firmaOk = validarFechaFirma();
-            if (!firmaOk) {
+            if (validarFechaFirma() === false) {
                 registrarInvalido(fechaFirma);
             }
-
-            let limiteOk = validarFechaLimiteEsterilizacion();
-            if (!limiteOk) {
+            if (validarFechaLimiteEsterilizacion() === false) {
                 registrarInvalido(fechaLimiteEsterilizacion);
             }
 
-            if (!formularioValido) {
+            if (formularioValido === false) {
                 evento.preventDefault();
                 if (primerCampoInvalido !== null) {
                     primerCampoInvalido.focus();

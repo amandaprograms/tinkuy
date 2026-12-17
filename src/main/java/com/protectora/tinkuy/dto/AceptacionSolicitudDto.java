@@ -30,5 +30,5 @@ public class AceptacionSolicitudDto {
     private String observaciones;
 
     @NotNull(message = "Debes adjuntar el contrato firmado para aceptar la solicitud")
-    private MultipartFile archivoContrato;
+    private MultipartFile archivoDocumentoVinculante;
 }

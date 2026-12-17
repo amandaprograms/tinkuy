@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-
     let formulario = document.getElementById("formularioFichaPersonaSolicitud");
     let tipoDocumentoIdentidad = document.getElementById("tipoDocumentoIdentidad");
     let numeroDocumentoIdentidad = document.getElementById("numeroDocumentoIdentidad");
@@ -66,7 +65,8 @@ document.addEventListener("DOMContentLoaded", function () {
         let anio = fechaActual.getFullYear();
         let mes = String(fechaActual.getMonth() + 1).padStart(2, "0");
         let dia = String(fechaActual.getDate()).padStart(2, "0");
-        return anio + "-" + mes + "-" + dia;
+        let resultado = anio + "-" + mes + "-" + dia;
+        return resultado;
     }
 
     function mostrarError(campo, idError, mensaje) {
@@ -124,11 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (valor !== "") {
                 let hoy = obtenerFechaActual();
                 if (valor >= hoy) {
-                    mostrarError(
-                        fechaNacimiento,
-                        "errorFechaNacimiento",
-                        "La fecha de nacimiento debe ser una fecha pasada"
-                    );
+                    mostrarError(fechaNacimiento, "errorFechaNacimiento", "La fecha de nacimiento debe ser una fecha pasada");
                     valido = false;
                 } else {
                     limpiarError(fechaNacimiento, "errorFechaNacimiento");
@@ -143,19 +139,14 @@ document.addEventListener("DOMContentLoaded", function () {
         if (numeroDocumentoIdentidad !== null) {
             let valor = obtenerValorRecortado(numeroDocumentoIdentidad);
             if (valor.length > 10) {
-                mostrarError(
-                    numeroDocumentoIdentidad,
-                    "errorNumeroDocumentoIdentidad",
-                    "El número de documento no puede superar los 10 caracteres"
-                );
+                mostrarError(numeroDocumentoIdentidad, "errorNumeroDocumentoIdentidad", "El número de documento no puede superar los 10 caracteres");
                 valido = false;
             }
         }
         return valido;
     }
 
-    for (let i = 0; i < camposObligatorios.length; i++) {
-        let item = camposObligatorios[i];
+    for (let item of camposObligatorios) {
         if (item !== null && item.campo !== null) {
             let eventoNombre = "input";
             if (item.campo.tagName === "SELECT" || item.campo.type === "date") {
@@ -192,25 +183,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
 
-            for (let i = 0; i < camposObligatorios.length; i++) {
-                let item = camposObligatorios[i];
-                let campoOk = validarCampoObligatorio(item);
-                if (!campoOk) {
+            for (let item of camposObligatorios) {
+                if (validarCampoObligatorio(item) === false) {
                     registrarInvalido(item.campo);
                 }
             }
 
-            let docOk = validarLongitudDocumento();
-            if (!docOk) {
+            if (validarLongitudDocumento() === false) {
                 registrarInvalido(numeroDocumentoIdentidad);
             }
 
-            let fechaOk = validarFechaNacimiento();
-            if (!fechaOk) {
+            if (validarFechaNacimiento() === false) {
                 registrarInvalido(fechaNacimiento);
             }
 
-            if (!formularioValido) {
+            if (formularioValido === false) {
                 evento.preventDefault();
                 if (primerCampoInvalido !== null) {
                     primerCampoInvalido.focus();

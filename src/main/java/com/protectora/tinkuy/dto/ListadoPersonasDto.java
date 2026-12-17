@@ -1,5 +1,6 @@
 package com.protectora.tinkuy.dto;
 
+import com.protectora.tinkuy.enumerations.TipoDocumentoIdentidadEnum;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -17,7 +18,8 @@ public class ListadoPersonasDto {
     private String nombreCompleto;
     private String email;
     private String telefonoFormateado;
-    private String documentoIdentidad;
+    private TipoDocumentoIdentidadEnum tipoDocumentoIdentidad;
+    private String numeroDocumentoIdentidad;
     private boolean tieneConsentimientoRgpd;
     private boolean dadoDeBaja;
     private boolean adoptante;

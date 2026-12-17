@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const comun = window.ValidacionComun;
     let formularioPassword = document.getElementById("formularioCambiarPassword");
     let campoNuevaPassword = document.getElementById("nuevaPassword");
     let campoConfirmarPassword = document.getElementById("confirmarPassword");
@@ -29,10 +28,10 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             if (contenedorBase !== null) {
                 let errores = contenedorBase.querySelectorAll(".mensaje-error-campo");
-                for (let i = 0; i < errores.length; i++) {
-                    if (errores[i].id !== idErrorActivo) {
-                        errores[i].textContent = "";
-                        errores[i].classList.add("d-none");
+                for (let errorItem of errores) {
+                    if (errorItem.id !== idErrorActivo) {
+                        errorItem.textContent = "";
+                        errorItem.classList.add("d-none");
                     }
                 }
             }
@@ -67,38 +66,50 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function validarNuevaPassword() {
-        if (campoNuevaPassword === null) return true;
-        let valor = campoNuevaPassword.value ? campoNuevaPassword.value : "";
-        if (valor.trim() === "") {
-            mostrarError(campoNuevaPassword, "errorNuevaPassword", "La nueva contraseña es obligatoria");
-            return false;
+        let valido = true;
+        if (campoNuevaPassword !== null) {
+            let valor = "";
+            if (campoNuevaPassword.value) {
+                valor = campoNuevaPassword.value;
+            }
+            if (valor.trim() === "") {
+                mostrarError(campoNuevaPassword, "errorNuevaPassword", "La nueva contraseña es obligatoria");
+                valido = false;
+            } else if (valor.length < 8 || valor.length > 100) {
+                mostrarError(campoNuevaPassword, "errorNuevaPassword", "La contraseña debe tener entre 8 y 100 caracteres");
+                valido = false;
+            } else {
+                limpiarError(campoNuevaPassword, "errorNuevaPassword");
+            }
         }
-        if (valor.length < 8 || valor.length > 100) {
-            mostrarError(campoNuevaPassword, "errorNuevaPassword", "La contraseña debe tener entre 8 y 100 caracteres");
-            return false;
-        }
-        limpiarError(campoNuevaPassword, "errorNuevaPassword");
-        return true;
+        return valido;
     }
 
     function validarConfirmarPassword() {
-        if (campoConfirmarPassword === null) return true;
-        let valorConfirmar = campoConfirmarPassword.value ? campoConfirmarPassword.value : "";
-        let valorNueva = campoNuevaPassword !== null && campoNuevaPassword.value ? campoNuevaPassword.value : "";
-        if (valorConfirmar.trim() === "") {
-            mostrarError(campoConfirmarPassword, "errorConfirmarPassword", "Debes repetir la nueva contraseña");
-            return false;
+        let valido = true;
+        if (campoConfirmarPassword !== null) {
+            let valorConfirmar = "";
+            if (campoConfirmarPassword.value) {
+                valorConfirmar = campoConfirmarPassword.value;
+            }
+            let valorNueva = "";
+            if (campoNuevaPassword !== null && campoNuevaPassword.value) {
+                valorNueva = campoNuevaPassword.value;
+            }
+            if (valorConfirmar.trim() === "") {
+                mostrarError(campoConfirmarPassword, "errorConfirmarPassword", "Debes repetir la nueva contraseña");
+                valido = false;
+            } else if (valorConfirmar.length < 8 || valorConfirmar.length > 100) {
+                mostrarError(campoConfirmarPassword, "errorConfirmarPassword", "La contraseña debe tener entre 8 y 100 caracteres");
+                valido = false;
+            } else if (valorConfirmar !== valorNueva) {
+                mostrarError(campoConfirmarPassword, "errorConfirmarPassword", "Las contraseñas no coinciden");
+                valido = false;
+            } else {
+                limpiarError(campoConfirmarPassword, "errorConfirmarPassword");
+            }
         }
-        if (valorConfirmar.length < 8 || valorConfirmar.length > 100) {
-            mostrarError(campoConfirmarPassword, "errorConfirmarPassword", "La contraseña debe tener entre 8 y 100 caracteres");
-            return false;
-        }
-        if (valorConfirmar !== valorNueva) {
-            mostrarError(campoConfirmarPassword, "errorConfirmarPassword", "Las contraseñas no coinciden");
-            return false;
-        }
-        limpiarError(campoConfirmarPassword, "errorConfirmarPassword");
-        return true;
+        return valido;
     }
 
     if (campoNuevaPassword !== null) {
@@ -117,7 +128,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (campoConfirmarPassword !== null) {
-        campoConfirmarPassword.addEventListener("input", () => limpiarError(campoConfirmarPassword, "errorConfirmarPassword"));
+        campoConfirmarPassword.addEventListener("input", function () {
+            limpiarError(campoConfirmarPassword, "errorConfirmarPassword");
+        });
         campoConfirmarPassword.addEventListener("blur", validarConfirmarPassword);
     }
 
@@ -126,19 +139,19 @@ document.addEventListener("DOMContentLoaded", function () {
             let formularioValido = true;
             let primerCampoInvalido = null;
 
-            if (!validarNuevaPassword()) {
+            if (validarNuevaPassword() === false) {
                 formularioValido = false;
                 primerCampoInvalido = campoNuevaPassword;
             }
 
-            if (!validarConfirmarPassword()) {
+            if (validarConfirmarPassword() === false) {
                 formularioValido = false;
                 if (primerCampoInvalido === null) {
                     primerCampoInvalido = campoConfirmarPassword;
                 }
             }
 
-            if (!formularioValido) {
+            if (formularioValido === false) {
                 evento.preventDefault();
                 if (primerCampoInvalido !== null) {
                     primerCampoInvalido.focus();

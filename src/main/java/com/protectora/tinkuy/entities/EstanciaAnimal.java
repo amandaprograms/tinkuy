@@ -1,6 +1,6 @@
 package com.protectora.tinkuy.entities;
 
-import com.protectora.tinkuy.enumerations.MotivoFinEstanciaEnum;
+import com.protectora.tinkuy.enumerations.MotivoFinEstanciaCustodiaEnum;
 import com.protectora.tinkuy.enumerations.TipoEstanciaEnum;
 import jakarta.persistence.*;
 import lombok.*;
@@ -33,7 +33,7 @@ public class EstanciaAnimal {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "motivo_fin", length = 30)
-    private MotivoFinEstanciaEnum motivoFin;
+    private MotivoFinEstanciaCustodiaEnum motivoFin;
 
     @Lob
     private String observaciones;

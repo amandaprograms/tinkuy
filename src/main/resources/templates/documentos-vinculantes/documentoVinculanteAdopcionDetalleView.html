@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/menu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
+        </div>
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4"
+                  th:with="documentoVinculanteCerrado=${documentoVinculanteCerrado != null and documentoVinculanteCerrado == true},
+                           animalFallecido=${animalFallecido != null and animalFallecido == true},
+                           documentoVinculanteEntregado=${documentoVinculanteEntregado != null and documentoVinculanteEntregado == true},
+                           extinguidoPorFallecimiento=${documentoVinculanteExtinguidoPorFallecimiento != null and documentoVinculanteExtinguidoPorFallecimiento == true},
+                           mostrarAvisoFallecimiento=${animalFallecido and (!documentoVinculanteCerrado or extinguidoPorFallecimiento)},
+                           bloqueadoPorFallecimientoSinEntrega=${mostrarAvisoFallecimiento and !documentoVinculanteEntregado},
+                           avisoFallecimientoTrasEntrega=${mostrarAvisoFallecimiento and documentoVinculanteEntregado},
+                           soloLectura=${!documentoVinculanteCerrado and animalFallecido},
+                           rutaVolverContrato=${documentoVinculante != null and documentoVinculante.returnUrl != null and !#strings.isEmpty(documentoVinculante.returnUrl) ? documentoVinculante.returnUrl : (documentoVinculante != null and documentoVinculante.solicitudId != null ? '/solicitud/' + documentoVinculante.solicitudId : (documentoVinculante != null and documentoVinculante.animalId != null ? '/animal/' + documentoVinculante.animalId : '/'))}">
+
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Contrato de adopción', ~{fragments/accionesCabecera :: volver(${rutaVolverContrato})}, true)}"></header>
+
+                <div class="alert alert-danger mb-3"
+                     id="alertaFallecimientoSinEntregaDocumentoVinculante"
+                     role="alert"
+                     th:if="${bloqueadoPorFallecimientoSinEntrega}">
+                    <strong>El animal ha fallecido.</strong> La adopción estaba formalizada aunque la entrega del
+                    animal no llegó a completarse. El contrato solo se puede consultar. No se puede modificar.
+                </div>
+
+                <div class="alert alert-danger mb-3"
+                     id="alertaFallecimientoTrasEntregaDocumentoVinculante"
+                     role="alert"
+                     th:if="${avisoFallecimientoTrasEntrega}">
+                    <strong>El animal ha fallecido.</strong> La adopción estaba formalizada y el animal entregado. El
+                    contrato solo se puede consultar. No se puede modificar.
+                </div>
+
+                <div class="alert alert-success" role="alert" th:if="${mensajeExito != null}"
+                     th:text="${mensajeExito}"></div>
+                <div class="alert alert-danger" role="alert" th:if="${mensajeError != null}"
+                     th:text="${mensajeError}"></div>
+
+                <div class="mb-3 d-flex flex-wrap gap-2"
+                     th:if="${documentoVinculante != null and (documentoVinculante.animalId != null or documentoVinculante.personaId != null)}">
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/animal/{id}(id=${documentoVinculante.animalId})}"
+                       th:if="${documentoVinculante.animalId != null}">Ver animal</a>
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/persona/{id}(id=${documentoVinculante.personaId})}"
+                       th:if="${documentoVinculante.personaId != null}">Ver persona</a>
+                </div>
+
+                <section class="p-3 p-md-4 rounded shadow-sm border tarjeta-estandar mb-4"
+                         th:if="${documentoVinculante != null}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">
+                            Contrato #<span th:text="${documentoVinculante.documentoId}">-</span>
+                        </h2>
+                        <span class="badge bg-secondary" th:text="${documentoVinculante.estadoEtiqueta}">-</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="small texto-suave">Animal</div>
+                            <div class="fw-semibold"
+                                 th:text="${documentoVinculante.nombreAnimal != null ? documentoVinculante.nombreAnimal : '-'}">
+                                -
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small texto-suave">Persona adoptante</div>
+                            <div class="fw-semibold"
+                                 th:text="${documentoVinculante.nombrePersona != null ? documentoVinculante.nombrePersona : '-'}">
+                                -
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="small texto-suave">Fecha de firma</div>
+                            <div th:text="${documentoVinculante.fechaFirma != null ? #temporals.format(documentoVinculante.fechaFirma, 'dd/MM/yyyy') : '-'}">
+                                -
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="small texto-suave">Fecha límite esterilización</div>
+                            <div th:text="${documentoVinculante.fechaLimiteEsterilizacion != null ? #temporals.format(documentoVinculante.fechaLimiteEsterilizacion, 'dd/MM/yyyy') : '-'}">
+                                -
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="small texto-suave">Esterilización acreditada</div>
+                            <div th:text="${documentoVinculante.fechaEsterilizacionAcreditada != null ? #temporals.format(documentoVinculante.fechaEsterilizacionAcreditada, 'dd/MM/yyyy') : (documentoVinculante.animalEsterilizado ? 'Acreditada' : 'Pendiente')}">
+                                -
+                            </div>
+                        </div>
+                        <div class="col-12"
+                             th:if="${documentoVinculante.observaciones != null and !#strings.isEmpty(documentoVinculante.observaciones)}">
+                            <div class="small texto-suave">Observaciones</div>
+                            <div th:text="${documentoVinculante.observaciones}">-</div>
+                        </div>
+                        <div class="col-12" th:if="${documentoVinculante.fechaAnulacion != null}">
+                            <div class="small texto-suave">Anulación</div>
+                            <div>
+                                <span th:text="${#temporals.format(documentoVinculante.fechaAnulacion, 'dd/MM/yyyy')}">-</span>
+                                <span th:if="${documentoVinculante.motivoAnulacion != null}"> — <span
+                                        th:text="${documentoVinculante.motivoAnulacion}"></span></span>
+                            </div>
+                        </div>
+                        <div class="col-12" th:if="${documentoVinculante.fechaResolucion != null}">
+                            <div class="small texto-suave">Resolución</div>
+                            <div>
+                                <span th:text="${#temporals.format(documentoVinculante.fechaResolucion, 'dd/MM/yyyy')}">-</span>
+                                <span th:if="${documentoVinculante.motivoResolucion != null}"> — <span
+                                        th:text="${documentoVinculante.motivoResolucion}"></span></span>
+                            </div>
+                        </div>
+                        <div class="col-12" th:if="${documentoVinculante.fechaExtincion != null}">
+                            <div class="small texto-suave">Extinción</div>
+                            <div th:text="${#temporals.format(documentoVinculante.fechaExtincion, 'dd/MM/yyyy')}">
+                                -
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex flex-wrap align-items-center gap-3"
+                         th:if="${documentoVinculante.vigente and !documentoVinculanteCerrado and documentoVinculante.animalId != null and !soloLectura}">
+                        <button class="btn color-principal px-4 py-2 d-inline-flex align-items-center gap-2"
+                                data-bs-target="#modalConfirmarEntrega"
+                                data-bs-toggle="modal"
+                                th:if="${puedeConfirmarEntrega}"
+                                type="button">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                            <span>Confirmar entrega del animal</span>
+                        </button>
+
+                        <button class="btn color-acento px-4 py-2 d-inline-flex align-items-center gap-2"
+                                data-bs-target="#modalConfirmarEsterilizacion"
+                                data-bs-toggle="modal"
+                                th:if="${!documentoVinculante.animalEsterilizado}"
+                                type="button">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                            <span>Confirmar esterilización</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="p-3 p-md-4 rounded shadow-sm border tarjeta-estandar"
+                         th:if="${documentoVinculante != null and documentoVinculante.vigente and !documentoVinculanteCerrado and documentoVinculante.animalId != null and !soloLectura}">
+                    <h2 class="h5 mb-3">Acciones sobre el contrato</h2>
+
+                    <form class="row g-3"
+                          id="formAccionDocumentoVinculanteDetalle"
+                          method="post"
+                          novalidate
+                          th:action="@{/documentosVinculantes/adopcion/{documentoId}/accion(documentoId=${documentoVinculante.documentoId})}">
+                        <input th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+                               type="hidden">
+                        <input name="animalId" th:value="${documentoVinculante.animalId}" type="hidden">
+                        <input name="returnUrl" th:if="${documentoVinculante.returnUrl != null}"
+                               th:value="${documentoVinculante.returnUrl}"
+                               type="hidden">
+                        <input id="fechaFirmaReferenciaIso"
+                               th:value="${documentoVinculante.fechaFirma != null ? #temporals.format(documentoVinculante.fechaFirma, 'yyyy-MM-dd') : ''}"
+                               type="hidden">
+
+                        <fieldset class="row g-3" th:disabled="${soloLectura}">
+                            <div class="col-md-4">
+                                <label class="form-label" for="accionDocumentoVinculante">Acción</label>
+                                <select class="form-select" id="accionDocumentoVinculante"
+                                        name="accionDocumentoVinculante" required>
+                                    <option value="">Selecciona una acción</option>
+                                    <option th:each="acc : ${accionesDocumentoVinculante}"
+                                            th:text="${acc.etiqueta}"
+                                            th:value="${acc.name()}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 d-none" id="bloqueMotivoAnulacion">
+                                <label class="form-label" for="motivoAnulacion">Motivo de anulación</label>
+                                <select class="form-select" disabled id="motivoAnulacion" name="motivoAnulacion">
+                                    <option value="">Selecciona un motivo</option>
+                                    <option th:each="m : ${motivosAnulacionDocumentoVinculante}"
+                                            th:text="${m.etiqueta}"
+                                            th:value="${m.name()}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 d-none" id="bloqueMotivoResolucion">
+                                <label class="form-label" for="motivoResolucion">Motivo de resolución</label>
+                                <select class="form-select" disabled id="motivoResolucion" name="motivoResolucion">
+                                    <option value="">Selecciona un motivo</option>
+                                    <option th:each="m : ${motivosResolucionDocumentoVinculante}"
+                                            th:text="${m.etiqueta}"
+                                            th:value="${m.name()}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 d-none" id="bloqueMotivoExtincion">
+                                <label class="form-label" for="motivoExtincion">Motivo de extinción</label>
+                                <select class="form-select" disabled id="motivoExtincion" name="motivoExtincion">
+                                    <option value="">Selecciona un motivo</option>
+                                    <option th:each="m : ${motivosExtincionDocumentoVinculante}"
+                                            th:text="${m.etiqueta}"
+                                            th:value="${m.name()}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 d-none" id="bloqueFechaAccion">
+                                <label class="form-label" for="fechaAccionVisible">Fecha de la acción</label>
+                                <div th:replace="~{fragments/camposFecha :: campoFechaLibre(
+                                        'fechaAccion',
+                                        'fechaAccion',
+                                        'hoy',
+                                        null
+                                    )}"></div>
+                                <div aria-live="polite"
+                                     class="mensaje-error-campo mt-1 d-none"
+                                     id="errorFechaAccion"
+                                     role="alert"></div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="ubicacionActual">Ubicación actual</label>
+                                <select class="form-select" id="ubicacionActual" name="ubicacionActual" required>
+                                    <option value="PROTECTORA">Protectora</option>
+                                    <option value="OTRO">Otro</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 d-none" id="bloqueCamposFallecimientoDocumentoVinculante">
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold color-texto" for="fechaFallecimiento">
+                                                Fecha de fallecimiento
+                                            </label>
+                                            <input class="form-control"
+                                                   disabled
+                                                   id="fechaFallecimiento"
+                                                   name="fechaFallecimiento"
+                                                   th:max="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                                                   type="date">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check form-switch mb-2">
+                                                <input class="form-check-input"
+                                                       disabled
+                                                       id="fechaFallecimientoEstimada"
+                                                       name="fechaFallecimientoEstimada"
+                                                       type="checkbox"
+                                                       value="true">
+                                                <label class="form-check-label color-texto"
+                                                       for="fechaFallecimientoEstimada">
+                                                    Fecha de fallecimiento estimada
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="motivoDetalle">Detalle / observaciones</label>
+                                <textarea class="form-control" id="motivoDetalle" name="motivo" rows="2"></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <button class="btn color-acento" type="submit">Aplicar acción</button>
+                            </div>
+                        </fieldset>
+                    </form>
+                </section>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+<div aria-hidden="true"
+     aria-labelledby="tituloModalConfirmarEntrega"
+     class="modal fade"
+     id="modalConfirmarEntrega"
+     tabindex="-1"
+     th:if="${documentoVinculante != null}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formConfirmarEntrega"
+                  method="post"
+                  novalidate
+                  th:action="@{/animal/{id}/confirmar-entrega(id=${documentoVinculante.animalId})}">
+                <input th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"
+                       type="hidden">
+                <input name="returnUrl"
+                       th:value="@{/documentosVinculantes/adopcion/animal/{id}(id=${documentoVinculante.animalId})}"
+                       type="hidden">
+
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5 fw-bold" id="tituloModalConfirmarEntrega">
+                        Confirmar entrega del animal
+                    </h2>
+                    <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-3 texto-suave small">
+                        Indica la fecha y hora en la que se ha realizado la entrega del animal. La fecha debe ser igual
+                        o
+                        posterior a la fecha de firma del contrato.
+                    </p>
+
+                    <div class="form-check form-switch mb-3">
+                        <input checked
+                               class="form-check-input"
+                               id="momentoActualEntrega"
+                               type="checkbox">
+                        <label class="form-label form-check-label fw-semibold color-texto mb-0"
+                               for="momentoActualEntrega">
+                            Momento actual
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold color-texto" for="fechaEntregaVisible">
+                            Fecha de entrega
+                        </label>
+                        <div th:replace="~{fragments/camposFecha :: campoFechaLibre(
+                                'fechaEntrega',
+                                'fechaEntrega',
+                                null,
+                                ${documentoVinculante.fechaFirma != null ? #temporals.format(documentoVinculante.fechaFirma, 'yyyy-MM-dd') : null}
+                            )}"></div>
+                        <div aria-live="polite"
+                             class="mensaje-error-campo mt-1 d-none"
+                             id="errorFechaEntrega"
+                             role="alert"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold color-texto" for="horaEntregaHora">
+                            Hora de entrega
+                        </label>
+                        <div th:replace="~{fragments/camposTiempo :: campoTiempoLibre('horaEntrega','horaEntrega','12:00')}"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">
+                        Cancelar
+                    </button>
+                    <button class="btn color-principal" type="submit">
+                        Confirmar entrega
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div aria-hidden="true"
+     aria-labelledby="tituloModalConfirmarEsterilizacion"
+     class="modal fade"
+     id="modalConfirmarEsterilizacion"
+     tabindex="-1"
+     th:if="${documentoVinculante != null}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formConfirmarEsterilizacion"
+                  method="post"
+                  novalidate
+                  th:action="@{/documentosVinculantes/adopcion/{documentoId}/confirmar-esterilizacion(documentoId=${documentoVinculante.documentoId})}">
+                <input th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"
+                       type="hidden">
+                <input name="animalId"
+                       th:value="${documentoVinculante.animalId}"
+                       type="hidden">
+                <input name="returnUrl"
+                       th:if="${documentoVinculante.returnUrl != null}"
+                       th:value="${documentoVinculante.returnUrl}"
+                       type="hidden">
+
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5 fw-bold" id="tituloModalConfirmarEsterilizacion">
+                        Confirmar esterilización
+                    </h2>
+                    <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-3 texto-suave small">
+                        Indica la fecha en la que se ha acreditado la esterilización del animal.
+                    </p>
+                    <label class="form-label fw-semibold" for="fechaEsterilizacionAcreditadaVisible">
+                        Fecha de esterilización acreditada
+                    </label>
+                    <div th:replace="~{fragments/camposFecha :: campoFechaLibre(
+                            'fechaEsterilizacionAcreditada',
+                            'fechaEsterilizacionAcreditada',
+                            'hoy',
+                            null
+                        )}"></div>
+                    <div aria-live="polite"
+                         class="mensaje-error-campo mt-1 d-none"
+                         id="errorFechaEsterilizacionAcreditada"
+                         role="alert"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">
+                        Cancelar
+                    </button>
+                    <button class="btn color-acento" type="submit">
+                        Confirmar esterilización
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div aria-hidden="true"
+     aria-labelledby="tituloModalConfirmarCierreDocumentoVinculante"
+     class="modal fade"
+     id="modalConfirmarCierreDocumentoVinculante"
+     tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5 fw-bold" id="tituloModalConfirmarCierreDocumentoVinculante">
+                    Confirmar cierre de contrato
+                </h2>
+                <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2" id="textoPrincipalModalCierreDocumentoVinculante">
+                    Esta acción cerrará el contrato y es una situación irreversible en el sistema. ¿Deseas continuar?
+                </p>
+                <p class="mb-0 d-none text-danger fw-semibold" id="textoExtraFallecimientoModal">
+                    Además, el animal se marcará como fallecido en el sistema de forma irreversible.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">
+                    Cancelar
+                </button>
+                <button class="btn btn-danger" id="btnConfirmarCierreDocumentoVinculante" type="button">
+                    Confirmar y guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/calendario-fecha.js}"></script>
+<script th:src="@{/js/documento-vinculante-adopcion-detalle.js}"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
@@ -17,32 +18,41 @@ public class RazaServiceImpl implements RazaService {
     @Override
     public List<Raza> obtenerTodos() {
 
-        return razaRepository.findAllOrdenadas();
+        List<Raza> razas = razaRepository.findAllOrdenadas();
+        return razas;
     }
 
     @Override
     public List<Raza> obtenerPorEspecieId(Long especieId) {
 
-        return razaRepository.findByEspecieIdOrdenadas(especieId);
+        List<Raza> razas = razaRepository.findByEspecieIdOrdenadas(especieId);
+        return razas;
     }
 
     @Override
     public Raza obtenerPorId(Long id) {
 
-        return razaRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado la raza"));
+        Optional<Raza> razaOpt = razaRepository.findById(id);
+        if (razaOpt.isEmpty()) {
+            throw new RecursoNoEncontradoException("No se ha encontrado la raza");
+        }
+        Raza raza = razaOpt.get();
+        return raza;
     }
 
     @Override
     public Raza agregar(Raza raza) {
 
-        return razaRepository.save(raza);
+        Raza guardada = razaRepository.save(raza);
+        return guardada;
     }
 
     @Override
     public Raza editar(Raza raza) {
 
         obtenerPorId(raza.getId());
-        return razaRepository.save(raza);
+        Raza editada = razaRepository.save(raza);
+        return editada;
     }
 
     @Override

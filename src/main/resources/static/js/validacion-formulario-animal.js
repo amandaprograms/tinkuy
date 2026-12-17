@@ -1,11 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
-
     let formulario = document.getElementById("formularioNuevoAnimal");
 
     let urgente = document.getElementById("urgente");
     let motivoUrgencia = document.getElementById("motivoUrgencia");
     let detalleUrgencia = document.getElementById("detalleUrgencia");
     let numeroMicrochip = document.getElementById("numeroMicrochip");
+    let ubicacionInicial = document.getElementById("ubicacionInicial");
 
     let tarjetaUrgencia = document.getElementById("tarjetaUrgencia");
     let tituloTarjetaUrgencia = null;
@@ -58,10 +58,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     ];
 
+    if (ubicacionInicial !== null) {
+        camposObligatorios.push({
+            campo: ubicacionInicial,
+            idError: "errorUbicacionInicial",
+            mensaje: "Debes seleccionar la ubicación inicial"
+        });
+    }
+
     function registrarLeyendasOriginales() {
         let leyendas = document.querySelectorAll(".leyenda-campo");
-        for (let i = 0; i < leyendas.length; i++) {
-            let leyenda = leyendas[i];
+        for (let leyenda of leyendas) {
             if (!leyenda.dataset.textoOriginal) {
                 leyenda.dataset.textoOriginal = leyenda.textContent.trim();
             }
@@ -128,20 +135,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function obtenerValorRecortado(campo) {
-
         let valorRecortado = "";
-
         if (campo && campo.value) {
             valorRecortado = campo.value.trim();
         }
-
         return valorRecortado;
     }
 
     function actualizarEstiloUrgencia() {
-
         if (tarjetaUrgencia !== null && tituloTarjetaUrgencia !== null && urgente !== null) {
-
             if (urgente.checked) {
                 tarjetaUrgencia.classList.add("tarjeta-urgente");
                 tituloTarjetaUrgencia.classList.add("titulo-tarjeta-urgente");
@@ -153,35 +155,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function tieneErrorFormatoFecha(campo) {
-
         let tieneError = false;
-
         if (campo !== null) {
-
             let contenedorCalendario = campo.closest("[data-calendario]");
-
             if (contenedorCalendario !== null && contenedorCalendario.parentElement !== null) {
-
                 let errorFormato = contenedorCalendario.parentElement.querySelector("#errorFormatoFecha");
-
-                if (
-                    errorFormato !== null &&
-                    !errorFormato.hidden
-                ) {
+                if (errorFormato !== null && !errorFormato.hidden) {
                     tieneError = true;
                 }
             }
         }
-
         return tieneError;
     }
 
     function mostrarError(campo, idError, mensaje) {
-
         if (campo) {
-
             campo.classList.add("campo-error");
-
             let leyenda = obtenerLeyendaDeCampo(campo);
 
             if (leyenda !== null) {
@@ -191,7 +180,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     contenedorErrorExistente.remove();
                 }
             } else {
-
                 let contenedorError = document.getElementById(idError);
 
                 if (contenedorError === null) {
@@ -200,7 +188,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     contenedorError.classList.add("mensaje-error-campo", "mt-1");
 
                     let contenedorCalendario = campo.closest("[data-calendario]");
-
                     if (contenedorCalendario !== null && contenedorCalendario.nextElementSibling !== null) {
                         contenedorCalendario.nextElementSibling.insertAdjacentElement("afterend", contenedorError);
                     } else {
@@ -215,13 +202,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function limpiarError(campo, idError) {
-
         if (campo) {
             campo.classList.remove("campo-error");
         }
 
         let contenedorError = document.getElementById(idError);
-
         if (contenedorError !== null) {
             contenedorError.remove();
         }
@@ -250,24 +235,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function validarCampo(campoObligatorio) {
-
         let valido = true;
 
         if (campoObligatorio && campoObligatorio.campo) {
-
             let campo = campoObligatorio.campo;
             let valor = obtenerValorRecortado(campo);
 
             if (valor === "") {
-
-                mostrarError(
-                    campo,
-                    campoObligatorio.idError,
-                    campoObligatorio.mensaje
-                );
-
+                mostrarError(campo, campoObligatorio.idError, campoObligatorio.mensaje);
                 valido = false;
-
             } else {
                 limpiarError(campo, campoObligatorio.idError);
             }
@@ -277,21 +253,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function validarMotivoUrgencia() {
-
         let valido = true;
 
         if (urgente !== null && motivoUrgencia !== null) {
-
             if (urgente.checked && motivoUrgencia.value === "") {
-
-                mostrarError(
-                    motivoUrgencia,
-                    "errorMotivoUrgencia",
-                    "Debes seleccionar un motivo de urgencia"
-                );
-
+                mostrarError(motivoUrgencia, "errorMotivoUrgencia", "Debes seleccionar un motivo de urgencia");
                 valido = false;
-
             } else {
                 limpiarError(motivoUrgencia, "errorMotivoUrgencia");
             }
@@ -300,45 +267,34 @@ document.addEventListener("DOMContentLoaded", function () {
         return valido;
     }
 
-    function validarFechaNacimiento() {
+    function obtenerFechaActual() {
+        let fechaActual = new Date();
+        let anio = fechaActual.getFullYear();
+        let mes = String(fechaActual.getMonth() + 1).padStart(2, "0");
+        let dia = String(fechaActual.getDate()).padStart(2, "0");
+        let resultado = anio + "-" + mes + "-" + dia;
+        return resultado;
+    }
 
+    function validarFechaNacimiento() {
         let valido = true;
 
         if (campoFechaNacimiento !== null && fechaNacimiento !== null) {
-
             let valor = obtenerValorRecortado(campoFechaNacimiento);
-            let tieneErrorFormato = tieneErrorFormatoFecha(campoFechaNacimiento);
 
             if (valor !== "" && fechaNacimiento.value === "") {
-
-                if (!tieneErrorFormato) {
-
-                    mostrarError(
-                        campoFechaNacimiento,
-                        "errorFechaNacimiento",
-                        "La fecha de nacimiento no es válida"
-                    );
+                if (tieneErrorFormatoFecha(campoFechaNacimiento) === false) {
+                    mostrarError(campoFechaNacimiento, "errorFechaNacimiento", "La fecha de nacimiento no es válida");
                 }
-
                 campoFechaNacimiento.setAttribute("aria-invalid", "true");
                 valido = false;
-
             } else if (fechaNacimiento.value !== "" && fechaNacimiento.value > obtenerFechaActual()) {
-
-                mostrarError(
-                    campoFechaNacimiento,
-                    "errorFechaNacimiento",
-                    "La fecha de nacimiento no puede ser futura"
-                );
-
+                mostrarError(campoFechaNacimiento, "errorFechaNacimiento", "La fecha de nacimiento no puede ser futura");
                 campoFechaNacimiento.setAttribute("aria-invalid", "true");
                 valido = false;
-
             } else {
-
                 limpiarError(campoFechaNacimiento, "errorFechaNacimiento");
-
-                if (!tieneErrorFormato) {
+                if (tieneErrorFormatoFecha(campoFechaNacimiento) === false) {
                     campoFechaNacimiento.removeAttribute("aria-invalid");
                 }
             }
@@ -347,109 +303,43 @@ document.addEventListener("DOMContentLoaded", function () {
         return valido;
     }
 
-    function obtenerFechaActual() {
-
-        let fechaActual = new Date();
-        let anio = fechaActual.getFullYear();
-        let mes = String(fechaActual.getMonth() + 1).padStart(2, "0");
-        let dia = String(fechaActual.getDate()).padStart(2, "0");
-
-        return anio + "-" + mes + "-" + dia;
-    }
-
     function validarFechaFallecimiento() {
-
         let valido = true;
 
-        if (
-            fallecido !== null &&
-            campoFechaFallecimiento !== null &&
-            fechaFallecimiento !== null
-        ) {
-
+        if (fallecido !== null && campoFechaFallecimiento !== null && fechaFallecimiento !== null) {
             if (fallecido.checked) {
-
                 let valor = obtenerValorRecortado(campoFechaFallecimiento);
                 let fechaNacimientoValor = "";
-                let tieneErrorFormato = tieneErrorFormatoFecha(campoFechaFallecimiento);
 
                 if (fechaNacimiento !== null) {
                     fechaNacimientoValor = fechaNacimiento.value;
                 }
 
                 if (valor === "") {
-
-                    mostrarError(
-                        campoFechaFallecimiento,
-                        "errorFechaFallecimiento",
-                        "Debes indicar la fecha de fallecimiento"
-                    );
-
+                    mostrarError(campoFechaFallecimiento, "errorFechaFallecimiento", "Debes indicar la fecha de fallecimiento");
                     campoFechaFallecimiento.setAttribute("aria-invalid", "true");
                     valido = false;
-
-                } else if (tieneErrorFormato) {
-
-                    limpiarError(
-                        campoFechaFallecimiento,
-                        "errorFechaFallecimiento"
-                    );
-
+                } else if (tieneErrorFormatoFecha(campoFechaFallecimiento)) {
+                    limpiarError(campoFechaFallecimiento, "errorFechaFallecimiento");
                     valido = false;
-
                 } else if (fechaFallecimiento.value === "") {
-
-                    mostrarError(
-                        campoFechaFallecimiento,
-                        "errorFechaFallecimiento",
-                        "Debes completar una fecha de fallecimiento válida"
-                    );
-
+                    mostrarError(campoFechaFallecimiento, "errorFechaFallecimiento", "Debes completar una fecha de fallecimiento válida");
                     campoFechaFallecimiento.setAttribute("aria-invalid", "true");
                     valido = false;
-
                 } else if (fechaFallecimiento.value > obtenerFechaActual()) {
-
-                    mostrarError(
-                        campoFechaFallecimiento,
-                        "errorFechaFallecimiento",
-                        "La fecha de fallecimiento no puede ser futura"
-                    );
-
+                    mostrarError(campoFechaFallecimiento, "errorFechaFallecimiento", "La fecha de fallecimiento no puede ser futura");
                     campoFechaFallecimiento.setAttribute("aria-invalid", "true");
                     valido = false;
-
-                } else if (
-                    fechaNacimientoValor !== "" &&
-                    fechaFallecimiento.value < fechaNacimientoValor
-                ) {
-
-                    mostrarError(
-                        campoFechaFallecimiento,
-                        "errorFechaFallecimiento",
-                        "La fecha de fallecimiento no puede ser anterior a la fecha de nacimiento"
-                    );
-
+                } else if (fechaNacimientoValor !== "" && fechaFallecimiento.value < fechaNacimientoValor) {
+                    mostrarError(campoFechaFallecimiento, "errorFechaFallecimiento", "La fecha de fallecimiento no puede ser anterior a la fecha de nacimiento");
                     campoFechaFallecimiento.setAttribute("aria-invalid", "true");
                     valido = false;
-
                 } else {
-
-                    limpiarError(
-                        campoFechaFallecimiento,
-                        "errorFechaFallecimiento"
-                    );
-
+                    limpiarError(campoFechaFallecimiento, "errorFechaFallecimiento");
                     campoFechaFallecimiento.removeAttribute("aria-invalid");
                 }
-
             } else {
-
-                limpiarError(
-                    campoFechaFallecimiento,
-                    "errorFechaFallecimiento"
-                );
-
+                limpiarError(campoFechaFallecimiento, "errorFechaFallecimiento");
                 campoFechaFallecimiento.removeAttribute("aria-invalid");
             }
         }
@@ -469,12 +359,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    for (let i = 0; i < camposObligatorios.length; i++) {
-
-        let campoObligatorio = camposObligatorios[i];
-
+    for (let campoObligatorio of camposObligatorios) {
         if (campoObligatorio && campoObligatorio.campo) {
-
             campoObligatorio.campo.addEventListener("change", function () {
                 validarCampo(campoObligatorio);
             });
@@ -482,36 +368,25 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (motivoUrgencia !== null) {
-
         motivoUrgencia.addEventListener("change", function () {
             validarMotivoUrgencia();
         });
     }
 
     if (urgente !== null) {
-
         urgente.addEventListener("change", function () {
-
             actualizarEstiloUrgencia();
-
             if (!urgente.checked && motivoUrgencia !== null) {
                 limpiarError(motivoUrgencia, "errorMotivoUrgencia");
             }
         });
-
         actualizarEstiloUrgencia();
     }
 
     if (campoFechaNacimiento !== null) {
-
         campoFechaNacimiento.addEventListener("input", function () {
-
-            limpiarError(
-                campoFechaNacimiento,
-                "errorFechaNacimiento"
-            );
-
-            if (!tieneErrorFormatoFecha(campoFechaNacimiento)) {
+            limpiarError(campoFechaNacimiento, "errorFechaNacimiento");
+            if (tieneErrorFormatoFecha(campoFechaNacimiento) === false) {
                 campoFechaNacimiento.removeAttribute("aria-invalid");
             }
         });
@@ -522,22 +397,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (fechaNacimiento !== null) {
-
         fechaNacimiento.addEventListener("change", function () {
             validarFechaNacimiento();
         });
     }
 
     if (campoFechaFallecimiento !== null) {
-
         campoFechaFallecimiento.addEventListener("input", function () {
-
-            limpiarError(
-                campoFechaFallecimiento,
-                "errorFechaFallecimiento"
-            );
-
-            if (!tieneErrorFormatoFecha(campoFechaFallecimiento)) {
+            limpiarError(campoFechaFallecimiento, "errorFechaFallecimiento");
+            if (tieneErrorFormatoFecha(campoFechaFallecimiento) === false) {
                 campoFechaFallecimiento.removeAttribute("aria-invalid");
             }
         });
@@ -548,17 +416,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (fallecido !== null) {
-
         fallecido.addEventListener("change", function () {
-
             if (!fallecido.checked && campoFechaFallecimiento !== null) {
-
-                limpiarError(
-                    campoFechaFallecimiento,
-                    "errorFechaFallecimiento"
-                );
-
-                if (!tieneErrorFormatoFecha(campoFechaFallecimiento)) {
+                limpiarError(campoFechaFallecimiento, "errorFechaFallecimiento");
+                if (tieneErrorFormatoFecha(campoFechaFallecimiento) === false) {
                     campoFechaFallecimiento.removeAttribute("aria-invalid");
                 }
             }
@@ -566,41 +427,29 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (formulario !== null) {
-
         formulario.addEventListener("submit", function (evento) {
-
             let formularioValido = true;
             let primerCampoInvalido = null;
 
             function registrarInvalido(campo) {
-
                 formularioValido = false;
-
                 if (primerCampoInvalido === null && campo) {
                     primerCampoInvalido = campo;
                 }
             }
 
-            for (let i = 0; i < camposObligatorios.length; i++) {
-
-                let campoObligatorio = camposObligatorios[i];
-                let campoValido = validarCampo(campoObligatorio);
-
-                if (!campoValido) {
+            for (let campoObligatorio of camposObligatorios) {
+                if (validarCampo(campoObligatorio) === false) {
                     registrarInvalido(campoObligatorio.campo);
                 }
             }
 
-            let motivoValido = validarMotivoUrgencia();
-
-            if (!motivoValido) {
+            if (validarMotivoUrgencia() === false) {
                 registrarInvalido(motivoUrgencia);
             }
 
             let fechaNacimientoEstimada = document.getElementById("fechaNacimientoEstimada");
-            let fechaNacimientoValida = validarFechaNacimiento();
-
-            if (!fechaNacimientoValida) {
+            if (validarFechaNacimiento() === false) {
                 if (fechaNacimientoEstimada !== null) {
                     fechaNacimientoEstimada.checked = false;
                     fechaNacimientoEstimada.disabled = true;
@@ -609,9 +458,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             let fechaFallecimientoEstimada = document.getElementById("fechaFallecimientoEstimada");
-            let fechaFallecimientoValida = validarFechaFallecimiento();
-
-            if (!fechaFallecimientoValida) {
+            if (validarFechaFallecimiento() === false) {
                 if (fechaFallecimientoEstimada !== null) {
                     fechaFallecimientoEstimada.checked = false;
                     fechaFallecimientoEstimada.disabled = true;
@@ -620,29 +467,18 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             let cumpleCondicionesModal = false;
-
             if (formularioValido) {
-                if (
-                    fallecido !== null &&
-                    fallecido.checked &&
-                    !fallecidoInicial &&
-                    !confirmacionFallecimiento &&
-                    modalBootstrap !== null
-                ) {
+                if (fallecido !== null && fallecido.checked && !fallecidoInicial && !confirmacionFallecimiento && modalBootstrap !== null) {
                     cumpleCondicionesModal = true;
                 }
             }
 
-            if (!formularioValido) {
-
+            if (formularioValido === false) {
                 evento.preventDefault();
-
                 if (primerCampoInvalido !== null) {
                     primerCampoInvalido.focus();
                 }
-
             } else if (cumpleCondicionesModal) {
-
                 evento.preventDefault();
                 modalBootstrap.show();
             }
@@ -650,15 +486,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (confirmarFallecimiento !== null && formulario !== null) {
-
         confirmarFallecimiento.addEventListener("click", function () {
-
             confirmacionFallecimiento = true;
-
             if (modalBootstrap !== null) {
                 modalBootstrap.hide();
             }
-
             formulario.requestSubmit();
         });
     }

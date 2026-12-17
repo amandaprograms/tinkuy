@@ -23,7 +23,8 @@ public class RegistroController {
     @GetMapping
     public String mostrarFormularioRegistro(Model model) {
         if (!model.containsAttribute("registroDto")) {
-            model.addAttribute("registroDto", new RegistroPersonaUsuarioDto());
+            RegistroPersonaUsuarioDto dtoInicial = new RegistroPersonaUsuarioDto();
+            model.addAttribute("registroDto", dtoInicial);
         }
         return "registro/registroView";
     }
@@ -33,20 +34,31 @@ public class RegistroController {
                                    BindingResult bindingResult,
                                    Model model,
                                    RedirectAttributes redirectAttributes) {
+        String destino = "registro/registroView";
         try {
             registroService.registrarPersonaYUsuario(registroDto);
             redirectAttributes.addFlashAttribute("mensajeExito", "Registro completado. Ya puedes iniciar sesión.");
-            return "redirect:/login";
+            destino = "redirect:/login";
         } catch (ValidacionException e) {
-            String mensaje = e.getMessage() != null ? e.getMessage() : "";
-            String mensajeMinusculas = mensaje.toLowerCase();
-            if (mensajeMinusculas.contains("nombre de usuario") || mensajeMinusculas.contains("usuario")) {
-                bindingResult.rejectValue("nombreUsuario", "error.nombreUsuario", mensaje);
+            String mensaje = "";
+            if (e.getMessage() != null) {
+                mensaje = e.getMessage();
+            }
+            String campo = e.getCampo();
+            if (campo != null && !campo.isBlank()) {
+                bindingResult.rejectValue(campo, "error." + campo, mensaje);
             } else {
-                model.addAttribute("errorValidacion", mensaje);
+                String mensajeMinusculas = mensaje.toLowerCase();
+                if (mensajeMinusculas.contains("correo") || mensajeMinusculas.contains("email")) {
+                    bindingResult.rejectValue("email", "error.email", mensaje);
+                } else if (mensajeMinusculas.contains("nombre de usuario") || mensajeMinusculas.contains("usuario")) {
+                    bindingResult.rejectValue("nombreUsuario", "error.nombreUsuario", mensaje);
+                } else {
+                    model.addAttribute("errorValidacion", mensaje);
+                }
             }
             model.addAttribute("registroDto", registroDto);
-            return "registro/registroView";
         }
+        return destino;
     }
 }

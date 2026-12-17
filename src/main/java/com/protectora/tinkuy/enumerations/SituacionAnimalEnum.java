@@ -11,7 +11,7 @@ public enum SituacionAnimalEnum {
     DISPONIBLE_ACOGIDA("Disponible para acogida"),
     DISPONIBLE_ADOPCION_Y_ACOGIDA("Disponible total"),
     SOLICITADO("Solicitado"),
-    EN_TRAMITE_ADOPCION("En trámite de adopción"),
+    ESPERANDO_ENTREGA("Esperando entrega"),
     EN_REVISION_ADOPCION("En revisión de adopción"),
     ADOPTADO("Adoptado"),
     EN_VALORACION_ACOGIDA("En valoración de acogida"),

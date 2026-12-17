@@ -66,7 +66,8 @@ public class UsuarioController {
         UsuarioNuevoDto formularioDto = new UsuarioNuevoDto();
         formularioDto.setActivo(true);
         model.addAttribute("usuarioDto", formularioDto);
-        model.addAttribute("rolesDisponibles", rolRepository.findAll());
+        List<Rol> roles = rolRepository.findAll();
+        model.addAttribute("rolesDisponibles", roles);
         return VISTA_NUEVO_EDITAR;
     }
 
@@ -93,7 +94,8 @@ public class UsuarioController {
             }
         }
         if (bindingResult.hasErrors()) {
-            model.addAttribute("rolesDisponibles", rolRepository.findAll());
+            List<Rol> roles = rolRepository.findAll();
+            model.addAttribute("rolesDisponibles", roles);
         } else {
             try {
                 Usuario creado = usuarioService.crearUsuarioDesdeFormulario(formularioDto);
@@ -109,7 +111,8 @@ public class UsuarioController {
                 }
             } catch (ValidacionException ex) {
                 aplicarErrorValidacion(bindingResult, ex);
-                model.addAttribute("rolesDisponibles", rolRepository.findAll());
+                List<Rol> roles = rolRepository.findAll();
+                model.addAttribute("rolesDisponibles", roles);
             }
         }
         return destino;
@@ -140,9 +143,14 @@ public class UsuarioController {
         edicionDto.setActivo(usuario.isActivo());
         edicionDto.setRolIds(rolIdsActuales);
         model.addAttribute("usuarioEdicionDto", edicionDto);
-        model.addAttribute("rolesDisponibles", rolRepository.findAll());
+        List<Rol> roles = rolRepository.findAll();
+        model.addAttribute("rolesDisponibles", roles);
         model.addAttribute("usuarioId", id);
-        model.addAttribute("usuarioDadoDeBaja", usuario.getFechaBaja() != null);
+        boolean dadoDeBaja = false;
+        if (usuario.getFechaBaja() != null) {
+            dadoDeBaja = true;
+        }
+        model.addAttribute("usuarioDadoDeBaja", dadoDeBaja);
         return VISTA_EDITAR;
     }
 
@@ -156,13 +164,17 @@ public class UsuarioController {
     ) {
         String destino = VISTA_EDITAR;
         Usuario usuarioActual = usuarioService.obtenerPorId(id);
-        boolean dadoDeBaja = usuarioActual.getFechaBaja() != null;
+        boolean dadoDeBaja = false;
+        if (usuarioActual.getFechaBaja() != null) {
+            dadoDeBaja = true;
+        }
         edicionDto.setId(id);
         if (dadoDeBaja) {
             edicionDto.setActivo(false);
         }
         if (bindingResult.hasErrors()) {
-            model.addAttribute("rolesDisponibles", rolRepository.findAll());
+            List<Rol> roles = rolRepository.findAll();
+            model.addAttribute("rolesDisponibles", roles);
             model.addAttribute("usuarioId", id);
             model.addAttribute("usuarioDadoDeBaja", dadoDeBaja);
         } else {
@@ -172,7 +184,8 @@ public class UsuarioController {
                 destino = REDIRECT_LISTADO;
             } catch (ValidacionException ex) {
                 aplicarErrorValidacion(bindingResult, ex);
-                model.addAttribute("rolesDisponibles", rolRepository.findAll());
+                List<Rol> roles = rolRepository.findAll();
+                model.addAttribute("rolesDisponibles", roles);
                 model.addAttribute("usuarioId", id);
                 model.addAttribute("usuarioDadoDeBaja", dadoDeBaja);
             }
@@ -195,7 +208,10 @@ public class UsuarioController {
     @GetMapping("/{id}/password")
     public String showCambiarPasswordAdmin(@PathVariable Long id, Model model) {
         Usuario usuario = usuarioService.obtenerPorId(id);
-        boolean dadoDeBaja = usuario.getFechaBaja() != null;
+        boolean dadoDeBaja = false;
+        if (usuario.getFechaBaja() != null) {
+            dadoDeBaja = true;
+        }
         PasswordDto passwordDto = new PasswordDto();
         passwordDto.setUsuarioId(usuario.getId());
         model.addAttribute("passwordDto", passwordDto);
@@ -213,32 +229,31 @@ public class UsuarioController {
             Model model,
             RedirectAttributes redirectAttributes
     ) {
+        String destino = VISTA_CAMBIAR_PASSWORD;
         Usuario usuario = usuarioService.obtenerPorId(id);
-        boolean dadoDeBaja = usuario.getFechaBaja() != null;
+        boolean dadoDeBaja = false;
+        if (usuario.getFechaBaja() != null) {
+            dadoDeBaja = true;
+        }
         passwordDto.setUsuarioId(id);
-
         if (dadoDeBaja) {
             bindingResult.reject("usuario.dadoDeBaja", "Este usuario está dado de baja. No se puede cambiar su contraseña.");
         }
-
-        if (bindingResult.hasErrors()) {
+        if (!bindingResult.hasErrors()) {
+            try {
+                usuarioService.cambiarPassword(passwordDto, false);
+                redirectAttributes.addFlashAttribute("mensajeExito", "Contraseña actualizada correctamente");
+                destino = "redirect:/usuario/" + id;
+            } catch (ValidacionException ex) {
+                aplicarErrorValidacion(bindingResult, ex);
+            }
+        }
+        if (destino.equals(VISTA_CAMBIAR_PASSWORD)) {
             model.addAttribute("usuarioId", id);
             model.addAttribute("nombreUsuario", usuario.getNombreUsuario());
             model.addAttribute("usuarioDadoDeBaja", dadoDeBaja);
-            return VISTA_CAMBIAR_PASSWORD;
         }
-
-        try {
-            usuarioService.cambiarPassword(passwordDto, false);
-            redirectAttributes.addFlashAttribute("mensajeExito", "Contraseña actualizada correctamente");
-            return "redirect:/usuario/" + id;
-        } catch (ValidacionException ex) {
-            aplicarErrorValidacion(bindingResult, ex);
-            model.addAttribute("usuarioId", id);
-            model.addAttribute("nombreUsuario", usuario.getNombreUsuario());
-            model.addAttribute("usuarioDadoDeBaja", dadoDeBaja);
-            return VISTA_CAMBIAR_PASSWORD;
-        }
+        return destino;
     }
 
     private void aplicarErrorValidacion(BindingResult bindingResult, ValidacionException ex) {

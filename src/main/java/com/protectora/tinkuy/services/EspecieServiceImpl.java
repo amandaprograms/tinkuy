@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
@@ -17,26 +18,34 @@ public class EspecieServiceImpl implements EspecieService {
     @Override
     public List<Especie> obtenerTodos() {
 
-        return especieRepository.findAllOrdenadas();
+        List<Especie> especies = especieRepository.findAllOrdenadas();
+        return especies;
     }
 
     @Override
     public Especie obtenerPorId(Long id) {
 
-        return especieRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado la especie"));
+        Optional<Especie> especieOpt = especieRepository.findById(id);
+        if (especieOpt.isEmpty()) {
+            throw new RecursoNoEncontradoException("No se ha encontrado la especie");
+        }
+        Especie especie = especieOpt.get();
+        return especie;
     }
 
     @Override
     public Especie agregar(Especie especie) {
 
-        return especieRepository.save(especie);
+        Especie guardada = especieRepository.save(especie);
+        return guardada;
     }
 
     @Override
     public Especie editar(Especie especie) {
 
         obtenerPorId(especie.getId());
-        return especieRepository.save(especie);
+        Especie editada = especieRepository.save(especie);
+        return editada;
     }
 
     @Override

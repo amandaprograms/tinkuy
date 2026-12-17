@@ -5,10 +5,7 @@ import com.protectora.tinkuy.entities.FichaPersona;
 import com.protectora.tinkuy.entities.Pais;
 import com.protectora.tinkuy.entities.Persona;
 import com.protectora.tinkuy.entities.Usuario;
-import org.mapstruct.AfterMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
+import org.mapstruct.*;
 
 import java.util.List;
 
@@ -16,7 +13,8 @@ import java.util.List;
 public abstract class PersonaMapper {
 
     public ListadoPersonasDto toDto(Persona persona, FichaPersona ficha) {
-        return toDto(persona, ficha, false, false, false, false);
+        ListadoPersonasDto dto = toDto(persona, ficha, false, false, false, false);
+        return dto;
     }
 
     public ListadoPersonasDto toDto(
@@ -25,7 +23,8 @@ public abstract class PersonaMapper {
             boolean adoptante,
             boolean personaAcogida
     ) {
-        return toDto(persona, ficha, adoptante, false, personaAcogida, false);
+        ListadoPersonasDto dto = toDto(persona, ficha, adoptante, false, personaAcogida, false);
+        return dto;
     }
 
     public ListadoPersonasDto toDto(
@@ -56,7 +55,12 @@ public abstract class PersonaMapper {
                 dto.setDadoDeBaja(true);
             }
         }
-        dto.setDocumentoIdentidad(formatearDocumento(ficha));
+        if (ficha != null) {
+            dto.setTipoDocumentoIdentidad(ficha.getTipoDocumentoIdentidad());
+            dto.setNumeroDocumentoIdentidad(normalizarTexto(ficha.getNumeroDocumentoIdentidad()));
+        } else {
+            dto.setNumeroDocumentoIdentidad("");
+        }
         return dto;
     }
 
@@ -88,6 +92,81 @@ public abstract class PersonaMapper {
             List<DocumentoAcogidaDto> documentosAcogida
     );
 
+    public PersonaEdicionDto toEdicionDto(Persona persona, FichaPersona ficha) {
+        PersonaEdicionDto dto = new PersonaEdicionDto();
+        if (persona != null) {
+            dto.setNombre(normalizarTexto(persona.getNombre()));
+            dto.setApellido1(normalizarTexto(persona.getApellido1()));
+            dto.setApellido2(normalizarTextoOpcional(persona.getApellido2()));
+            dto.setEmail(normalizarTexto(persona.getEmail()));
+            dto.setPrefijoPais(normalizarTextoOpcional(persona.getPrefijoPais()));
+            dto.setTelefono(normalizarTextoOpcional(persona.getTelefono()));
+        }
+        if (ficha != null) {
+            dto.setTipoDocumentoIdentidad(ficha.getTipoDocumentoIdentidad());
+            dto.setNumeroDocumentoIdentidad(normalizarTexto(ficha.getNumeroDocumentoIdentidad()));
+            dto.setFechaNacimiento(ficha.getFechaNacimiento());
+            dto.setDireccionBasica(normalizarTexto(ficha.getDireccionBasica()));
+            dto.setDetallesDireccion(normalizarTextoOpcional(ficha.getDetallesDireccion()));
+            dto.setCodigoPostal(normalizarTexto(ficha.getCodigoPostal()));
+            dto.setCiudad(normalizarTexto(ficha.getCiudad()));
+            dto.setProvinciaEstado(normalizarTexto(ficha.getProvinciaEstado()));
+            if (ficha.getPais() != null) {
+                dto.setPaisId(ficha.getPais().getId());
+            }
+        }
+        return dto;
+    }
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "nombre", ignore = true)
+    @Mapping(target = "apellido1", ignore = true)
+    @Mapping(target = "apellido2", ignore = true)
+    @Mapping(target = "email", ignore = true)
+    @Mapping(target = "prefijoPais", ignore = true)
+    @Mapping(target = "telefono", ignore = true)
+    @Mapping(target = "fechaRegistro", ignore = true)
+    @Mapping(target = "fechaActualizacion", ignore = true)
+    @Mapping(target = "fechaBaja", ignore = true)
+    @Mapping(target = "fechaConsentimientoRgpd", ignore = true)
+    public abstract void actualizarPersonaDesdeEdicion(PersonaEdicionDto dto, @MappingTarget Persona persona);
+
+    @AfterMapping
+    protected void normalizarCamposPersonaEdicion(PersonaEdicionDto dto, @MappingTarget Persona persona) {
+        if (dto != null && persona != null) {
+            persona.setNombre(normalizarTexto(dto.getNombre()));
+            persona.setApellido1(normalizarTexto(dto.getApellido1()));
+            persona.setApellido2(normalizarTextoOpcional(dto.getApellido2()));
+            persona.setEmail(normalizarTexto(dto.getEmail()));
+            persona.setPrefijoPais(normalizarTextoOpcional(dto.getPrefijoPais()));
+            persona.setTelefono(normalizarTextoOpcional(dto.getTelefono()));
+        }
+    }
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "persona", ignore = true)
+    @Mapping(target = "pais", ignore = true)
+    @Mapping(target = "numeroDocumentoIdentidad", ignore = true)
+    @Mapping(target = "direccionBasica", ignore = true)
+    @Mapping(target = "detallesDireccion", ignore = true)
+    @Mapping(target = "codigoPostal", ignore = true)
+    @Mapping(target = "ciudad", ignore = true)
+    @Mapping(target = "provinciaEstado", ignore = true)
+    @Mapping(target = "fechaSupresionLegal", ignore = true)
+    public abstract void actualizarFichaDesdeEdicion(PersonaEdicionDto dto, @MappingTarget FichaPersona ficha);
+
+    @AfterMapping
+    protected void normalizarCamposFichaEdicion(PersonaEdicionDto dto, @MappingTarget FichaPersona ficha) {
+        if (dto != null && ficha != null) {
+            ficha.setNumeroDocumentoIdentidad(normalizarTexto(dto.getNumeroDocumentoIdentidad()));
+            ficha.setDireccionBasica(normalizarTexto(dto.getDireccionBasica()));
+            ficha.setDetallesDireccion(normalizarTextoOpcional(dto.getDetallesDireccion()));
+            ficha.setCodigoPostal(normalizarTexto(dto.getCodigoPostal()));
+            ficha.setCiudad(normalizarTexto(dto.getCiudad()));
+            ficha.setProvinciaEstado(normalizarTexto(dto.getProvinciaEstado()));
+        }
+    }
+
     @AfterMapping
     protected void completarDetalleDto(
             Persona persona,
@@ -95,51 +174,66 @@ public abstract class PersonaMapper {
             Usuario usuario,
             @MappingTarget DetallePersonaAdminDto dto
     ) {
-        if (dto == null || persona == null) {
-            return;
+        if (dto != null && persona != null) {
+            dto.setNombre(normalizarTexto(persona.getNombre()));
+            dto.setApellido1(normalizarTexto(persona.getApellido1()));
+            dto.setApellido2(normalizarTexto(persona.getApellido2()));
+            dto.setTelefono(formatearTelefono(persona));
+            dto.setDireccion(formatearDireccion(ficha));
+            dto.setLocalidad(formatearLocalidad(ficha));
+            if (persona.getFechaBaja() != null) {
+                dto.setDadoDeBaja(true);
+            } else {
+                dto.setDadoDeBaja(false);
+            }
+            if (persona.getFechaConsentimientoRgpd() != null) {
+                dto.setTieneConsentimientoRgpd(true);
+            } else {
+                dto.setTieneConsentimientoRgpd(false);
+            }
+            if (ficha != null) {
+                String nombreTipoDoc = "";
+                if (ficha.getTipoDocumentoIdentidad() != null) {
+                    nombreTipoDoc = ficha.getTipoDocumentoIdentidad().name();
+                }
+                dto.setTipoDocumentoIdentidad(nombreTipoDoc);
+                dto.setDocumentoIdentidad(normalizarTexto(ficha.getNumeroDocumentoIdentidad()));
+                dto.setFechaNacimiento(ficha.getFechaNacimiento());
+                dto.setCodigoPostal(normalizarTexto(ficha.getCodigoPostal()));
+                dto.setCiudad(normalizarTexto(ficha.getCiudad()));
+                dto.setProvincia(normalizarTexto(ficha.getProvinciaEstado()));
+                dto.setPais(normalizarTexto(ficha.getPais()));
+            } else {
+                dto.setTipoDocumentoIdentidad("");
+                dto.setDocumentoIdentidad("");
+                dto.setFechaNacimiento(null);
+                dto.setCodigoPostal("");
+                dto.setCiudad("");
+                dto.setProvincia("");
+                dto.setPais("");
+            }
+            if (usuario != null) {
+                dto.setUsuarioId(usuario.getId());
+                dto.setNombreUsuario(normalizarTexto(usuario.getNombreUsuario()));
+            } else {
+                dto.setUsuarioId(null);
+                dto.setNombreUsuario("");
+            }
         }
-        dto.setNombre(normalizarTexto(persona.getNombre()));
-        dto.setApellido1(normalizarTexto(persona.getApellido1()));
-        dto.setApellido2(normalizarTexto(persona.getApellido2()));
-        dto.setTelefono(formatearTelefono(persona));
-        dto.setDireccion(formatearDireccion(ficha));
-        dto.setLocalidad(formatearLocalidad(ficha));
-        dto.setDadoDeBaja(persona.getFechaBaja() != null);
-        dto.setTieneConsentimientoRgpd(persona.getFechaConsentimientoRgpd() != null);
-        dto.setFechaSupresionLegal(obtenerFechaSupresionLegal(persona, ficha));
-
-        if (ficha != null) {
-            dto.setTipoDocumentoIdentidad(
-                    ficha.getTipoDocumentoIdentidad() != null
-                            ? ficha.getTipoDocumentoIdentidad().name()
-                            : ""
-            );
-            dto.setDocumentoIdentidad(normalizarTexto(ficha.getNumeroDocumentoIdentidad()));
-            dto.setFechaNacimiento(ficha.getFechaNacimiento());
-            dto.setCodigoPostal(normalizarTexto(ficha.getCodigoPostal()));
-            dto.setCiudad(normalizarTexto(ficha.getCiudad()));
-            dto.setProvincia(normalizarTexto(ficha.getProvinciaEstado()));
-            dto.setPais(normalizarTexto(ficha.getPais()));
-        } else {
-            dto.setTipoDocumentoIdentidad("");
-            dto.setDocumentoIdentidad("");
-            dto.setFechaNacimiento(null);
-            dto.setCodigoPostal("");
-            dto.setCiudad("");
-            dto.setProvincia("");
-            dto.setPais("");
-        }
-
-        dto.setUsuarioId(usuario != null ? usuario.getId() : null);
-        dto.setNombreUsuario(usuario != null ? normalizarTexto(usuario.getNombreUsuario()) : "");
     }
 
-    protected java.time.LocalDateTime obtenerFechaSupresionLegal(Persona persona, FichaPersona ficha) {
-        return null;
-    }
-
+    @Named("normalizarTexto")
     protected String normalizarTexto(String valor) {
         String resultado = "";
+        if (valor != null && !valor.isBlank()) {
+            resultado = valor.trim();
+        }
+        return resultado;
+    }
+
+    @Named("normalizarTextoOpcional")
+    protected String normalizarTextoOpcional(String valor) {
+        String resultado = null;
         if (valor != null && !valor.isBlank()) {
             resultado = valor.trim();
         }
@@ -243,19 +337,6 @@ public abstract class PersonaMapper {
                 }
             }
             resultado = sb.toString();
-        }
-        return resultado;
-    }
-
-    protected String formatearDocumento(FichaPersona ficha) {
-        String resultado = "";
-        if (ficha != null && ficha.getNumeroDocumentoIdentidad() != null && !ficha.getNumeroDocumentoIdentidad().isBlank()) {
-            String numero = ficha.getNumeroDocumentoIdentidad().trim();
-            if (ficha.getTipoDocumentoIdentidad() != null) {
-                resultado = ficha.getTipoDocumentoIdentidad().name() + " " + numero;
-            } else {
-                resultado = numero;
-            }
         }
         return resultado;
     }

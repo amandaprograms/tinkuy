@@ -10,9 +10,5 @@ public interface ImagenAnimalGestionService {
 
     void eliminarImagen(Long fichaId, Long imagenId);
 
-//    void establecerPrincipal(Long fichaId, Long imagenId);
-
     void reordenarImagenes(Long fichaId, List<Long> imagenesIds);
 }
-
-

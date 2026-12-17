@@ -4,18 +4,18 @@
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
 
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
 
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
 
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
         </div>
 
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
 
-                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Aceptar solicitud', ~{fragments/cabeceraPagina :: sinAcciones}, true)}"></header>
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Aprobar solicitud', ~{fragments/cabeceraPagina :: sinAcciones}, true)}"></header>
 
                 <div aria-live="polite"
                      class="alerta-problema mb-3"
@@ -112,25 +112,25 @@
                                 </div>
 
                                 <div class="small">
-                                    <label class="form-label fw-semibold color-texto" for="archivoContrato">
-                                        Archivo de contrato (PDF) *
+                                    <label class="form-label fw-semibold color-texto" for="archivoDocumentoVinculante">
+                                        Contrato firmado (PDF)
                                     </label>
                                     <input accept="application/pdf,.pdf"
                                            class="form-control"
-                                           id="archivoContrato"
-                                           th:attr="aria-describedby=${#fields.hasErrors('archivoContrato')} ? 'errorArchivoContrato' : null,
-                                                    aria-invalid=${#fields.hasErrors('archivoContrato')}"
-                                           th:classappend="${#fields.hasErrors('archivoContrato')} ? ' campo-error' : ''"
-                                           th:field="*{archivoContrato}"
+                                           id="archivoDocumentoVinculante"
+                                           th:attr="aria-describedby=${#fields.hasErrors('archivoDocumentoVinculante')} ? 'errorArchivoDocumentoVinculante' : null,
+                                                    aria-invalid=${#fields.hasErrors('archivoDocumentoVinculante')}"
+                                           th:classappend="${#fields.hasErrors('archivoDocumentoVinculante')} ? ' campo-error' : ''"
+                                           th:field="*{archivoDocumentoVinculante}"
                                            type="file">
                                     <small class="form-text texto-suave d-block mt-1 leyenda-campo">
                                         Solo se admite archivo en formato PDF.
                                     </small>
                                     <div aria-live="polite"
                                          class="mensaje-error-campo mt-1"
-                                         id="errorArchivoContrato"
-                                         th:errors="*{archivoContrato}"
-                                         th:if="${#fields.hasErrors('archivoContrato')}"></div>
+                                         id="errorArchivoDocumentoVinculante"
+                                         th:errors="*{archivoDocumentoVinculante}"
+                                         th:if="${#fields.hasErrors('archivoDocumentoVinculante')}"></div>
                                 </div>
                             </div>
                         </div>
@@ -210,7 +210,7 @@
                             Cancelar
                         </a>
                         <button class="btn color-acento py-2 px-4" type="submit">
-                            Aceptar solicitud
+                            Aprobar solicitud
                         </button>
                     </div>
 
@@ -222,6 +222,5 @@
 </div>
 
 <script th:src="@{/js/validacion-aceptar-solicitud.js}"></script>
-<script th:src="@{/js/volver-atras.js}"></script>
 </body>
 </html>

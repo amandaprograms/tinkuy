@@ -10,7 +10,7 @@ public class LoginController {
     @GetMapping("/login")
     public String login() {
 
-        return "session/login";
+        return "sesion/login";
     }
 
     @GetMapping("/accessError")

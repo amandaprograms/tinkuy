@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/menu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <aside th:replace="~{fragments/menu :: menu}"></aside>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+                <div class="container-xxl px-0" style="max-width: 44rem;">
+
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera('Exceso de solicitudes', ~{fragments/accionesCabecera :: volver('/animales')}, false)}"></header>
+
+                    <article
+                            class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: error(clase='icono-error flex-shrink-0', color='var(--color-acento)')}"></th:block>
+                        </div>
+
+                        <div aria-live="polite"
+                             class="fs-4 fw-bold color-texto mb-2"
+                             role="alert">
+                            Límite de solicitudes alcanzado
+                        </div>
+
+                        <h2 class="h5 fw-bold texto-acento mb-3">
+                            Tu solicitud no se ha registrado
+                        </h2>
+
+                        <p class="texto-suave mb-0 mx-auto" style="max-width: 32rem;">
+                            Has alcanzado el máximo de solicitudes en las últimas 24 horas.
+                            Inténtalo de nuevo más adelante cuando transcurra ese periodo.
+                        </p>
+                    </article>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

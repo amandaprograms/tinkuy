@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="campoTiempoLibre(id, nombreCampo, horaDefecto)">
+    <div class="d-flex align-items-center gap-2"
+         data-tiempo
+         th:id="${id + 'Contenedor'}">
+        <select aria-label="Hora"
+                class="form-select form-select-sm w-auto color-texto"
+                data-tiempo-hora
+                th:id="${id + 'Hora'}">
+            <option th:each="h : ${#numbers.sequence(0, 23)}"
+                    th:selected="${#strings.substring(horaDefecto != null ? horaDefecto : '09:00', 0, 2) == hFmt}"
+                    th:text="${hFmt}"
+                    th:value="${hFmt}"
+                    th:with="hFmt=${#numbers.formatInteger(h, 2)}"></option>
+        </select>
+
+        <span class="fw-bold color-texto">:</span>
+
+        <select aria-label="Minutos"
+                class="form-select form-select-sm w-auto color-texto"
+                data-tiempo-minuto
+                th:id="${id + 'Minuto'}">
+            <option th:each="m : ${#numbers.sequence(0, 59, 1)}"
+                    th:selected="${#strings.substring(horaDefecto != null ? horaDefecto : '09:00', 3, 5) == mFmt}"
+                    th:text="${mFmt}"
+                    th:value="${mFmt}"
+                    th:with="mFmt=${#numbers.formatInteger(m, 2)}"></option>
+        </select>
+
+        <input data-tiempo-valor
+               th:id="${id + 'Valor'}"
+               th:name="${nombreCampo}"
+               th:value="${horaDefecto != null ? horaDefecto : '09:00'}"
+               type="hidden">
+    </div>
+    <small class="form-text texto-suave d-block mt-1 leyenda-campo" th:id="${id + 'Ayuda'}">
+        Selecciona hora y minutos (formato 24 h)
+    </small>
+</div>
+
+</body>
+</html>

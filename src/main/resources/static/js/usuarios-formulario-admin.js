@@ -54,7 +54,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     let botonesToggle = document.querySelectorAll("[data-toggle-password]");
-    let indice = 0;
 
     function actualizarEstadoBoton(boton, campo, visible) {
         let iconoOculto = boton.querySelector("[data-icono-oculto]");
@@ -82,8 +81,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    while (indice < botonesToggle.length) {
-        let botonActual = botonesToggle[indice];
+    for (let botonActual of botonesToggle) {
         botonActual.addEventListener("click", function () {
             let idCampo = botonActual.getAttribute("data-toggle-password");
             let campoObjetivo = document.getElementById(idCampo);
@@ -95,7 +93,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
         });
-        indice = indice + 1;
     }
 
     let formularioBajaUsuario = document.getElementById("formBajaUsuario");

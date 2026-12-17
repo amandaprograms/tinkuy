@@ -22,6 +22,8 @@ public interface EstanciaAnimalRepository extends JpaRepository<EstanciaAnimal, 
 
     List<EstanciaAnimal> findByAnimalIdAndFechaFinIsNull(Long animalId);
 
+    List<EstanciaAnimal> findByPersonaId(Long personaId);
+
     @Query("select distinct e.persona.id from EstanciaAnimal e where e.persona is not null and e.tipoEstancia = :tipoEstancia")
     Set<Long> findPersonaIdsPorTipoEstancia(@Param("tipoEstancia") TipoEstanciaEnum tipoEstancia);
 

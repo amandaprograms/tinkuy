@@ -3,10 +3,10 @@
 <head th:replace="~{fragments/head :: cabecera}"></head>
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
         </div>
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
@@ -107,7 +107,7 @@
                                         title="Guardar filtros entre visitas"
                                         type="button">
                                     <th:block
-                                            th:replace="~{fragments/iconos :: pin(clase='icono-svg icono-boton-texto-mini me-2', color='var(--color-acento)')}"></th:block>
+                                            th:replace="~{fragments/iconos :: pin(clase='icono-svg icono-boton-mini me-2', color='var(--color-acento)')}"></th:block>
                                     <span>Guardar</span>
                                 </button>
 
@@ -117,19 +117,19 @@
                                         id="btnToggleFiltros"
                                         type="button">
                                     <th:block
-                                            th:replace="~{fragments/iconos :: filtros(clase='icono-svg icono-boton-texto me-2', color='currentColor')}"></th:block>
+                                            th:replace="~{fragments/iconos :: filtros(clase='icono-svg icono-boton me-2', color='currentColor')}"></th:block>
                                     <span>Filtros</span>
                                     <span class="d-inline-flex align-items-center justify-content-center lh-1 ms-1 me-2"
                                           id="iconoFiltros">
                                         <span class="d-inline-flex align-items-center justify-content-center lh-1"
                                               id="iconoFiltrosDesplegar">
                                             <th:block
-                                                    th:replace="~{fragments/iconos :: desplegar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                                    th:replace="~{fragments/iconos :: desplegar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
                                         </span>
                                         <span class="d-inline-flex align-items-center justify-content-center lh-1 d-none"
                                               id="iconoFiltrosPlegar">
                                             <th:block
-                                                    th:replace="~{fragments/iconos :: plegar(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                                    th:replace="~{fragments/iconos :: plegar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
                                         </span>
                                     </span>
                                     <span class="contador-filtros d-none ms-1"
@@ -359,7 +359,7 @@
                                                     th:replace="~{fragments/iconos :: indeterminado(clase='icono-svg icono-tabla', color='var(--color-gris-oscuro)')}"></th:block>
                                         </span>
 
-                                        <span th:text="${animal.sexo.name() == 'DESCONOCIDO' ? '-' : animal.sexo.etiqueta}"></span>
+                                        <span th:text="${animal.sexo.etiqueta}"></span>
                                     </div>
 
                                     <span class="texto-suave"
@@ -462,7 +462,6 @@
 
 <th:block th:replace="~{fragments/datatable :: datatable}"></th:block>
 <script th:src="@{/js/animales-listado-admin.js}"></script>
-<script th:src="@{/js/filtros-contador-admin.js}"></script>
 <script th:src="@{/js/filtros-preferencias-listado.js}"></script>
 <script th:src="@{/js/filtros-activos.js}"></script>
 </body>

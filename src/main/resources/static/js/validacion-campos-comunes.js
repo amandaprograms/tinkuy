@@ -1,49 +1,52 @@
 window.ValidacionComun = (function () {
     function textoRecortado(campo) {
-        if (!campo || !campo.value) {
-            return "";
+        let resultado = "";
+        if (campo && campo.value) {
+            resultado = campo.value.trim();
         }
-        return campo.value.trim();
+        return resultado;
     }
 
     function soloDigitos(texto) {
-        if (!texto) {
-            return false;
-        }
-        for (let i = 0; i < texto.length; i++) {
-            let c = texto.charAt(i);
-            if (c < "0" || c > "9") {
-                return false;
+        let valido = false;
+        if (texto && texto.length > 0) {
+            valido = true;
+            for (let caracter of texto) {
+                if (caracter < "0" || caracter > "9") {
+                    valido = false;
+                }
             }
         }
-        return true;
+        return valido;
     }
 
     function limpiarSoloDigitos(campo) {
-        if (!campo) {
-            return;
-        }
-        let actual = campo.value ? campo.value.trim() : "";
-        let limpio = "";
-        for (let i = 0; i < actual.length; i++) {
-            let c = actual.charAt(i);
-            if (c >= "0" && c <= "9") {
-                limpio += c;
+        if (campo) {
+            let actual = "";
+            if (campo.value) {
+                actual = campo.value.trim();
             }
-        }
-        if (campo.value !== limpio) {
-            campo.value = limpio;
+            let limpio = "";
+            for (let caracter of actual) {
+                if (caracter >= "0" && caracter <= "9") {
+                    limpio = limpio + caracter;
+                }
+            }
+            if (campo.value !== limpio) {
+                campo.value = limpio;
+            }
         }
     }
 
     function esEmailValido(email) {
         let limpio = email.trim();
         let arroba = limpio.indexOf("@");
-        if (arroba <= 0) {
-            return false;
-        }
         let punto = limpio.indexOf(".", arroba);
-        return punto > arroba + 1 && punto < limpio.length - 1;
+        let valido = false;
+        if (arroba > 0 && punto > arroba + 1 && punto < limpio.length - 1) {
+            valido = true;
+        }
+        return valido;
     }
 
     function obtenerContenedorReferencia(campo) {
@@ -58,7 +61,10 @@ window.ValidacionComun = (function () {
     }
 
     function obtenerOcrearContenedorError(campo, idError, opciones) {
-        let opts = opciones || {};
+        let opts = {};
+        if (opciones) {
+            opts = opciones;
+        }
         let contenedor = document.getElementById(idError);
         if (contenedor === null && campo) {
             contenedor = document.createElement("div");
@@ -82,39 +88,35 @@ window.ValidacionComun = (function () {
     }
 
     function ocultarErroresHermanos(campo, idErrorActivo) {
-        if (!campo || !campo.parentElement) {
-            return;
-        }
-        let base = campo.parentElement;
-        if (base.classList.contains("input-group") || base.classList.contains("position-relative")) {
-            base = base.parentElement;
-        }
-        if (!base) {
-            return;
-        }
-        let errores = base.querySelectorAll(".mensaje-error-campo");
-        for (let i = 0; i < errores.length; i++) {
-            let el = errores[i];
-            if (el.id !== idErrorActivo) {
-                el.textContent = "";
-                el.classList.add("d-none");
-                el.hidden = true;
+        if (campo && campo.parentElement) {
+            let base = campo.parentElement;
+            if (base.classList.contains("input-group") || base.classList.contains("position-relative")) {
+                base = base.parentElement;
+            }
+            if (base) {
+                let errores = base.querySelectorAll(".mensaje-error-campo");
+                for (let el of errores) {
+                    if (el.id !== idErrorActivo) {
+                        el.textContent = "";
+                        el.classList.add("d-none");
+                        el.hidden = true;
+                    }
+                }
             }
         }
     }
 
     function mostrarError(campo, idError, mensaje, opciones) {
-        if (!campo) {
-            return;
-        }
-        ocultarErroresHermanos(campo, idError);
-        campo.classList.add("campo-error");
-        campo.setAttribute("aria-invalid", "true");
-        let contenedor = obtenerOcrearContenedorError(campo, idError, opciones);
-        if (contenedor) {
-            contenedor.textContent = mensaje;
-            contenedor.classList.remove("d-none");
-            contenedor.hidden = false;
+        if (campo) {
+            ocultarErroresHermanos(campo, idError);
+            campo.classList.add("campo-error");
+            campo.setAttribute("aria-invalid", "true");
+            let contenedor = obtenerOcrearContenedorError(campo, idError, opciones);
+            if (contenedor) {
+                contenedor.textContent = mensaje;
+                contenedor.classList.remove("d-none");
+                contenedor.hidden = false;
+            }
         }
     }
 
@@ -132,42 +134,50 @@ window.ValidacionComun = (function () {
     }
 
     function validarPasswordCampo(campo, idError, mensajeObligatorio, opciones) {
-        if (!campo) {
-            return true;
+        let valido = true;
+        if (campo) {
+            let valor = "";
+            if (campo.value) {
+                valor = campo.value;
+            }
+            if (valor.trim() === "") {
+                mostrarError(campo, idError, mensajeObligatorio, opciones);
+                valido = false;
+            } else if (valor.length < 8 || valor.length > 100) {
+                mostrarError(campo, idError, "La contraseña debe tener entre 8 y 100 caracteres", opciones);
+                valido = false;
+            } else {
+                limpiarError(campo, idError);
+            }
         }
-        let valor = campo.value ? campo.value : "";
-        if (valor.trim() === "") {
-            mostrarError(campo, idError, mensajeObligatorio, opciones);
-            return false;
-        }
-        if (valor.length < 8 || valor.length > 100) {
-            mostrarError(campo, idError, "La contraseña debe tener entre 8 y 100 caracteres", opciones);
-            return false;
-        }
-        limpiarError(campo, idError);
-        return true;
+        return valido;
     }
 
     function validarConfirmarPasswordCampo(campoConfirmar, campoOriginal, idError, mensajeObligatorio, opciones) {
-        if (!campoConfirmar) {
-            return true;
+        let valido = true;
+        if (campoConfirmar) {
+            let valorConfirmar = "";
+            if (campoConfirmar.value) {
+                valorConfirmar = campoConfirmar.value;
+            }
+            let valorOriginal = "";
+            if (campoOriginal && campoOriginal.value) {
+                valorOriginal = campoOriginal.value;
+            }
+            if (valorConfirmar.trim() === "") {
+                mostrarError(campoConfirmar, idError, mensajeObligatorio, opciones);
+                valido = false;
+            } else if (valorConfirmar.length < 8 || valorConfirmar.length > 100) {
+                mostrarError(campoConfirmar, idError, "La contraseña debe tener entre 8 y 100 caracteres", opciones);
+                valido = false;
+            } else if (valorConfirmar !== valorOriginal) {
+                mostrarError(campoConfirmar, idError, "Las contraseñas no coinciden", opciones);
+                valido = false;
+            } else {
+                limpiarError(campoConfirmar, idError);
+            }
         }
-        let valorConfirmar = campoConfirmar.value ? campoConfirmar.value : "";
-        let valorOriginal = campoOriginal && campoOriginal.value ? campoOriginal.value : "";
-        if (valorConfirmar.trim() === "") {
-            mostrarError(campoConfirmar, idError, mensajeObligatorio, opciones);
-            return false;
-        }
-        if (valorConfirmar.length < 8 || valorConfirmar.length > 100) {
-            mostrarError(campoConfirmar, idError, "La contraseña debe tener entre 8 y 100 caracteres", opciones);
-            return false;
-        }
-        if (valorConfirmar !== valorOriginal) {
-            mostrarError(campoConfirmar, idError, "Las contraseñas no coinciden", opciones);
-            return false;
-        }
-        limpiarError(campoConfirmar, idError);
-        return true;
+        return valido;
     }
 
     function validarParejaTelefono(campoPrefijo, idErrorPrefijo, campoTelefono, idErrorTelefono, opciones) {
@@ -187,38 +197,39 @@ window.ValidacionComun = (function () {
         if (pref === "" && tel === "") {
             limpiarError(campoPrefijo, idErrorPrefijo);
             limpiarError(campoTelefono, idErrorTelefono);
-            return true;
-        }
-
-        if (pref === "") {
-            mostrarError(campoPrefijo, idErrorPrefijo, "Introduce el prefijo", opciones);
-            prefijoOk = false;
-        } else if (!soloDigitos(pref) || pref.length < 1 || pref.length > 4) {
-            mostrarError(campoPrefijo, idErrorPrefijo, "Introduce un prefijo válido", opciones);
-            prefijoOk = false;
         } else {
-            limpiarError(campoPrefijo, idErrorPrefijo);
-        }
+            if (pref === "") {
+                mostrarError(campoPrefijo, idErrorPrefijo, "Introduce el prefijo", opciones);
+                prefijoOk = false;
+            } else if (soloDigitos(pref) === false || pref.length < 1 || pref.length > 4) {
+                mostrarError(campoPrefijo, idErrorPrefijo, "Introduce un prefijo válido", opciones);
+                prefijoOk = false;
+            } else {
+                limpiarError(campoPrefijo, idErrorPrefijo);
+            }
 
-        if (tel === "") {
-            mostrarError(campoTelefono, idErrorTelefono, "Indica el teléfono", opciones);
-            telefonoOk = false;
-        } else {
-            let minimo = pref === "34" ? 9 : 6;
-            if (!soloDigitos(tel) || tel.length < minimo || tel.length > 15) {
-                mostrarError(
-                    campoTelefono,
-                    idErrorTelefono,
-                    "Introduce un teléfono numérico válido (mínimo " + minimo + " dígitos)",
-                    opciones
-                );
+            if (tel === "") {
+                mostrarError(campoTelefono, idErrorTelefono, "Indica el teléfono", opciones);
                 telefonoOk = false;
             } else {
-                limpiarError(campoTelefono, idErrorTelefono);
+                let minimo = 6;
+                if (pref === "34") {
+                    minimo = 9;
+                }
+                if (soloDigitos(tel) === false || tel.length < minimo || tel.length > 15) {
+                    mostrarError(campoTelefono, idErrorTelefono, "Introduce un teléfono numérico válido (mínimo " + minimo + " dígitos)", opciones);
+                    telefonoOk = false;
+                } else {
+                    limpiarError(campoTelefono, idErrorTelefono);
+                }
             }
         }
 
-        return prefijoOk && telefonoOk;
+        let todoOk = false;
+        if (prefijoOk && telefonoOk) {
+            todoOk = true;
+        }
+        return todoOk;
     }
 
     return {

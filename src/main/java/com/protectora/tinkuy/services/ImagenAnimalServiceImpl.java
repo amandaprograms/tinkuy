@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @RequiredArgsConstructor
@@ -21,20 +22,27 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
     @Override
     public List<ImagenAnimal> obtenerTodos() {
 
-        return imagenAnimalRepository.findAll();
+        List<ImagenAnimal> imagenes = imagenAnimalRepository.findAll();
+        return imagenes;
     }
 
     @Override
     public ImagenAnimal obtenerPorId(Long id) {
 
-        return imagenAnimalRepository.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado la imagen del animal"));
+        Optional<ImagenAnimal> imagenOpt = imagenAnimalRepository.findById(id);
+        if (imagenOpt.isEmpty()) {
+            throw new RecursoNoEncontradoException("No se ha encontrado la imagen del animal");
+        }
+        ImagenAnimal imagen = imagenOpt.get();
+        return imagen;
     }
 
     @Override
     @Transactional
     public ImagenAnimal agregar(ImagenAnimal imagenAnimal) {
 
-        return imagenAnimalRepository.save(imagenAnimal);
+        ImagenAnimal guardada = imagenAnimalRepository.save(imagenAnimal);
+        return guardada;
     }
 
     @Override
@@ -42,7 +50,8 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
     public ImagenAnimal editar(ImagenAnimal imagenAnimal) {
 
         obtenerPorId(imagenAnimal.getId());
-        return imagenAnimalRepository.save(imagenAnimal);
+        ImagenAnimal editada = imagenAnimalRepository.save(imagenAnimal);
+        return editada;
     }
 
     @Override
@@ -94,7 +103,8 @@ public class ImagenAnimalServiceImpl implements ImagenAnimalService {
     @Override
     public List<String> obtenerNombresArchivos() {
 
-        return imagenAnimalRepository.findAllNombresArchivos();
+        List<String> nombres = imagenAnimalRepository.findAllNombresArchivos();
+        return nombres;
     }
 
 }

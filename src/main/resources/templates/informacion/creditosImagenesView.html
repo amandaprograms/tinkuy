@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/menu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+                <div class="container-xxl px-0">
+
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera('Créditos de imágenes', ~{:: .accion-volver-usuario}, false)}">
+                        <div class="accion-volver-usuario">
+                            <a class="btn color-claro rounded-3 d-inline-flex align-items-center gap-2"
+                               id="btnVolver"
+                               th:href="@{/nosotros}">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                Volver
+                            </a>
+                        </div>
+                    </header>
+
+                    <section aria-label="Aviso sobre autoría de imágenes">
+                        <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
+                            <h2 class="h4 fw-bold color-texto mb-3">
+                                Procedencia y atribución fotográfica
+                            </h2>
+
+                            <p class="texto-suave mb-3">
+                                Las fotografías e ilustraciones mostradas en la plataforma <strong>Tinkuy</strong>
+                                proceden de bancos de imágenes externos (como Pexels y Pixabay) y se emplean
+                                con fines informativos y de presentación de la protectora. A continuación se
+                                detallan los autores y enlaces de origen correspondientes:
+                            </p>
+
+                            <p class="small texto-suave mb-4">
+                                <em>Nota:</em> Si algún autor o titular de derechos desea solicitar la revisión o
+                                retirada de alguna imagen, puede ponerse en contacto a través de la sección de
+                                contacto de la plataforma.
+                            </p>
+
+                            <hr class="linea-degradado my-4">
+
+                            <h3 class="h5 fw-bold color-texto mb-3">
+                                Listado de créditos
+                            </h3>
+
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Anastasia Lashkevich —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/campo-flores-animal-perro-9365735/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Gabriel Almanzar —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/animal-mascota-mono-hierba-11734169/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Luke Lawreszuk —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/pastor-aleman-peludo-relajandose-al-atardecer-al-aire-libre-38025763/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Сергей ЮССтудия —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/majestuoso-pastor-aleman-en-un-campo-32572648/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Boris Gabrinji —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/animal-perro-mascota-mono-10571101/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Nathaniel B. Gerhart —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/perro-mascota-hierba-cesped-7904373/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Kim Dubois —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/perro-beagle-parado-en-la-orilla-del-lago-al-atardecer-19562406/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Anton Atanasov —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/naturaleza-animal-perro-mascota-6778408/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de emre varışlı —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/gato-atigrado-en-superficie-de-calle-mojada-29613195/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Doğan Alpaslan Demir —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/mascota-mono-pelo-piel-26181508/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Emre Photography —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/gato-atigrado-descansando-en-la-hierba-seca-al-aire-libre-banado-por-el-sol-37434310/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Ted GoldBerg —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/foto-de-gato-en-un-campo-de-flores-1208938/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Ted GoldBerg —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/1208929/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Ted GoldBerg —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/1208933/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Ted GoldBerg —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/1208923/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Ted GoldBerg —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/1208930/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de victor dubugras —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/27988455/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de victor dubugras —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/mano-animal-perro-mascota-27988459/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de victor dubugras —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/blanco-y-negro-paisaje-naturaleza-pareja-27988456/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de casey —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/8082013/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de casey —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/perro-feliz-9737499/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de casey —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/animal-perro-mascota-hierba-8082007/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de casey —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/8082010/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Gundula Vogel —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/encantador-perro-mestizo-al-aire-libre-en-el-parque-28405674/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Gundula Vogel —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/retrato-de-un-perro-mestizo-blanco-y-negro-al-aire-libre-28405671/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Gundula Vogel —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/perro-blanco-y-negro-amigable-sentado-al-aire-libre-28405677/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Wallace Silva —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/animal-mono-retrato-gato-14945093/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Breanne Sartori —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/gato-atigrado-naranja-65008/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Engin Akyurt —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/gato-calico-relajado-descansando-al-aire-libre-bajo-la-luz-del-sol-33331641/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Helena Lopes —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/blanco-y-negro-animal-mascota-mono-7981100/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Petar Starčević —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/conejo-negro-2389073/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Imagen de Nikolay Zaytsev en Pixabay
+                                    <span class="small texto-suave">(enlace pendiente de añadir)</span>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Kamal Uddin —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/gato-jengibre-acogedor-relajandose-en-el-cesped-de-verano-38679299/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Nanda Mends —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/mano-perro-mascota-cabeza-16609260/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                                <li class="list-group-item bg-transparent px-0 py-2 color-texto">
+                                    Foto de Marcelo Ricardo Hawrylciw —
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="https://www.pexels.com/es-es/foto/rottweiler-y-gato-cara-a-cara-en-avellaneda-41254207/"
+                                       rel="noopener noreferrer" target="_blank">
+                                        Ver en Pexels
+                                    </a>
+                                </li>
+                            </ul>
+                        </article>
+                    </section>
+
+                    <footer class="mt-4 pt-2 text-center">
+                        <hr class="linea-degradado my-3">
+                        <p class="fw-semibold color-texto d-inline-flex align-items-center justify-content-center gap-2 mb-1">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: corazon(clase='icono-svg icono-mini', color='var(--color-acento)')}"></th:block>
+                            <span>Juntos, hacemos la diferencia.</span>
+                        </p>
+                        <p class="small texto-suave mb-0">
+                            Tinkuy · Protectora de animales
+                        </p>
+                    </footer>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+</body>
+</html>

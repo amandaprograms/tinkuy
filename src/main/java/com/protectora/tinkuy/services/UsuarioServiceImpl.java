@@ -95,7 +95,8 @@ public class UsuarioServiceImpl implements UsuarioService {
         long activos = usuarioRepository.countByActivoTrue();
         long vigentes = usuarioRepository.countByFechaBajaIsNull();
         long vinculados = usuarioRepository.countByPersonaIsNotNull();
-        return new EstadisticasUsuariosAdminDto(total, activos, vigentes, vinculados);
+        EstadisticasUsuariosAdminDto estadisticas = new EstadisticasUsuariosAdminDto(total, activos, vigentes, vinculados);
+        return estadisticas;
     }
 
     @Override
@@ -135,6 +136,14 @@ public class UsuarioServiceImpl implements UsuarioService {
         if (dto.getRolIds() == null || dto.getRolIds().isEmpty()) {
             throw new ValidacionException("rolIds", "Selecciona al menos un rol");
         }
+        String emailNormalizado = null;
+        if (dto.isCrearPersona()) {
+            validarDatosMinimosPersona(dto);
+            emailNormalizado = dto.getEmail().trim().toLowerCase(Locale.ROOT);
+            if (personaRepository.existsByEmailIgnoreCase(emailNormalizado)) {
+                throw new ValidacionException("email", "Ya existe una persona registrada con este correo electrónico");
+            }
+        }
         LocalDateTime ahora = LocalDateTime.now();
         Usuario usuario = usuarioMapper.toEntidadUsuario(dto);
         usuario.setNombreUsuario(usernameNormalizado);
@@ -142,7 +151,6 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setActivo(dto.isActivo());
         usuario.setFechaCreacion(ahora);
         if (dto.isCrearPersona()) {
-            validarDatosMinimosPersona(dto);
             Persona persona = usuarioMapper.toEntidadPersona(dto);
             persona.setNombre(dto.getNombre().trim());
             persona.setApellido1(dto.getApellido1().trim());
@@ -152,7 +160,7 @@ public class UsuarioServiceImpl implements UsuarioService {
             persona.setPrefijoPais(prefijoLimpio);
             String telefonoLimpio = limpiarOpcional(dto.getTelefono());
             persona.setTelefono(telefonoLimpio);
-            persona.setEmail(dto.getEmail().trim());
+            persona.setEmail(emailNormalizado);
             Persona personaGuardada = personaRepository.save(persona);
             vincularPersona(usuario, personaGuardada);
         }
@@ -181,30 +189,31 @@ public class UsuarioServiceImpl implements UsuarioService {
         Usuario usuario = obtenerPorId(dto.getId());
         String usernameNormalizado = normalizarUsername(dto.getNombreUsuario());
         validarUsernameUnico(usernameNormalizado, usuario.getId());
+        Usuario resultado = null;
         if (usuario.getFechaBaja() != null) {
             usuario.setNombreUsuario(usernameNormalizado);
             usuario.setActivo(false);
             usuario.setFechaActualizacion(LocalDateTime.now());
-            Usuario guardadoBaja = usuarioRepository.save(usuario);
-            return guardadoBaja;
+            resultado = usuarioRepository.save(usuario);
+        } else {
+            if (dto.getRolIds() == null || dto.getRolIds().isEmpty()) {
+                throw new ValidacionException("rolIds", "Selecciona al menos un rol");
+            }
+            if (!dto.isActivo()) {
+                validarNoEsUnicoAdministradorActivo(usuario.getId(), "No se puede desactivar al único usuario administrador activo");
+            }
+            List<Rol> rolesSeleccionados = rolRepository.findAllById(dto.getRolIds());
+            if (rolesSeleccionados.size() != dto.getRolIds().size()) {
+                throw new ValidacionException("rolIds", "Uno o más roles seleccionados no son válidos");
+            }
+            validarNoQuitarUnicoAdministrador(usuario.getId(), rolesSeleccionados);
+            usuarioMapper.actualizarUsuarioDesdeEdicion(dto, usuario);
+            usuario.setNombreUsuario(usernameNormalizado);
+            usuario.setFechaActualizacion(LocalDateTime.now());
+            sincronizarRolesUsuario(usuario, rolesSeleccionados);
+            resultado = usuarioRepository.save(usuario);
         }
-        if (dto.getRolIds() == null || dto.getRolIds().isEmpty()) {
-            throw new ValidacionException("rolIds", "Selecciona al menos un rol");
-        }
-        if (!dto.isActivo()) {
-            validarNoEsUnicoAdministradorActivo(usuario.getId(), "No se puede desactivar al único usuario administrador activo");
-        }
-        List<Rol> rolesSeleccionados = rolRepository.findAllById(dto.getRolIds());
-        if (rolesSeleccionados.size() != dto.getRolIds().size()) {
-            throw new ValidacionException("rolIds", "Uno o más roles seleccionados no son válidos");
-        }
-        validarNoQuitarUnicoAdministrador(usuario.getId(), rolesSeleccionados);
-        usuarioMapper.actualizarUsuarioDesdeEdicion(dto, usuario);
-        usuario.setNombreUsuario(usernameNormalizado);
-        usuario.setFechaActualizacion(LocalDateTime.now());
-        sincronizarRolesUsuario(usuario, rolesSeleccionados);
-        Usuario guardado = usuarioRepository.save(usuario);
-        return guardado;
+        return resultado;
     }
 
     @Override
@@ -298,7 +307,15 @@ public class UsuarioServiceImpl implements UsuarioService {
         boolean esAdmin = false;
         if (rol != null && rol.getNombre() != null) {
             String nombreMayusculas = rol.getNombre().trim().toUpperCase();
-            if ("ADMIN".equals(nombreMayusculas) || "ROLE_ADMIN".equals(nombreMayusculas) || nombreMayusculas.contains("ADMIN")) {
+            boolean coincideExacto = false;
+            if ("ADMIN".equals(nombreMayusculas) || "ROLE_ADMIN".equals(nombreMayusculas)) {
+                coincideExacto = true;
+            }
+            boolean contieneAdmin = false;
+            if (nombreMayusculas.indexOf("ADMIN") != -1) {
+                contieneAdmin = true;
+            }
+            if (coincideExacto || contieneAdmin) {
                 esAdmin = true;
             }
         }

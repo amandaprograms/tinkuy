@@ -17,11 +17,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class RegistroServiceImpl implements RegistroService {
-    
+
     private static final String ROL_POR_DEFECTO = "USUARIO";
     private final PersonaRepository personaRepository;
     private final UsuarioRepository usuarioRepository;
@@ -80,11 +81,13 @@ public class RegistroServiceImpl implements RegistroService {
             throw new ValidacionException("email", "Ya existe una cuenta registrada con ese correo");
         }
 
-        Rol rolPorDefecto = rolRepository.findByNombre(ROL_POR_DEFECTO)
-                .filter(Rol::isActivo)
-                .orElseThrow(() -> new IllegalStateException(
-                        "No se encontró el rol activo por defecto: " + ROL_POR_DEFECTO
-                ));
+        Optional<Rol> rolOpt = rolRepository.findByNombre(ROL_POR_DEFECTO);
+        if (rolOpt.isEmpty() || !rolOpt.get().isActivo()) {
+            throw new IllegalStateException(
+                    "No se encontró el rol activo por defecto: " + ROL_POR_DEFECTO
+            );
+        }
+        Rol rolPorDefecto = rolOpt.get();
 
         Persona persona = registroMapper.toPersona(dto);
         Persona personaGuardada = personaRepository.save(persona);
@@ -104,6 +107,10 @@ public class RegistroServiceImpl implements RegistroService {
     }
 
     private String limpiar(String valor) {
-        return valor == null ? "" : valor.trim();
+        String resultado = "";
+        if (valor != null) {
+            resultado = valor.trim();
+        }
+        return resultado;
     }
 }

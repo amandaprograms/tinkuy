@@ -199,7 +199,7 @@ INSERT INTO ficha_persona
  direccion_basica)
 VALUES (1, DATE '1990-06-20', NULL, 1, 'DNI', '22222222B',
         '15002', 'A Coruña', 'A Coruña', NULL, 'Avenida Finisterre 20'),
-       (2, DATE '1995-09-15', NULL, 1, 'DNI', '33333333C',
+       (2, DATE '1995-09-15', NULL, 1, 'DNI', '33333333P',
         '15701', 'Santiago de Compostela', 'A Coruña', NULL, 'Rúa do Vilar 15'),
        (3, DATE '1982-02-01', NULL, 1, 'DNI', '44444444D',
         '15003', 'A Coruña', 'A Coruña', 'Casa con jardín', 'Calle Norte 30'),
@@ -233,17 +233,18 @@ VALUES (1, DATE '1990-06-20', NULL, 1, 'DNI', '22222222B',
 INSERT INTO usuario
 (id, persona_id, nombre_usuario, password_hash, activo,
  fecha_creacion, fecha_actualizacion, fecha_baja, fecha_ultimo_acceso)
-VALUES (1, 1, 'carlos', '$2a$10$hashcarlos', TRUE,
+VALUES (1, 1, 'carlos', '$2a$10$TqdXGYocISerVTtGZQjU4OVhzVY.ctWqs9VlXEiekag5iAQs3WWi6', TRUE,
         TIMESTAMP '2026-01-11 10:00:00', NULL, NULL, TIMESTAMP '2026-11-09 10:00:00'),
-       (2, 2, 'ana', '$2a$10$hashana', TRUE,
+       (2, 2, 'ana', '$2a$10$TqdXGYocISerVTtGZQjU4OVhzVY.ctWqs9VlXEiekag5iAQs3WWi6', TRUE,
         TIMESTAMP '2026-01-12 10:00:00', NULL, NULL, NULL),
-       (3, 3, 'usuario', '$2a$10$iRppi1NBvCNqsfNt1cqxPefaJLoNmF6tpgktyxLTquTaq43PrD9fO', TRUE,
+       (3, 3, 'usuario', '$2a$10$TqdXGYocISerVTtGZQjU4OVhzVY.ctWqs9VlXEiekag5iAQs3WWi6', TRUE,
         TIMESTAMP '2026-01-13 10:00:00', NULL, NULL, NULL);
 
 INSERT INTO usuario_rol (usuario_id, rol_id)
 VALUES (1, 2),
        (2, 2),
-       (3, 2);
+       (3, 2),
+       (2, 1);
 
 
 -- ============================================================
@@ -658,7 +659,7 @@ VALUES (1, 4, 3, 3, 'ACOGIDA',
         TIMESTAMP '2026-01-11 10:00:00', NULL, NULL, 'Cachorro en protectora.'),
        (5, 12, 4, 4, 'ACOGIDA',
         TIMESTAMP '2026-02-06 10:00:00', TIMESTAMP '2026-02-20 10:00:00',
-        'DEVOLUCION_ANTICIPADA', 'Acogida finalizada anticipadamente.'),
+        'OTRO', 'Acogida finalizada anticipadamente.'),
        (6, 3, NULL, NULL, 'PROTECTORA',
         TIMESTAMP '2026-01-03 10:00:00', TIMESTAMP '2026-02-01 10:00:00',
         'ADOPCION', 'Finaliza al pasar a adopción.'),
@@ -674,44 +675,26 @@ VALUES (1, 4, 3, 3, 'ACOGIDA',
 -- ============================================================
 
 INSERT INTO custodia_animal
-    (id, animal_id, persona_id, solicitud_id, fecha_inicio, fecha_fin)
-VALUES (1, 3, 2, 2, TIMESTAMP '2026-02-01 10:00:00', TIMESTAMP '2026-02-05 10:00:00'),
-       (2, 5, 9, 9, TIMESTAMP '2026-02-10 10:00:00', TIMESTAMP '2026-02-11 10:00:00'),
-       (3, 1, 1, 15, TIMESTAMP '2026-02-17 10:00:00', NULL);
-
+(id, animal_id, persona_id, solicitud_id, fecha_inicio, fecha_fin, motivo_fin)
+VALUES (1, 3, 2, 2, TIMESTAMP '2026-02-01 10:00:00', TIMESTAMP '2026-02-05 10:00:00', 'OTRO'),
+       (2, 5, 9, 9, TIMESTAMP '2026-02-10 10:00:00', TIMESTAMP '2026-02-11 10:00:00', 'OTRO'),
+       (3, 1, 1, 15, TIMESTAMP '2026-02-17 10:00:00', NULL, NULL);
 -- ============================================================
--- 15. DOCUMENTOS VINCULANTES
+-- 15. DOCUMENTOS VINCULANTES (ADOPCION Y ACOGIDA)
 -- ============================================================
-
-INSERT INTO documento_vinculante
-(id, fecha_firma, fecha_registro, fecha_anulacion,
- fecha_resolucion, hash_integridad, url_archivo,
- motivo_anulacion, motivo_resolucion, observaciones)
-VALUES (1, DATE '2026-02-08', TIMESTAMP '2026-02-08 10:00:00',
-        NULL, NULL,
-        '2222222222222222222222222222222222222222222222222222222222222222',
-        'contrato-2.pdf',
-        NULL, NULL, 'Contrato de acogida.'),
-       (2, DATE '2026-02-20', TIMESTAMP '2026-02-20 10:00:00',
-        NULL, NULL,
-        '3333333333333333333333333333333333333333333333333333333333333333',
-        'contrato-2.pdf',
-        NULL, NULL, 'Contrato de acogida.'),
-       (3, DATE '2026-02-11', TIMESTAMP '2026-02-11 10:00:00',
-        TIMESTAMP '2026-02-12 10:00:00', NULL,
-        '4444444444444444444444444444444444444444444444444444444444444444',
-        'anulado.pdf',
-        'Error en los datos del documento.', NULL,
-        'Documento anulado para probar el caso.'),
-       (4, DATE '2026-02-17', TIMESTAMP '2026-02-17 10:00:00',
-        NULL, NULL,
-        '5555555555555555555555555555555555555555555555555555555555555555',
-        'contrato-1.pdf',
-        NULL, NULL, 'unas');
 
 INSERT INTO documento_adopcion
-(id, custodia_animal_id, fecha_limite_esterilizacion, fecha_esterilizacion_acreditada)
-VALUES (4, 3, DATE '2026-08-17', NULL);
+(id, custodia_animal_id, fecha_limite_esterilizacion, fecha_esterilizacion_acreditada,
+ fecha_firma, fecha_registro, fecha_anulacion, fecha_resolucion, fecha_extincion,
+ motivo_anulacion, motivo_resolucion, motivo_extincion,
+ url_archivo, hash_integridad, observaciones)
+VALUES (4, 3, DATE '2026-08-17', NULL,
+        DATE '2026-02-17', TIMESTAMP '2026-02-17 10:00:00',
+        NULL, NULL, NULL,
+        NULL, NULL, NULL,
+        'contrato-1.pdf',
+        '5555555555555555555555555555555555555555555555555555555555555555',
+        'unas');
 
 -- ============================================================
 -- 16. DOCUMENTOS DE ACOGIDA
@@ -719,9 +702,24 @@ VALUES (4, 3, DATE '2026-08-17', NULL);
 
 INSERT INTO documento_acogida
 (id, estancia_animal_id, fecha_fin_prevista,
- tipo_documento_acogida, documento_anterior_id)
-VALUES (1, 1, DATE '2026-05-08', 'CONTRATO_ACOGIDA', NULL),
-       (2, 7, DATE '2026-05-20', 'CONTRATO_ACOGIDA', NULL);
+ tipo_documento_acogida, documento_anterior_id,
+ fecha_firma, fecha_registro, fecha_anulacion, fecha_resolucion, fecha_extincion,
+ motivo_anulacion, motivo_resolucion, motivo_extincion,
+ url_archivo, hash_integridad, observaciones)
+VALUES (1, 1, DATE '2026-05-08', 'CONTRATO_ACOGIDA', NULL,
+        DATE '2026-02-08', TIMESTAMP '2026-02-08 10:00:00',
+        NULL, NULL, NULL,
+        NULL, NULL, NULL,
+        'contrato-2.pdf',
+        '2222222222222222222222222222222222222222222222222222222222222222',
+        'Contrato de acogida.'),
+       (2, 7, DATE '2026-05-20', 'CONTRATO_ACOGIDA', NULL,
+        DATE '2026-02-20', TIMESTAMP '2026-02-20 10:00:00',
+        NULL, NULL, NULL,
+        NULL, NULL, NULL,
+        'contrato-2.pdf',
+        '3333333333333333333333333333333333333333333333333333333333333333',
+        'Contrato de acogida.');
 
 -- ============================================================
 -- 17. ANUNCIOS
@@ -802,13 +800,11 @@ ALTER TABLE estancia_animal
     ALTER COLUMN id RESTART WITH 10;
 ALTER TABLE custodia_animal
     ALTER COLUMN id RESTART WITH 4;
-ALTER TABLE documento_vinculante
-    ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE documento_adopcion
+    ALTER COLUMN id RESTART WITH 5;
 ALTER TABLE documento_acogida
     ALTER COLUMN id RESTART WITH 3;
 ALTER TABLE anuncio
     ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE configuracion_sistema
     ALTER COLUMN id RESTART WITH 4;
-ALTER TABLE documento_vinculante
-    ALTER COLUMN id RESTART WITH 5;

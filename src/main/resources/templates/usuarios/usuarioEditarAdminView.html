@@ -3,10 +3,10 @@
 <head th:replace="~{fragments/head :: cabecera}"></head>
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
         </div>
 
         <div class="col overflow-x-hidden">
@@ -138,6 +138,27 @@
 
                     </section>
 
+                    <div class="row g-2 justify-content-center justify-content-xl-end pt-2">
+                        <div class="col-6 col-sm-auto">
+                            <a class="btn color-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+                               th:href="@{/usuario/}">
+                                <span>Cancelar</span>
+                            </a>
+                        </div>
+
+                        <div class="col-6 col-sm-auto">
+                            <button aria-label="Guardar usuario"
+                                    class="btn color-acento py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                    form="formularioEditarUsuario"
+                                    th:disabled="${usuarioDadoDeBaja}"
+                                    type="submit">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: guardar(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                <span>Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+
                 </form>
 
             </main>
@@ -145,5 +166,8 @@
     </div>
 </div>
 
+<script th:src="@{/js/usuarios-formulario-admin.js}"></script>
+<script th:src="@{/js/validacion-campos-comunes.js}"></script>
+<script th:src="@{/js/validacion-formulario-usuario.js}"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ package com.protectora.tinkuy.dto;
 import com.protectora.tinkuy.enumerations.MotivoUrgenciaEnum;
 import com.protectora.tinkuy.enumerations.SexoAnimalEnum;
 import com.protectora.tinkuy.enumerations.TamanoAnimalEnum;
+import com.protectora.tinkuy.enumerations.TipoEstanciaEnum;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -35,6 +36,8 @@ public class AnimalCompletoDto {
 
     @NotNull(message = "Debes indicar el tamaño del animal")
     private TamanoAnimalEnum tamano;
+
+    private TipoEstanciaEnum ubicacionInicial;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaNacimiento;

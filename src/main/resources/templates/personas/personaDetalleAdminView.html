@@ -3,15 +3,15 @@
 <head th:replace="~{fragments/head :: cabecera}"></head>
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
         </div>
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
 
-                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha de persona', ~{fragments/accionesCabecera :: detalleAdmin(${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : '/persona/'}, '/persona/' + ${persona.id} + '/editar', 'Editar persona')}, true)}"></header>
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha de persona', ~{fragments/accionesCabecera :: detalleAdmin('/persona/', '/persona/' + ${persona.id} + '/editar', 'Editar')}, true)}"></header>
 
                 <div aria-live="polite"
                      class="alerta-problema mb-3"
@@ -359,6 +359,67 @@
                     </div>
                 </section>
 
+                <div class="row g-2 w-100 justify-content-center justify-content-xl-end pt-1">
+                    <div class="col-6 col-sm-auto">
+                        <form class="m-0 w-100"
+                              id="formBajaPersona"
+                              method="post"
+                              th:action="@{/persona/{id}/dar-de-baja(id=${persona.id})}">
+                            <input th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}"
+                                   type="hidden">
+                            <button aria-label="Dar de baja a la persona"
+                                    class="btn color-acento-fuerte py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                    data-bs-target="#modalBajaPersona"
+                                    data-bs-toggle="modal"
+                                    th:disabled="${persona.dadoDeBaja}"
+                                    type="button">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg', color='currentColor')}"></th:block>
+                                <span>Dar de baja</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div aria-hidden="true"
+                     aria-labelledby="modalBajaPersonaTitulo"
+                     aria-modal="true"
+                     class="modal fade"
+                     id="modalBajaPersona"
+                     tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title fs-5" id="modalBajaPersonaTitulo">
+                                    Confirmar baja de persona
+                                </h2>
+                                <button aria-label="Cerrar" class="btn-close"
+                                        data-bs-dismiss="modal" type="button"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <p class="mb-2">¿Estás seguro de que deseas dar de baja a esta persona?</p>
+                                <p class="mb-0 texto-suave small">
+                                    Esta operación no se puede deshacer. Se desactivará su usuario y se cancelarán sus
+                                    solicitudes abiertas o aprobadas.
+                                </p>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button class="btn color-claro" data-bs-dismiss="modal" type="button">Cancelar</button>
+                                <button class="btn color-acento-fuerte d-inline-flex align-items-center gap-2"
+                                        id="confirmarBajaPersona" type="button">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg', color='currentColor')}"></th:block>
+                                    <span>Confirmar baja</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </main>
         </div>
     </div>
@@ -457,6 +518,6 @@
 </div>
 
 <script th:src="@{/js/descarga-documentos-admin.js}"></script>
-<script th:src="@{/js/volver-atras.js}"></script>
+<script th:src="@{/js/personas-detalle-admin.js}"></script>
 </body>
 </html>

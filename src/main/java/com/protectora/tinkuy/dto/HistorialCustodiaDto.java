@@ -1,6 +1,6 @@
 package com.protectora.tinkuy.dto;
 
-import com.protectora.tinkuy.enumerations.MotivoFinCustodiaEnum;
+import com.protectora.tinkuy.enumerations.MotivoFinEstanciaCustodiaEnum;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -14,7 +14,7 @@ public class HistorialCustodiaDto {
     private Long animalId;
     private LocalDateTime fechaInicio;
     private LocalDateTime fechaFin;
-    private MotivoFinCustodiaEnum motivoFin;
+    private MotivoFinEstanciaCustodiaEnum motivoFin;
     private String observaciones;
     private boolean actual;
 }

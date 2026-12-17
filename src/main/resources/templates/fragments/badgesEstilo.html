@@ -27,3 +27,18 @@
     <span class="texto-suave"
           th:unless="${adoptante == true or adoptanteActivo == true or acogida == true or acogidaActiva == true}">-</span>
 </th:block>
+
+<th:block th:fragment="estadoSolicitud(valor)">
+    <th:block th:if="${valor != null and !#strings.isEmpty(valor)}" th:switch="${valor}">
+        <span class="badge badge-amarillo" th:case="'Pendiente'" th:text="${valor}"></span>
+        <span class="badge badge-azul" th:case="'Esperando cuestionario'" th:text="${valor}"></span>
+        <span class="badge badge-azul" th:case="'Esperando revisión'" th:text="${valor}"></span>
+        <span class="badge badge-naranja" th:case="'En trámite'" th:text="${valor}"></span>
+        <span class="badge badge-verde" th:case="'Aprobada'" th:text="${valor}"></span>
+        <span class="badge badge-rosa" th:case="'Rechazada'" th:text="${valor}"></span>
+        <span class="badge badge-neutro" th:case="'Cancelada'" th:text="${valor}"></span>
+        <span class="badge badge-neutro" th:case="*" th:text="${valor}"></span>
+    </th:block>
+    <span class="texto-suave"
+          th:unless="${valor != null and !#strings.isEmpty(valor)}">-</span>
+</th:block>

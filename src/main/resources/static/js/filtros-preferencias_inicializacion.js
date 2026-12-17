@@ -6,14 +6,10 @@
 
         if (ruta) {
             let partes = ruta.split("/");
-            let i = 0;
-
-            while (i < partes.length && resultado === "") {
-                let segmento = partes[i];
-                if (segmento !== "" && segmento !== "admin") {
+            for (let segmento of partes) {
+                if (resultado === "" && segmento !== "" && segmento !== "admin") {
                     resultado = segmento;
                 }
-                i = i + 1;
             }
         }
 
@@ -123,7 +119,7 @@
             esRaizListado = true;
         }
 
-        if (!persistirActivo) {
+        if (persistirActivo === false) {
             borrarStorageSeguro(claveUltimaBusqueda);
             borrarStorageSeguro(claveFiltrosValores);
         }
@@ -133,7 +129,7 @@
         if (persistirActivo && esRaizListado && urlGuardada) {
             if (esUrlValidaModulo(urlGuardada, rutaBase) && urlGuardada !== urlActual) {
                 debeRedirigir = true;
-            } else if (!esUrlValidaModulo(urlGuardada, rutaBase)) {
+            } else if (esUrlValidaModulo(urlGuardada, rutaBase) === false) {
                 borrarStorageSeguro(claveUltimaBusqueda);
             }
         }

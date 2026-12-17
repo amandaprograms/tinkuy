@@ -3,17 +3,17 @@
 <head th:replace="~{fragments/head :: cabecera}"></head>
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
         </div>
 
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
 
                 <th:block th:with="tituloPagina=${modoEdicion == true} ? 'Editar animal' : 'Nuevo animal',
-                                   rutaCancelarDinamica=${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : (modoEdicion == true and animalId != null ? '/animal/' + animalId : '/animal/')}">
+                   rutaCancelarDinamica='/animal/'">
                     <header th:replace="~{fragments/cabeceraPagina :: cabecera(${tituloPagina}, ~{fragments/accionesCabecera :: formularioAdmin(${rutaCancelarDinamica}, 'formularioNuevoAnimal', 'Guardar')}, true)}"></header>
 
                     <form class="formulario-nuevo-animal"
@@ -67,7 +67,7 @@
                                                        id="numeroMicrochip"
                                                        placeholder="Número de chip"
                                                        th:attr="aria-describedby=${#fields.hasErrors('numeroMicrochip')} ? 'errorNumeroMicrochip' : null,
-aria-invalid=${#fields.hasErrors('numeroMicrochip')}"
+                                                            aria-invalid=${#fields.hasErrors('numeroMicrochip')}"
                                                        th:classappend="${#fields.hasErrors('numeroMicrochip')} ? ' campo-error' : ''"
                                                        th:field="*{numeroMicrochip}"
                                                        type="text">
@@ -87,7 +87,7 @@ aria-invalid=${#fields.hasErrors('numeroMicrochip')}"
                                                         class="form-select"
                                                         id="especie"
                                                         th:attr="aria-describedby=${#fields.hasErrors('especieId')} ? 'errorEspecie' : null,
-aria-invalid=${#fields.hasErrors('especieId')}"
+                                                            aria-invalid=${#fields.hasErrors('especieId')}"
                                                         th:classappend="${#fields.hasErrors('especieId')} ? ' campo-error' : ''"
                                                         th:field="*{especieId}">
                                                     <option value="">Selecciona una especie</option>
@@ -111,7 +111,7 @@ aria-invalid=${#fields.hasErrors('especieId')}"
                                                         class="form-select"
                                                         id="raza"
                                                         th:attr="aria-describedby=${#fields.hasErrors('razaId')} ? 'errorRaza' : null,
-aria-invalid=${#fields.hasErrors('razaId')}"
+                                                            aria-invalid=${#fields.hasErrors('razaId')}"
                                                         th:classappend="${#fields.hasErrors('razaId')} ? ' campo-error' : ''"
                                                         th:disabled="*{especieId == null}"
                                                         th:field="*{razaId}">
@@ -136,7 +136,7 @@ aria-invalid=${#fields.hasErrors('razaId')}"
                                                         class="form-select"
                                                         id="sexo"
                                                         th:attr="aria-describedby=${#fields.hasErrors('sexo')} ? 'errorSexo' : null,
-aria-invalid=${#fields.hasErrors('sexo')}"
+                                                            aria-invalid=${#fields.hasErrors('sexo')}"
                                                         th:classappend="${#fields.hasErrors('sexo')} ? ' campo-error' : ''"
                                                         th:field="*{sexo}">
                                                     <option value="">Selecciona el sexo</option>
@@ -159,7 +159,7 @@ aria-invalid=${#fields.hasErrors('sexo')}"
                                                         class="form-select"
                                                         id="tamano"
                                                         th:attr="aria-describedby=${#fields.hasErrors('tamano')} ? 'errorTamano' : null,
-aria-invalid=${#fields.hasErrors('tamano')}"
+                                                            aria-invalid=${#fields.hasErrors('tamano')}"
                                                         th:classappend="${#fields.hasErrors('tamano')} ? ' campo-error' : ''"
                                                         th:field="*{tamano}">
                                                     <option value="">Selecciona el tamaño</option>
@@ -188,6 +188,31 @@ aria-invalid=${#fields.hasErrors('tamano')}"
                                                        for="fechaNacimientoEstimada">
                                                     Fecha de nacimiento estimada
                                                 </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6" th:if="${modoEdicion != true}">
+                                            <div>
+                                                <label class="form-label fw-semibold color-texto"
+                                                       for="ubicacionInicial">Ubicación inicial *</label>
+                                                <select aria-required="true"
+                                                        class="form-select"
+                                                        id="ubicacionInicial"
+                                                        th:attr="aria-describedby=${#fields.hasErrors('ubicacionInicial')} ? 'errorUbicacionInicial' : null,
+                                                            aria-invalid=${#fields.hasErrors('ubicacionInicial')}"
+                                                        th:classappend="${#fields.hasErrors('ubicacionInicial')} ? ' campo-error' : ''"
+                                                        th:field="*{ubicacionInicial}">
+                                                    <option value="">Selecciona una ubicación</option>
+                                                    <option th:text="${T(com.protectora.tinkuy.enumerations.TipoEstanciaEnum).PROTECTORA.etiqueta}"
+                                                            th:value="${T(com.protectora.tinkuy.enumerations.TipoEstanciaEnum).PROTECTORA}"></option>
+                                                    <option th:text="${T(com.protectora.tinkuy.enumerations.TipoEstanciaEnum).OTRO.etiqueta}"
+                                                            th:value="${T(com.protectora.tinkuy.enumerations.TipoEstanciaEnum).OTRO}"></option>
+                                                </select>
+                                                <div aria-live="polite"
+                                                     class="mensaje-error-campo"
+                                                     id="errorUbicacionInicial"
+                                                     th:errors="*{ubicacionInicial}"
+                                                     th:if="${#fields.hasErrors('ubicacionInicial')}"></div>
                                             </div>
                                         </div>
 
@@ -270,9 +295,9 @@ aria-invalid=${#fields.hasErrors('tamano')}"
                                         <div class="d-flex gap-2 overflow-x-auto pb-1" id="fotosExistentes">
                                             <div data-foto-existente
                                                  th:attr="data-imagen-id=${imagen.id},
-data-src=@{/archivos/{archivo}(archivo=${imagen.urlArchivo})},
-data-alt=${imagen.textoAlternativo != null ? imagen.textoAlternativo : 'Fotografía del animal'},
-         data-principal=${imagen.principal}"
+                                                    data-src=@{/archivos/{archivo}(archivo=${imagen.urlArchivo})},
+                                                    data-alt=${imagen.textoAlternativo != null ? imagen.textoAlternativo : 'Fotografía del animal'},
+                                                             data-principal=${imagen.principal}"
                                                  th:each="imagen : ${animalCompletoDto.imagenesExistentes}">
                                             </div>
                                         </div>
@@ -342,7 +367,7 @@ data-alt=${imagen.textoAlternativo != null ? imagen.textoAlternativo : 'Fotograf
                                             <select class="form-select"
                                                     id="motivoUrgencia"
                                                     th:attr="aria-describedby=${#fields.hasErrors('motivoUrgencia')} ? 'errorMotivoUrgencia' : null,
-aria-invalid=${#fields.hasErrors('motivoUrgencia')}"
+                                                        aria-invalid=${#fields.hasErrors('motivoUrgencia')}"
                                                     th:classappend="${#fields.hasErrors('motivoUrgencia')} ? ' campo-error' : ''"
                                                     th:field="*{motivoUrgencia}">
                                                 <option value="">Selecciona un motivo</option>
@@ -380,19 +405,36 @@ aria-invalid=${#fields.hasErrors('motivoUrgencia')}"
 
                                     <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
 
-                                        <li class="d-flex justify-content-between align-items-center py-1">
+                                        <li class="d-flex justify-content-between align-items-center py-1"
+                                            th:with="esterilizacionBloqueada=${esterilizacionBloqueada ?: false},
+                                                     estaEsterilizado=${animalCompletoDto.esterilizado == true}">
                                             <label class="d-inline-flex align-items-center gap-2 mb-0"
                                                    for="esterilizado">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: tirita(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
                                                 <span>Esterilizado</span>
                                             </label>
-                                            <select class="form-select form-select-sm w-auto" id="esterilizado"
-                                                    th:field="*{esterilizado}">
-                                                <option value="">No consta</option>
-                                                <option value="true">Sí</option>
-                                                <option value="false">No</option>
-                                            </select>
+                                            <div class="d-flex flex-column align-items-end">
+                                                <select class="form-select form-select-sm w-auto"
+                                                        id="esterilizado"
+                                                        th:disabled="${esterilizacionBloqueada}"
+                                                        th:field="*{esterilizado}">
+                                                    <option value="">No consta</option>
+                                                    <option value="true">Sí</option>
+                                                    <option value="false">No</option>
+                                                </select>
+                                                <small class="form-text text-end mt-1"
+                                                       th:if="${esterilizacionBloqueada and !estaEsterilizado and animalId != null}">
+                                                    <a class="text-decoration-underline texto-suave"
+                                                       th:href="${returnUrl != null and !#strings.isEmpty(returnUrl)} ? @{/documentos-vinculantes/adopcion/animal/{id}(id=${animalId}, returnUrl=${returnUrl})} : @{/documentos-vinculantes/adopcion/animal/{id}(id=${animalId})}">
+                                                        Gestionar desde el contrato
+                                                    </a>
+                                                </small>
+                                                <small class="form-text texto-suave text-end mt-1"
+                                                       th:if="${esterilizacionBloqueada and estaEsterilizado}">
+                                                    Esterilización acreditada
+                                                </small>
+                                            </div>
                                         </li>
 
                                         <li class="d-flex justify-content-between align-items-center py-1">
@@ -536,39 +578,60 @@ aria-invalid=${#fields.hasErrors('motivoUrgencia')}"
                                     <div class="col-12 col-xl-12 d-flex"
                                          th:classappend="${modoEdicion == true} ? ' col-lg-6' : ' col-lg-12'">
 
-                                        <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm w-100 h-100">
+                                        <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm w-100 h-100 d-flex flex-column justify-content-between">
+                                            <div>
+                                                <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <th:block
+                                                                th:replace="~{fragments/iconos :: disponibilidad(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                                        <h2 class="h6 fw-bold">Disponibilidad</h2>
+                                                    </div>
 
-                                            <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <th:block
-                                                            th:replace="~{fragments/iconos :: disponibilidad(clase='icono-svg mb-1', color='currentColor')}"></th:block>
-                                                    <h2 class="h6 fw-bold">Disponibilidad</h2>
+                                                    <th:block th:if="${modoEdicion == true}"
+                                                              th:replace="~{fragments/badgesEstilo :: situacion(valor=${situacionActual}, fallecido=${animalCompletoDto.fallecido})}">
+                                                    </th:block>
                                                 </div>
 
-                                                <th:block th:if="${modoEdicion == true}"
-                                                          th:replace="~{fragments/badgesEstilo :: situacion(valor=${situacionActual}, fallecido=${animalCompletoDto.fallecido})}">
-                                                </th:block>
+                                                <div class="d-flex flex-column gap-3">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" id="disponibleAdopcion"
+                                                               th:disabled="${(bloquearDisponibilidadAdopcion ?: false) or (animalCompletoDto.fallecido ?: false)}"
+                                                               th:field="*{disponibleAdopcion}" type="checkbox">
+                                                        <label class="form-check-label color-texto"
+                                                               for="disponibleAdopcion">
+                                                            Disponible para adopción
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" id="disponibleAcogida"
+                                                               th:disabled="${(bloquearDisponibilidadAcogida ?: false) or (animalCompletoDto.fallecido ?: false)}"
+                                                               th:field="*{disponibleAcogida}" type="checkbox">
+                                                        <label class="form-check-label color-texto"
+                                                               for="disponibleAcogida">
+                                                            Disponible para acogida
+                                                        </label>
+                                                    </div>
+
+                                                    <small class="form-text texto-suave mb-0"
+                                                           th:if="${!((bloquearDisponibilidadAdopcion ?: false) or (animalCompletoDto.fallecido ?: false))}">
+                                                        Tras cerrar un contrato, la disponibilidad queda desactivada
+                                                        hasta
+                                                        que la marques y guardes aquí.
+                                                    </small>
+                                                </div>
                                             </div>
 
-                                            <div class="d-flex flex-column gap-3">
-                                                <div class="form-check form-switch">
-                                                    <input class="form-check-input" id="disponibleAdopcion"
-                                                           th:disabled="${(bloquearDisponibilidadAdopcion ?: false) or (animalCompletoDto.fallecido ?: false)}"
-                                                           th:field="*{disponibleAdopcion}" type="checkbox">
-                                                    <label class="form-check-label color-texto"
-                                                           for="disponibleAdopcion">
-                                                        Disponible para adopción
-                                                    </label>
-                                                </div>
-
-                                                <div class="form-check form-switch">
-                                                    <input class="form-check-input" id="disponibleAcogida"
-                                                           th:disabled="${(bloquearDisponibilidadAcogida ?: false) or (animalCompletoDto.fallecido ?: false)}"
-                                                           th:field="*{disponibleAcogida}" type="checkbox">
-                                                    <label class="form-check-label color-texto" for="disponibleAcogida">
-                                                        Disponible para acogida
-                                                    </label>
-                                                </div>
+                                            <div class="mt-3 pt-2 border-top d-flex justify-content-end"
+                                                 th:if="${modoEdicion == true and animalId != null and !(animalCompletoDto.fallecido ?: false)}">
+                                                <button class="btn btn-sm color-sencillo d-inline-flex align-items-center gap-2"
+                                                        data-bs-target="#modalCambiarUbicacion"
+                                                        data-bs-toggle="modal"
+                                                        type="button">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                                    <span>Cambiar ubicación</span>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -643,6 +706,89 @@ aria-invalid=${#fields.hasErrors('motivoUrgencia')}"
 
                     </form>
                 </th:block>
+
+                <div aria-hidden="true"
+                     aria-labelledby="tituloModalCambiarUbicacion"
+                     class="modal fade"
+                     id="modalCambiarUbicacion"
+                     tabindex="-1"
+                     th:if="${modoEdicion == true and animalId != null}">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formCambiarUbicacion"
+                                  method="post"
+                                  th:action="@{/animal/{id}/cambiarUbicacion(id=${animalId})}">
+                                <div class="modal-header">
+                                    <h2 class="modal-title fs-5 fw-bold" id="tituloModalCambiarUbicacion">
+                                        Cambiar ubicación
+                                    </h2>
+                                    <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal"
+                                            type="button"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input th:if="${_csrf != null}"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}"
+                                           type="hidden">
+                                    <input name="returnUrl"
+                                           th:value="${'/animal/' + animalId + '/editar'}"
+                                           type="hidden">
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold color-texto" for="nuevaUbicacion">Nueva
+                                            ubicación</label>
+                                        <select class="form-select color-texto" id="nuevaUbicacion"
+                                                name="ubicacionActual" required>
+                                            <option value="PROTECTORA">Protectora</option>
+                                            <option value="OTRO">Otro</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input checked
+                                               class="form-check-input"
+                                               id="momentoActualUbicacion"
+                                               type="checkbox">
+                                        <label class="form-label form-check-label fw-semibold color-texto mb-0"
+                                               for="momentoActualUbicacion">
+                                            Momento actual
+                                        </label>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold color-texto"
+                                               for="fechaInicioUbicacionVisible">Fecha de inicio</label>
+                                        <div th:replace="~{fragments/camposFecha :: campoFechaLibre('fechaInicioUbicacion','fechaInicioDia','hoy',null)}"></div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold color-texto" for="horaInicioUbicacionHora">Hora
+                                            de inicio</label>
+                                        <div th:replace="~{fragments/camposTiempo :: campoTiempoLibre('horaInicioUbicacion','horaInicio','09:00')}"></div>
+                                    </div>
+
+                                    <input id="fechaInicioLocalDateTime" name="fechaInicio" type="hidden">
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold color-texto" for="observacionesUbicacion">Observaciones</label>
+                                        <textarea class="form-control color-texto"
+                                                  id="observacionesUbicacion"
+                                                  name="observaciones"
+                                                  rows="2"></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn color-claro" data-bs-dismiss="modal" type="button">
+                                        Cancelar
+                                    </button>
+                                    <button class="btn color-acento" type="submit">
+                                        Guardar ubicación
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
 
                 <div aria-hidden="true"
                      aria-labelledby="modalFallecimientoTitulo"

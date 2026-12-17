@@ -7,12 +7,11 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Repository
 public interface CustodiaAnimalRepository extends JpaRepository<CustodiaAnimal, Long> {
-
-    //List<CustodiaAnimal> findByAnimalId(Long animalId);
 
     @Query("SELECT c FROM CustodiaAnimal c LEFT JOIN FETCH c.persona WHERE c.animal.id = :animalId ORDER BY c.fechaInicio DESC")
     List<CustodiaAnimal> obtenerHistorialPorAnimalId(@Param("animalId") Long animalId);
@@ -30,4 +29,6 @@ public interface CustodiaAnimalRepository extends JpaRepository<CustodiaAnimal, 
 
     @Query("SELECT c FROM CustodiaAnimal c JOIN FETCH c.animal WHERE c.persona.id = :personaId")
     List<CustodiaAnimal> findByPersonaId(@Param("personaId") Long personaId);
+
+    Optional<CustodiaAnimal> findFirstBySolicitud_IdOrderByIdDesc(Long solicitudId);
 }

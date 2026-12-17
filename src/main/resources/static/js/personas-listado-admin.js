@@ -1,24 +1,16 @@
-function marcarFilasBajaEnTabla() {
-    let filas = document.querySelectorAll("#tablaPersonasAdmin tbody tr");
-    let i = 0;
-
-    while (i < filas.length) {
-        let fila = filas[i];
-
-        if (fila.classList.contains("fila-suave") || fila.dataset.baja === "true") {
-            fila.classList.add("fila-suave");
-        } else {
-            fila.classList.remove("fila-suave");
-        }
-
-        i = i + 1;
-    }
-}
-
 document.addEventListener("DOMContentLoaded", function () {
+    function marcarFilasBajaEnTabla() {
+        let filas = document.querySelectorAll("#tablaPersonasAdmin tbody tr");
+        for (let fila of filas) {
+            if (fila.classList.contains("fila-suave") || fila.dataset.baja === "true") {
+                fila.classList.add("fila-suave");
+            } else {
+                fila.classList.remove("fila-suave");
+            }
+        }
+    }
 
     requestAnimationFrame(function () {
-
         let tabla = initCustomDataTable("#tablaPersonasAdmin", {
             searchable: true,
             perPage: 5,
@@ -49,20 +41,16 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
             document.dispatchEvent(new Event("tablaPersonasInicializada"));
         }
-
     });
 
+    let modalEliminar = document.querySelector("#modalEliminar");
+    if (modalEliminar) {
+        modalEliminar.addEventListener("show.bs.modal", function (event) {
+            let boton = event.relatedTarget;
+            if (boton) {
+                modalEliminar.querySelector("#modalEliminarNombre").textContent = boton.dataset.nombre;
+                modalEliminar.querySelector("#formEliminar").action = boton.dataset.url;
+            }
+        });
+    }
 });
-
-let modalEliminar = document.querySelector("#modalEliminar");
-
-if (modalEliminar) {
-    modalEliminar.addEventListener("show.bs.modal", function (event) {
-        let boton = event.relatedTarget;
-
-        if (boton) {
-            modalEliminar.querySelector("#modalEliminarNombre").textContent = boton.dataset.nombre;
-            modalEliminar.querySelector("#formEliminar").action = boton.dataset.url;
-        }
-    });
-}

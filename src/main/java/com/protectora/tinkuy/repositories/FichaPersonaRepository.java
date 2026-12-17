@@ -10,8 +10,7 @@ import java.util.Optional;
 @Repository
 public interface FichaPersonaRepository extends JpaRepository<FichaPersona, Long> {
 
-    Optional<FichaPersona> findByTipoDocumentoIdentidadAndNumeroDocumentoIdentidad(
-            TipoDocumentoIdentidadEnum tipoDocumentoIdentidad,
-            String numeroDocumentoIdentidad
-    );
+    Optional<FichaPersona> findByTipoDocumentoIdentidadAndNumeroDocumentoIdentidad(TipoDocumentoIdentidadEnum tipoDocumentoIdentidad, String numeroDocumentoIdentidad);
+
+    boolean existsByTipoDocumentoIdentidadAndNumeroDocumentoIdentidadAndPersona_IdNot(TipoDocumentoIdentidadEnum tipoDocumentoIdentidad, String numeroDocumentoIdentidad, Long personaId);
 }

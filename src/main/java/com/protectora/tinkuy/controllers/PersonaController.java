@@ -1,25 +1,25 @@
 package com.protectora.tinkuy.controllers;
 
-import com.protectora.tinkuy.dto.DetallePersonaAdminDto;
-import com.protectora.tinkuy.dto.EstadisticasPersonasAdminDto;
-import com.protectora.tinkuy.dto.FiltrosPersonaAdminDto;
-import com.protectora.tinkuy.dto.ListadoPersonasDto;
+import com.protectora.tinkuy.dto.*;
 import com.protectora.tinkuy.entities.DocumentoAcogida;
 import com.protectora.tinkuy.entities.DocumentoAdopcion;
+import com.protectora.tinkuy.enumerations.TipoDocumentoIdentidadEnum;
+import com.protectora.tinkuy.exceptions.ValidacionException;
+import com.protectora.tinkuy.repositories.PaisRepository;
 import com.protectora.tinkuy.services.ArchivosService;
 import com.protectora.tinkuy.services.DocumentoAcogidaService;
 import com.protectora.tinkuy.services.DocumentoAdopcionService;
 import com.protectora.tinkuy.services.PersonaService;
 import com.protectora.tinkuy.web.DescargaRespuestaHelper;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,8 +33,10 @@ public class PersonaController {
     private static final String RUTA_VISTA = "personas/";
     private static final String VISTA_LISTADO = RUTA_VISTA + "personaListadoAdminView";
     private static final String VISTA_DETALLE = RUTA_VISTA + "personaDetalleAdminView";
+    private static final String VISTA_EDITAR = RUTA_VISTA + "personaEditarAdminView";
 
     private final PersonaService personaService;
+    private final PaisRepository paisRepository;
     private final DocumentoAdopcionService documentoAdopcionService;
     private final DocumentoAcogidaService documentoAcogidaService;
     private final ArchivosService archivosService;
@@ -71,6 +73,73 @@ public class PersonaController {
         return VISTA_DETALLE;
     }
 
+    @GetMapping("/{id}/editar")
+    public String showEditarPersonaAdmin(
+            @PathVariable Long id,
+            @RequestParam(name = "returnUrl", required = false) String returnUrl,
+            Model model
+    ) {
+        PersonaEdicionDto dto = personaService.obtenerDtoEdicion(id);
+        model.addAttribute("personaId", id);
+        model.addAttribute("personaEdicionDto", dto);
+        model.addAttribute("tiposDocumentoIdentidad", TipoDocumentoIdentidadEnum.values());
+        model.addAttribute("paises", paisRepository.findAll());
+        model.addAttribute("returnUrl", returnUrl);
+        return VISTA_EDITAR;
+    }
+
+    @PostMapping("/{id}/editar")
+    public String procesarEditarPersonaAdmin(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("personaEdicionDto") PersonaEdicionDto dto,
+            BindingResult bindingResult,
+            @RequestParam(name = "returnUrl", required = false) String returnUrl,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        String destino = VISTA_EDITAR;
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("personaId", id);
+            model.addAttribute("tiposDocumentoIdentidad", TipoDocumentoIdentidadEnum.values());
+            model.addAttribute("paises", paisRepository.findAll());
+            model.addAttribute("returnUrl", returnUrl);
+        } else {
+            try {
+                personaService.editarPersona(id, dto);
+                destino = "redirect:/persona/";
+            } catch (ValidacionException e) {
+                if (e.getCampo() != null && !e.getCampo().isBlank()) {
+                    bindingResult.rejectValue(e.getCampo(), "error.validacion", e.getMessage());
+                } else {
+                    bindingResult.reject("error.validacion", e.getMessage());
+                }
+                model.addAttribute("personaId", id);
+                model.addAttribute("tiposDocumentoIdentidad", TipoDocumentoIdentidadEnum.values());
+                model.addAttribute("paises", paisRepository.findAll());
+                model.addAttribute("returnUrl", returnUrl);
+            } catch (IllegalArgumentException e) {
+                bindingResult.reject("error.validacion", e.getMessage());
+                model.addAttribute("personaId", id);
+                model.addAttribute("tiposDocumentoIdentidad", TipoDocumentoIdentidadEnum.values());
+                model.addAttribute("paises", paisRepository.findAll());
+                model.addAttribute("returnUrl", returnUrl);
+            }
+        }
+        return destino;
+    }
+
+    @PostMapping("/{id}/dar-de-baja")
+    public String darDeBajaPersona(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            personaService.darDeBaja(id);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Persona dada de baja correctamente.");
+        } catch (ValidacionException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        }
+        String destino = "redirect:/persona/" + id;
+        return destino;
+    }
+
     @GetMapping("/{personaId}/documentos/{tipo}/{documentoId}/descargar")
     public ResponseEntity<Resource> descargarDocumento(
             @PathVariable Long personaId,
@@ -78,21 +147,28 @@ public class PersonaController {
             @PathVariable Long documentoId
     ) {
         String nombreArchivo = resolverNombreDocumentoPersona(personaId, tipo, documentoId);
-        return descargaRespuestaHelper.responderDescargaDocumento(nombreArchivo, archivosService);
+        ResponseEntity<Resource> respuesta = descargaRespuestaHelper.responderDescargaDocumento(nombreArchivo, archivosService);
+        return respuesta;
     }
 
     private String resolverNombreDocumentoPersona(Long personaId, String tipo, Long documentoId) {
         String nombreArchivo = "";
 
         if ("adopcion".equals(tipo)) {
-            Optional<DocumentoAdopcion> documento = documentoAdopcionService.obtenerPorIdYPersonaId(documentoId, personaId);
-            if (documento.isPresent() && documento.get().getUrlArchivo() != null) {
-                nombreArchivo = documento.get().getUrlArchivo();
+            Optional<DocumentoAdopcion> documentoOpt = documentoAdopcionService.obtenerPorIdYPersonaId(documentoId, personaId);
+            if (documentoOpt.isPresent()) {
+                DocumentoAdopcion doc = documentoOpt.get();
+                if (doc.getUrlArchivo() != null && !doc.getUrlArchivo().isBlank()) {
+                    nombreArchivo = doc.getUrlArchivo();
+                }
             }
         } else if ("acogida".equals(tipo)) {
-            Optional<DocumentoAcogida> documento = documentoAcogidaService.obtenerPorIdYPersonaId(documentoId, personaId);
-            if (documento.isPresent() && documento.get().getUrlArchivo() != null) {
-                nombreArchivo = documento.get().getUrlArchivo();
+            Optional<DocumentoAcogida> documentoOpt = documentoAcogidaService.obtenerPorIdYPersonaId(documentoId, personaId);
+            if (documentoOpt.isPresent()) {
+                DocumentoAcogida doc = documentoOpt.get();
+                if (doc.getUrlArchivo() != null && !doc.getUrlArchivo().isBlank()) {
+                    nombreArchivo = doc.getUrlArchivo();
+                }
             }
         }
 

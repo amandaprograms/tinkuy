@@ -1,7 +1,13 @@
 package com.protectora.tinkuy.entities;
 
+import com.protectora.tinkuy.enumerations.MotivoAnulacionDocumentoVinculanteEnum;
+import com.protectora.tinkuy.enumerations.MotivoExtincionDocumentoVinculanteEnum;
+import com.protectora.tinkuy.enumerations.MotivoResolucionDocumentoVinculanteEnum;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,45 +16,46 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(of = "id")
-@Table(name = "documento_vinculante")
-@Inheritance(strategy = InheritanceType.JOINED)
-@Entity
+@MappedSuperclass
 public abstract class DocumentoVinculante {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "fecha_registro", nullable = false)
+    @Column(name = "fecha_registro")
     private LocalDateTime fechaRegistro;
 
-    @Column(name = "fecha_firma", nullable = false)
+    @Column(name = "fecha_firma")
     private LocalDate fechaFirma;
 
     @Column(name = "fecha_anulacion")
-    private LocalDateTime fechaAnulacion;
+    private LocalDate fechaAnulacion;
 
-    @Lob
+    @Enumerated(EnumType.STRING)
     @Column(name = "motivo_anulacion")
-    private String motivoAnulacion;
+    private MotivoAnulacionDocumentoVinculanteEnum motivoAnulacion;
 
     @Column(name = "fecha_resolucion")
-    private LocalDateTime fechaResolucion;
+    private LocalDate fechaResolucion;
 
-    @Lob
+    @Enumerated(EnumType.STRING)
     @Column(name = "motivo_resolucion")
-    private String motivoResolucion;
+    private MotivoResolucionDocumentoVinculanteEnum motivoResolucion;
 
     @Column(name = "fecha_extincion")
-    private LocalDateTime fechaExtincion;
-    
-    @Lob
-    private String observaciones;
+    private LocalDate fechaExtincion;
 
-    @Column(name = "url_archivo", nullable = false, length = 500)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "motivo_extincion")
+    private MotivoExtincionDocumentoVinculanteEnum motivoExtincion;
+
+    @Column(name = "url_archivo", length = 255)
     private String urlArchivo;
 
-    @Column(name = "hash_integridad", nullable = false, length = 64)
+    @Column(name = "hash_integridad", length = 64)
     private String hashIntegridad;
+
+    @Column(name = "observaciones", length = 1000)
+    private String observaciones;
 }

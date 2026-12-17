@@ -4,28 +4,24 @@
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
 
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
 
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
 
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <aside th:replace="~{fragments/adminMenu :: menu}"></aside>
+            <aside th:replace="~{fragments/menu :: menu}"></aside>
         </div>
 
         <div class="col overflow-x-hidden">
-            <main class="py-4 px-3 px-md-4 d-flex align-items-center justify-content-center min-vh-100">
-                <div class="container" style="max-width: 46rem;">
+            <main class="py-4 px-3 px-md-4">
+                <div class="container-xxl px-0" style="max-width: 46rem;">
+
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera('Crear cuenta', ~{fragments/accionesCabecera :: volver('/login')}, false)}"></header>
 
                     <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
 
-                        <div class="text-center mb-4">
-                            <h1 class="h3 fw-bold color-texto mb-1">Crear cuenta</h1>
-                            <p class="small texto-suave mb-0">
-                                Completa tus datos personales y de acceso
-                            </p>
-                        </div>
-
-                        <div class="alert alert-danger rounded-3 small"
+                        <div aria-live="polite"
+                             class="alert alert-danger rounded-3 small"
                              role="alert"
                              th:if="${errorValidacion != null}"
                              th:text="${errorValidacion}">
@@ -49,8 +45,16 @@
                                         <input class="form-control filtros"
                                                id="nombre"
                                                required
+                                               th:attr="aria-describedby=${#fields.hasErrors('nombre')} ? 'errorNombre' : null,
+                                                        aria-invalid=${#fields.hasErrors('nombre')}"
+                                               th:classappend="${#fields.hasErrors('nombre')} ? ' campo-error' : ''"
                                                th:field="*{nombre}"
                                                type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorNombre"
+                                             th:errors="*{nombre}"
+                                             th:if="${#fields.hasErrors('nombre')}"></div>
                                     </div>
 
                                     <div class="col-12 col-md-4">
@@ -59,8 +63,16 @@
                                         <input class="form-control filtros"
                                                id="apellido1"
                                                required
+                                               th:attr="aria-describedby=${#fields.hasErrors('apellido1')} ? 'errorApellido1' : null,
+                                                        aria-invalid=${#fields.hasErrors('apellido1')}"
+                                               th:classappend="${#fields.hasErrors('apellido1')} ? ' campo-error' : ''"
                                                th:field="*{apellido1}"
                                                type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorApellido1"
+                                             th:errors="*{apellido1}"
+                                             th:if="${#fields.hasErrors('apellido1')}"></div>
                                     </div>
 
                                     <div class="col-12 col-md-4">
@@ -68,8 +80,16 @@
                                                for="apellido2">Segundo apellido</label>
                                         <input class="form-control filtros"
                                                id="apellido2"
+                                               th:attr="aria-describedby=${#fields.hasErrors('apellido2')} ? 'errorApellido2' : null,
+                                                        aria-invalid=${#fields.hasErrors('apellido2')}"
+                                               th:classappend="${#fields.hasErrors('apellido2')} ? ' campo-error' : ''"
                                                th:field="*{apellido2}"
                                                type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorApellido2"
+                                             th:errors="*{apellido2}"
+                                             th:if="${#fields.hasErrors('apellido2')}"></div>
                                     </div>
                                 </div>
 
@@ -81,8 +101,16 @@
                                                class="form-control filtros"
                                                id="email"
                                                required
+                                               th:attr="aria-describedby=${#fields.hasErrors('email')} ? 'errorEmail' : null,
+                                                        aria-invalid=${#fields.hasErrors('email')}"
+                                               th:classappend="${#fields.hasErrors('email')} ? ' campo-error' : ''"
                                                th:field="*{email}"
                                                type="email">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorEmail"
+                                             th:errors="*{email}"
+                                             th:if="${#fields.hasErrors('email')}"></div>
                                     </div>
 
                                     <div class="col-4 col-md-2">
@@ -95,9 +123,17 @@
                                                    inputmode="numeric"
                                                    maxlength="4"
                                                    placeholder="34"
+                                                   th:attr="aria-describedby=${#fields.hasErrors('prefijoPais')} ? 'errorPrefijoPais' : null,
+                                                            aria-invalid=${#fields.hasErrors('prefijoPais')}"
+                                                   th:classappend="${#fields.hasErrors('prefijoPais')} ? ' campo-error' : ''"
                                                    th:field="*{prefijoPais}"
                                                    type="text">
                                         </div>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorPrefijoPais"
+                                             th:errors="*{prefijoPais}"
+                                             th:if="${#fields.hasErrors('prefijoPais')}"></div>
                                     </div>
 
                                     <div class="col-8 col-md-5">
@@ -107,8 +143,16 @@
                                                class="form-control filtros"
                                                id="telefono"
                                                inputmode="numeric"
+                                               th:attr="aria-describedby=${#fields.hasErrors('telefono')} ? 'errorTelefono' : null,
+                                                        aria-invalid=${#fields.hasErrors('telefono')}"
+                                               th:classappend="${#fields.hasErrors('telefono')} ? ' campo-error' : ''"
                                                th:field="*{telefono}"
                                                type="tel">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorTelefono"
+                                             th:errors="*{telefono}"
+                                             th:if="${#fields.hasErrors('telefono')}"></div>
                                     </div>
                                 </div>
                             </section>
@@ -126,7 +170,7 @@
                                            id="nombreUsuario"
                                            required
                                            th:attr="aria-describedby=${#fields.hasErrors('nombreUsuario')} ? 'errorNombreUsuario' : null,
-                                                aria-invalid=${#fields.hasErrors('nombreUsuario')}"
+                                                    aria-invalid=${#fields.hasErrors('nombreUsuario')}"
                                            th:classappend="${#fields.hasErrors('nombreUsuario')} ? ' campo-error' : ''"
                                            th:field="*{nombreUsuario}"
                                            type="text">
@@ -141,26 +185,74 @@
                                     <div class="col-12 col-sm-6">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="password">Contraseña *</label>
-                                        <input autocomplete="new-password"
-                                               class="form-control filtros"
-                                               id="password"
-                                               minlength="8"
-                                               placeholder="Mínimo 8 caracteres"
-                                               required
-                                               th:field="*{password}"
-                                               type="password">
+                                        <div class="position-relative">
+                                            <input autocomplete="new-password"
+                                                   class="form-control filtros pe-5"
+                                                   id="password"
+                                                   minlength="8"
+                                                   placeholder="Mínimo 8 caracteres"
+                                                   required
+                                                   th:attr="aria-describedby=${#fields.hasErrors('password')} ? 'errorPassword' : null,
+                                                            aria-invalid=${#fields.hasErrors('password')}"
+                                                   th:classappend="${#fields.hasErrors('password')} ? ' campo-error' : ''"
+                                                   th:field="*{password}"
+                                                   type="password">
+                                            <button aria-label="Mostrar contraseña"
+                                                    aria-pressed="false"
+                                                    class="btn btn-link position-absolute top-0 end-0 d-flex align-items-center text-decoration-none texto-suave pe-3 boton-mostrar-password"
+                                                    data-toggle-password="password"
+                                                    type="button">
+                                                <span data-icono-oculto>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ocultar(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                                <span class="d-none" data-icono-visible>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                            </button>
+                                        </div>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorPassword"
+                                             th:errors="*{password}"
+                                             th:if="${#fields.hasErrors('password')}"></div>
                                     </div>
 
                                     <div class="col-12 col-sm-6">
                                         <label class="form-label small texto-suave fw-semibold"
                                                for="confirmarPassword">Confirmar contraseña *</label>
-                                        <input autocomplete="new-password"
-                                               class="form-control filtros"
-                                               id="confirmarPassword"
-                                               minlength="8"
-                                               required
-                                               th:field="*{confirmarPassword}"
-                                               type="password">
+                                        <div class="position-relative">
+                                            <input autocomplete="new-password"
+                                                   class="form-control filtros pe-5"
+                                                   id="confirmarPassword"
+                                                   minlength="8"
+                                                   required
+                                                   th:attr="aria-describedby=${#fields.hasErrors('confirmarPassword')} ? 'errorConfirmarPassword' : null,
+                                                            aria-invalid=${#fields.hasErrors('confirmarPassword')}"
+                                                   th:classappend="${#fields.hasErrors('confirmarPassword')} ? ' campo-error' : ''"
+                                                   th:field="*{confirmarPassword}"
+                                                   type="password">
+                                            <button aria-label="Mostrar confirmar contraseña"
+                                                    aria-pressed="false"
+                                                    class="btn btn-link position-absolute top-0 end-0 d-flex align-items-center text-decoration-none texto-suave pe-3 boton-mostrar-password"
+                                                    data-toggle-password="confirmarPassword"
+                                                    type="button">
+                                                <span data-icono-oculto>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ocultar(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                                <span class="d-none" data-icono-visible>
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-boton', color='var(--color-texto)')}"></th:block>
+                                                </span>
+                                            </button>
+                                        </div>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorConfirmarPassword"
+                                             th:errors="*{confirmarPassword}"
+                                             th:if="${#fields.hasErrors('confirmarPassword')}"></div>
                                     </div>
                                 </div>
                             </section>
@@ -171,7 +263,7 @@
                                            id="consentimientoRgpd"
                                            required
                                            th:attr="aria-describedby=${#fields.hasErrors('consentimientoRgpd')} ? 'errorConsentimientoRgpd' : null,
-                                            aria-invalid=${#fields.hasErrors('consentimientoRgpd')}"
+                                                    aria-invalid=${#fields.hasErrors('consentimientoRgpd')}"
                                            th:classappend="${#fields.hasErrors('consentimientoRgpd')} ? ' campo-error' : ''"
                                            th:field="*{consentimientoRgpd}"
                                            type="checkbox">
@@ -210,5 +302,6 @@
 </div>
 <script th:src="@{/js/validacion-campos-comunes.js}"></script>
 <script th:src="@{/js/validacion-formulario-registro.js}"></script>
+<script th:src="@{/js/usuarios-formulario-admin.js}"></script>
 </body>
 </html>

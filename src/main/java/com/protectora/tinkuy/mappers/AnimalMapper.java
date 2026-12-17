@@ -2,20 +2,57 @@ package com.protectora.tinkuy.mappers;
 
 import com.protectora.tinkuy.dto.*;
 import com.protectora.tinkuy.entities.*;
+import com.protectora.tinkuy.enumerations.MotivoAnulacionDocumentoVinculanteEnum;
+import com.protectora.tinkuy.enumerations.MotivoExtincionDocumentoVinculanteEnum;
+import com.protectora.tinkuy.enumerations.MotivoResolucionDocumentoVinculanteEnum;
 import com.protectora.tinkuy.enumerations.TipoEstanciaEnum;
 import org.mapstruct.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public abstract class AnimalMapper {
 
-    public List<ListadoAnimalesAdminDto> toListadoDtoList(List<FichaAnimal> fichas, List<ImagenAnimal> imagenesPrincipales, Map<Long, String> situacionesPorAnimal) {
+    @Mapping(target = "id", ignore = true)
+    public abstract EstanciaAnimal toEstanciaAnimal(Animal animal,
+                                                    TipoEstanciaEnum tipoEstancia,
+                                                    LocalDateTime fechaInicio,
+                                                    String observaciones);
+
+    public MotivoAnulacionDocumentoVinculanteEnum parsearMotivoAnulacion(String valor) {
+        MotivoAnulacionDocumentoVinculanteEnum motivo = parsearEnumSeguro(MotivoAnulacionDocumentoVinculanteEnum.class, valor);
+        return motivo;
+    }
+
+    public MotivoResolucionDocumentoVinculanteEnum parsearMotivoResolucion(String valor) {
+        MotivoResolucionDocumentoVinculanteEnum motivo = parsearEnumSeguro(MotivoResolucionDocumentoVinculanteEnum.class, valor);
+        return motivo;
+    }
+
+    public MotivoExtincionDocumentoVinculanteEnum parsearMotivoExtincion(String valor) {
+        MotivoExtincionDocumentoVinculanteEnum motivo = parsearEnumSeguro(MotivoExtincionDocumentoVinculanteEnum.class, valor);
+        return motivo;
+    }
+
+    private <E extends Enum<E>> E parsearEnumSeguro(Class<E> enumClass, String valor) {
+        E resultado = null;
+        if (valor != null && !valor.isBlank()) {
+            String normalizado = valor.trim().toUpperCase(Locale.ROOT);
+            for (E constante : enumClass.getEnumConstants()) {
+                if (resultado == null && constante.name().equals(normalizado)) {
+                    resultado = constante;
+                }
+            }
+        }
+        return resultado;
+    }
+
+    public List<ListadoAnimalesAdminDto> toListadoDtoList(List<FichaAnimal> fichas,
+                                                          List<ImagenAnimal> imagenesPrincipales,
+                                                          Map<Long, String> situacionesPorAnimal) {
         List<ListadoAnimalesAdminDto> listadoDto = new ArrayList<>();
         if (fichas != null && !fichas.isEmpty()) {
             Map<Long, ImagenAnimal> imagenesPorAnimal = new HashMap<>();
@@ -48,10 +85,17 @@ public abstract class AnimalMapper {
     @Mapping(source = "animal.ppp", target = "ppp")
     @Mapping(source = "ficha.numeroMicrochip", target = "numeroMicrochip")
     @Mapping(source = "situacionCalculada", target = "situacion")
-    public abstract ListadoAnimalesAdminDto toListadoDto(Animal animal, FichaAnimal ficha, ImagenAnimal imagen, String situacionCalculada);
+    public abstract ListadoAnimalesAdminDto toListadoDto(Animal animal,
+                                                         FichaAnimal ficha,
+                                                         ImagenAnimal imagen,
+                                                         String situacionCalculada);
 
     @AfterMapping
-    protected void aplicarReglasPrevias(Animal animal, FichaAnimal ficha, ImagenAnimal imagen, String situacionCalculada, @MappingTarget ListadoAnimalesAdminDto dto) {
+    protected void aplicarReglasPrevias(Animal animal,
+                                        FichaAnimal ficha,
+                                        ImagenAnimal imagen,
+                                        String situacionCalculada,
+                                        @MappingTarget ListadoAnimalesAdminDto dto) {
         if (ficha != null) {
             String estadoStr = "Activo";
             if (ficha.getFechaFallecimiento() != null) {
@@ -84,7 +128,13 @@ public abstract class AnimalMapper {
         }
     }
 
-    public DetalleAnimalAdminDto toDetalleDto(FichaAnimal ficha, String situacionActual, List<ImagenAnimal> imagenes, List<EstanciaAnimal> estancias, List<CustodiaAnimal> custodias, List<DocumentoAdopcion> documentosAdopcion, List<DocumentoAcogida> documentosAcogida) {
+    public DetalleAnimalAdminDto toDetalleDto(FichaAnimal ficha,
+                                              String situacionActual,
+                                              List<ImagenAnimal> imagenes,
+                                              List<EstanciaAnimal> estancias,
+                                              List<CustodiaAnimal> custodias,
+                                              List<DocumentoAdopcion> documentosAdopcion,
+                                              List<DocumentoAcogida> documentosAcogida) {
         DetalleAnimalAdminDto dto = null;
         if (ficha != null) {
             dto = new DetalleAnimalAdminDto();
@@ -188,17 +238,41 @@ public abstract class AnimalMapper {
                 if (documento != null) {
                     DocumentoAdopcionDto dto = new DocumentoAdopcionDto();
                     dto.setId(documento.getId());
-                    dto.setFechaFirma(documento.getFechaFirma());
+                    if (documento.getFechaFirma() != null) {
+                        dto.setFechaFirma(documento.getFechaFirma());
+                    }
                     dto.setFechaLimiteEsterilizacion(documento.getFechaLimiteEsterilizacion());
                     dto.setFechaEsterilizacionAcreditada(documento.getFechaEsterilizacionAcreditada());
-                    dto.setUrlArchivo(documento.getUrlArchivo());
                     dto.setFechaAnulacion(documento.getFechaAnulacion());
                     dto.setFechaResolucion(documento.getFechaResolucion());
+                    dto.setFechaExtincion(documento.getFechaExtincion());
+                    dto.setObservaciones(documento.getObservaciones());
+                    dto.setMotivoFinalizacion(resolverMotivoFinalizacion(documento));
                     resultado.add(dto);
                 }
             }
         }
         return resultado;
+    }
+
+    private String resolverMotivoFinalizacion(DocumentoAdopcion documento) {
+        String motivo = null;
+        if (documento != null) {
+            if (documento.getFechaAnulacion() != null && documento.getMotivoAnulacion() != null) {
+                motivo = documento.getMotivoAnulacion().getEtiqueta();
+            } else if (documento.getFechaResolucion() != null && documento.getMotivoResolucion() != null) {
+                motivo = documento.getMotivoResolucion().getEtiqueta();
+            } else if (documento.getFechaExtincion() != null && documento.getMotivoExtincion() != null) {
+                motivo = documento.getMotivoExtincion().getEtiqueta();
+            } else if (documento.getMotivoAnulacion() != null) {
+                motivo = documento.getMotivoAnulacion().getEtiqueta();
+            } else if (documento.getMotivoResolucion() != null) {
+                motivo = documento.getMotivoResolucion().getEtiqueta();
+            } else if (documento.getMotivoExtincion() != null) {
+                motivo = documento.getMotivoExtincion().getEtiqueta();
+            }
+        }
+        return motivo;
     }
 
     protected List<DocumentoAcogidaDto> toDocumentoAcogidaDtoList(List<DocumentoAcogida> documentos) {
@@ -211,9 +285,10 @@ public abstract class AnimalMapper {
                     if (documento.getTipoDocumentoAcogida() != null) {
                         dto.setTipoDocumentoAcogida(documento.getTipoDocumentoAcogida().name());
                     }
-                    dto.setFechaFirma(documento.getFechaFirma());
+                    if (documento.getFechaFirma() != null) {
+                        dto.setFechaFirma(documento.getFechaFirma());
+                    }
                     dto.setFechaFinPrevista(documento.getFechaFinPrevista());
-                    dto.setUrlArchivo(documento.getUrlArchivo());
                     dto.setFechaAnulacion(documento.getFechaAnulacion());
                     dto.setFechaResolucion(documento.getFechaResolucion());
                     resultado.add(dto);
@@ -233,7 +308,11 @@ public abstract class AnimalMapper {
                     if (estancia.getPersona() != null) {
                         dto.setPersonaId(estancia.getPersona().getId());
                     }
-                    dto.setNombreResponsable(obtenerNombreResponsable(estancia.getPersona()));
+                    String nombreResponsable = obtenerNombreResponsable(estancia.getPersona());
+                    if (nombreResponsable.isBlank() && estancia.getTipoEstancia() == TipoEstanciaEnum.OTRO) {
+                        nombreResponsable = estancia.getTipoEstancia().getEtiqueta();
+                    }
+                    dto.setNombreResponsable(nombreResponsable);
                     dto.setFechaInicio(estancia.getFechaInicio());
                     dto.setFechaFin(estancia.getFechaFin());
                     dto.setMotivoFin(estancia.getMotivoFin());
@@ -283,7 +362,7 @@ public abstract class AnimalMapper {
                 if (estancia != null && estancia.getFechaFin() == null && estancia.getTipoEstancia() != null) {
                     TipoEstanciaEnum tipo = estancia.getTipoEstancia();
                     if (tipo == TipoEstanciaEnum.PROTECTORA) {
-                        localizacion = "Protectora de Tinkuy";
+                        localizacion = "Protectora Tinkuy";
                     } else if (tipo == TipoEstanciaEnum.ACOGIDA) {
                         localizacion = "Casa de acogida";
                     } else if (tipo == TipoEstanciaEnum.ADOPCION) {
@@ -312,7 +391,7 @@ public abstract class AnimalMapper {
     }
 
     private String obtenerNombreResponsable(Persona persona) {
-        String nombreCompleto = null;
+        String nombreCompleto = "";
         if (persona != null) {
             String nombre = "";
             if (persona.getNombre() != null) {
@@ -418,7 +497,13 @@ public abstract class AnimalMapper {
                         if (imagen.getOrden() == 0) {
                             principal = true;
                         }
-                        ImagenAnimalDto imagenDto = new ImagenAnimalDto(imagen.getId(), imagen.getUrlArchivo(), imagen.getTextoAlternativo(), imagen.getOrden(), principal);
+                        ImagenAnimalDto imagenDto = new ImagenAnimalDto(
+                                imagen.getId(),
+                                imagen.getUrlArchivo(),
+                                imagen.getTextoAlternativo(),
+                                imagen.getOrden(),
+                                principal
+                        );
                         imagenesDto.add(imagenDto);
                     }
                 }
@@ -428,7 +513,8 @@ public abstract class AnimalMapper {
         return dto;
     }
 
-    public List<ListadoAnimalesUserDto> toListadoUserDtoList(List<FichaAnimal> fichas, List<ImagenAnimal> imagenesPrincipales) {
+    public List<ListadoAnimalesUserDto> toListadoUserDtoList(List<FichaAnimal> fichas,
+                                                             List<ImagenAnimal> imagenesPrincipales) {
         List<ListadoAnimalesUserDto> listadoDto = new ArrayList<>();
         if (fichas != null && !fichas.isEmpty()) {
             Map<Long, ImagenAnimal> imagenesPorAnimal = new HashMap<>();
@@ -459,10 +545,15 @@ public abstract class AnimalMapper {
     @Mapping(source = "animal.tamano", target = "tamano")
     @Mapping(source = "animal.raza.nombre", target = "raza")
     @Mapping(source = "animal.raza.especie.nombre", target = "especie")
-    public abstract ListadoAnimalesUserDto toListadoUserDto(Animal animal, FichaAnimal ficha, ImagenAnimal imagen);
+    public abstract ListadoAnimalesUserDto toListadoUserDto(Animal animal,
+                                                            FichaAnimal ficha,
+                                                            ImagenAnimal imagen);
 
     @AfterMapping
-    protected void aplicarReglasListadoUser(Animal animal, FichaAnimal ficha, ImagenAnimal imagen, @MappingTarget ListadoAnimalesUserDto dto) {
+    protected void aplicarReglasListadoUser(Animal animal,
+                                            FichaAnimal ficha,
+                                            ImagenAnimal imagen,
+                                            @MappingTarget ListadoAnimalesUserDto dto) {
         if (animal != null) {
             dto.setEdadFormateada(calcularEdadFormateada(animal.getFechaNacimiento()));
         } else {

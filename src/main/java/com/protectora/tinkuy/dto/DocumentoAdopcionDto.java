@@ -6,7 +6,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -19,6 +18,9 @@ public class DocumentoAdopcionDto {
     private LocalDate fechaLimiteEsterilizacion;
     private LocalDate fechaEsterilizacionAcreditada;
     private String urlArchivo;
-    private LocalDateTime fechaAnulacion;
-    private LocalDateTime fechaResolucion;
+    private LocalDate fechaAnulacion;
+    private LocalDate fechaResolucion;
+    private LocalDate fechaExtincion;
+    private String motivoFinalizacion;
+    private String observaciones;
 }

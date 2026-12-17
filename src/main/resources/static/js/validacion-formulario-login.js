@@ -1,57 +1,68 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('formLogin');
-    const username = document.getElementById('username');
-    const password = document.getElementById('password');
-    const errorUsername = document.getElementById('errorUsername');
-    const errorPassword = document.getElementById('errorPassword');
-    const alertaCredenciales = document.getElementById('alertaCredenciales');
+document.addEventListener("DOMContentLoaded", function () {
+    let form = document.getElementById("formLogin");
+    let username = document.getElementById("username");
+    let password = document.getElementById("password");
+    let errorUsername = document.getElementById("errorUsername");
+    let errorPassword = document.getElementById("errorPassword");
+    let alertaCredenciales = document.getElementById("alertaCredenciales");
 
     function limpiarError(input, errorEl) {
-        const grupo = input.closest('.input-group');
+        let grupo = input.closest(".input-group");
         if (grupo) {
-            grupo.classList.remove('campo-invalido');
+            grupo.classList.remove("campo-invalido");
         }
-        input.classList.remove('is-invalid');
-        errorEl.textContent = '';
+        input.classList.remove("is-invalid");
+        errorEl.textContent = "";
     }
 
     function marcarError(input, errorEl, mensaje) {
-        const grupo = input.closest('.input-group');
+        let grupo = input.closest(".input-group");
         if (grupo) {
-            grupo.classList.add('campo-invalido');
+            grupo.classList.add("campo-invalido");
         }
         errorEl.textContent = mensaje;
     }
 
-    username.addEventListener('input', () => limpiarError(username, errorUsername));
-    password.addEventListener('input', () => limpiarError(password, errorPassword));
-
-    form.addEventListener('submit', (event) => {
-        let valido = true;
-
-        if (!username.value.trim()) {
-            marcarError(username, errorUsername, 'Introduce tu nombre de usuario');
-            valido = false;
-        } else {
+    if (username) {
+        username.addEventListener("input", function () {
             limpiarError(username, errorUsername);
-        }
+        });
+    }
 
-        if (!password.value.trim()) {
-            marcarError(password, errorPassword, 'Introduce tu contraseña');
-            valido = false;
-        } else {
+    if (password) {
+        password.addEventListener("input", function () {
             limpiarError(password, errorPassword);
-        }
+        });
+    }
 
-        if (!valido) {
-            event.preventDefault();
-            if (alertaCredenciales) {
-                alertaCredenciales.remove();
+    if (form) {
+        form.addEventListener("submit", function (event) {
+            let valido = true;
+
+            if (username.value.trim() === "") {
+                marcarError(username, errorUsername, "Introduce tu nombre de usuario");
+                valido = false;
+            } else {
+                limpiarError(username, errorUsername);
             }
-            const primerInvalido = form.querySelector('.campo-invalido input, .is-invalid');
-            if (primerInvalido) {
-                primerInvalido.focus();
+
+            if (password.value.trim() === "") {
+                marcarError(password, errorPassword, "Introduce tu contraseña");
+                valido = false;
+            } else {
+                limpiarError(password, errorPassword);
             }
-        }
-    });
+
+            if (valido === false) {
+                event.preventDefault();
+                if (alertaCredenciales) {
+                    alertaCredenciales.remove();
+                }
+                let primerInvalido = form.querySelector(".campo-invalido input, .is-invalid");
+                if (primerInvalido) {
+                    primerInvalido.focus();
+                }
+            }
+        });
+    }
 });

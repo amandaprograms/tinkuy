@@ -118,9 +118,7 @@ public interface UsuarioMapper {
                 dto.setRoles(rolesIniciales);
             }
             if (asignacionesRoles != null) {
-                int indice = 0;
-                while (indice < asignacionesRoles.size()) {
-                    UsuarioRol asignacion = asignacionesRoles.get(indice);
+                for (UsuarioRol asignacion : asignacionesRoles) {
                     if (asignacion != null) {
                         Rol rol = asignacion.getRol();
                         if (rol != null) {
@@ -132,7 +130,6 @@ public interface UsuarioMapper {
                             }
                         }
                     }
-                    indice = indice + 1;
                 }
             }
             Persona persona = null;
@@ -183,13 +180,11 @@ public interface UsuarioMapper {
                 }
             }
             StringBuilder constructor = new StringBuilder();
-            int indice = 0;
-            while (indice < partes.size()) {
-                if (indice > 0) {
+            for (String parte : partes) {
+                if (constructor.length() > 0) {
                     constructor.append(" ");
                 }
-                constructor.append(partes.get(indice));
-                indice = indice + 1;
+                constructor.append(parte);
             }
             resultado = constructor.toString();
         }

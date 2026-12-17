@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/menu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4 pagina-nosotros-user">
+                <div class="container-xxl px-0">
+
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera('Nosotros', ~{:: .accion-volver-usuario}, false)}">
+                        <div class="accion-volver-usuario">
+                            <a class="btn color-claro rounded-3 d-inline-flex align-items-center gap-2"
+                               id="btnVolver"
+                               th:href="@{/animales}">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                Volver
+                            </a>
+                        </div>
+                    </header>
+
+                    <section aria-label="Presentación de Tinkuy" class="mb-4">
+                        <article
+                                class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar overflow-hidden position-relative">
+                            <div class="row g-0 align-items-stretch">
+                                <div class="col-12 col-lg-6 p-4 p-md-5 d-flex flex-column justify-content-center">
+                                    <p class="h4 fw-bold texto-color-principal-oscuro mb-2">
+                                        Desde 1994
+                                    </p>
+                                    <h2 class="h2 fw-bold color-texto mb-3">
+                                        Cuidando y protegiendo vidas
+                                    </h2>
+                                    <p class="texto-suave mb-4">
+                                        En Tinkuy trabajamos cada día para rescatar, acompañar y buscar un hogar
+                                        responsable a perros y gatos, mayoritariamente, que necesitan una segunda
+                                        oportunidad.
+                                    </p>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn color-principal rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
+                                           th:href="@{/animales}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: corazon(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                            <span>Ver animales en adopción</span>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-lg-6 position-relative" style="min-height: 19rem;">
+                                    <img alt="Acariciando a un perro en Tinkuy"
+                                         class="w-100 h-100 object-fit-cover d-block"
+                                         th:src="@{/images/nosotros_perro.jpg}">
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section aria-label="Nuestro propósito y cercanía" class="mb-4">
+                        <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar overflow-hidden">
+                            <div class="row g-0 align-items-stretch">
+                                <div class="col-12 col-md-6" style="min-height: 19rem;">
+                                    <img alt="Gato atigrado descansando mientras le acarician sobre la hierba"
+                                         class="w-100 h-100 object-fit-cover d-block"
+                                         th:src="@{/images/nosotros_gato.jpg}">
+                                </div>
+                                <div class="col-12 col-md-6 p-4 p-md-5 d-flex flex-column justify-content-center">
+                                    <h2 class="h4 titulo-tarjeta-user fw-bold mb-3 d-flex align-items-center gap-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: corazon(clase='icono-svg icono-mini', color='var(--color-acento)')}"></th:block>
+                                        <span>Cada vínculo importa</span>
+                                    </h2>
+                                    <p class="texto-suave mb-2">
+                                        Detrás de cada adopción hay atención veterinaria, seguimiento y un proceso
+                                        cercano para asegurar que tanto el animal como la familia encajen de verdad.
+                                    </p>
+                                    <p class="texto-suave mb-0">
+                                        Creemos en el trato paciente y respetuoso como base para construir historias
+                                        duraderas.
+                                    </p>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section aria-label="Nuestra trayectoria" class="mb-4">
+                        <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
+                            <div class="row g-4 text-center">
+
+                                <div class="col-12 col-md-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="d-none d-md-block flex-grow-1" style="height: 2px;"></div>
+                                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle color-principal shadow-sm flex-shrink-0"
+                                             style="width: 3rem; height: 3rem;">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: calendario(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        </div>
+                                        <div aria-hidden="true"
+                                             class="d-none d-md-block flex-grow-1 ms-3"
+                                             style="height: 2px; background-color: var(--color-principal); opacity: 0.55; margin-right: -0.75rem;"></div>
+                                    </div>
+                                    <h3 class="h5 fw-bold color-texto mb-1">Nuestra historia</h3>
+                                    <p class="small texto-suave mb-0">
+                                        Comienza nuestra labor dedicada a la protección animal
+                                    </p>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div aria-hidden="true"
+                                             class="d-none d-md-block flex-grow-1 me-3"
+                                             style="height: 2px; background-color: var(--color-principal); opacity: 0.55; margin-left: -0.75rem;"></div>
+                                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle color-principal shadow-sm flex-shrink-0"
+                                             style="width: 3rem; height: 3rem;">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: especie(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        </div>
+                                        <div aria-hidden="true"
+                                             class="d-none d-md-block flex-grow-1 ms-3"
+                                             style="height: 2px; background-color: var(--color-principal); opacity: 0.55; margin-right: -0.75rem;"></div>
+                                    </div>
+                                    <h3 class="h5 fw-bold color-texto mb-1">Hoy</h3>
+                                    <p class="small texto-suave mb-0">
+                                        Seguimos trabajando por su bienestar, salud y recuperación
+                                    </p>
+                                </div>
+
+                                <div class="col-12 col-md-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div aria-hidden="true"
+                                             class="d-none d-md-block flex-grow-1 me-3"
+                                             style="height: 2px; background-color: var(--color-principal); opacity: 0.55; margin-left: -0.75rem;"></div>
+                                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle color-principal shadow-sm flex-shrink-0"
+                                             style="width: 3rem; height: 3rem;">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: corazon(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        </div>
+                                        <div class="d-none d-md-block flex-grow-1" style="height: 2px;"></div>
+                                    </div>
+                                    <h3 class="h5 fw-bold color-texto mb-1">Siempre</h3>
+                                    <p class="small texto-suave mb-0">
+                                        Con el compromiso y apoyo de nuestra comunidad
+                                    </p>
+                                </div>
+
+                            </div>
+                        </article>
+                    </section>
+
+                    <section aria-label="Nuestros valores" class="mb-4">
+                        <div class="text-center mb-3">
+                            <h2 class="h4 fw-bold titulo-tarjeta-user mb-0">Nuestros valores</h2>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <article
+                                        class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 text-center"
+                                        style="background-color: var(--color-beige-oscuro);">
+                                    <div class="mb-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: especie(clase='icono-svg icono-menu', color='var(--color-principal-oscuro)')}"></th:block>
+                                    </div>
+                                    <h3 class="h6 fw-bold color-texto mb-1">Respeto</h3>
+                                    <p class="small texto-suave mb-0">Por todos los seres vivos</p>
+                                </article>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <article
+                                        class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 text-center"
+                                        style="background-color: var(--color-beige-oscuro);">
+                                    <div class="mb-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: corazon(clase='icono-svg icono-menu', color='var(--color-acento)')}"></th:block>
+                                    </div>
+                                    <h3 class="h6 fw-bold color-texto mb-1">Empatía</h3>
+                                    <p class="small texto-suave mb-0">Porque su bienestar importa</p>
+                                </article>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <article
+                                        class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 text-center"
+                                        style="background-color: var(--color-beige-oscuro);">
+                                    <div class="mb-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: compatibilidad(clase='icono-svg icono-menu', color='var(--color-principal-oscuro)')}"></th:block>
+                                    </div>
+                                    <h3 class="h6 fw-bold color-texto mb-1">Compromiso</h3>
+                                    <p class="small texto-suave mb-0">Por una causa común</p>
+                                </article>
+                            </div>
+
+                            <div class="col-12 col-sm-6 col-xl-3">
+                                <article
+                                        class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 text-center"
+                                        style="background-color: var(--color-beige-oscuro);">
+                                    <div class="mb-2">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: salud(clase='icono-svg icono-menu', color='var(--color-principal-oscuro)')}"></th:block>
+                                    </div>
+                                    <h3 class="h6 fw-bold color-texto mb-1">Adopción responsable</h3>
+                                    <p class="small texto-suave mb-0">Para un futuro mejor</p>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer class="mt-4 pt-2 text-center">
+                        <hr class="linea-degradado my-3">
+                        <p class="small texto-suave mb-0">
+                            Tinkuy · Protectora de animales
+                        </p>
+                    </footer>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+</body>
+</html>

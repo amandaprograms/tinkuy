@@ -11,7 +11,5 @@ public interface SolicitudAnimalService {
 
     List<CandidaturaAdopcion> obtenerPorAnimalId(Long animalId);
 
-    //Solicitud obtenerUltimaSolicitud(FichaAnimal ficha);
-
     Map<Long, Solicitud> obtenerUltimasSolicitudesActivas(Set<Long> animalesIds);
 }

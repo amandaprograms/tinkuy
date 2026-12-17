@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const comun = window.ValidacionComun;
+    let comun = window.ValidacionComun;
     let formulario = document.getElementById("formularioNuevoUsuario");
     let switchCrearPersona = document.getElementById("crearPersona");
     let seccionCamposPersona = document.getElementById("camposPersona");
@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let campoPrefijoPais = document.getElementById("prefijoPais");
     let campoTelefono = document.getElementById("telefono");
 
-    const optsCampo = {saltarFormText: false};
+    let optsCampo = {saltarFormText: false};
 
     function obtenerContenedorRoles() {
         let contenedor = document.getElementById("errorRolIds");
@@ -51,17 +51,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function personaActiva() {
-        return switchCrearPersona !== null && switchCrearPersona.checked;
-    }
-
-    function actualizarVisibilidadPersona() {
-        let activa = personaActiva();
-        if (seccionCamposPersona !== null) {
-            seccionCamposPersona.classList.toggle("d-none", !activa);
+        let activa = false;
+        if (switchCrearPersona !== null && switchCrearPersona.checked) {
+            activa = true;
         }
-        if (!activa) {
-            limpiarErroresPersona();
-        }
+        return activa;
     }
 
     function limpiarErroresPersona() {
@@ -72,114 +66,136 @@ document.addEventListener("DOMContentLoaded", function () {
         comun.limpiarError(campoTelefono, "errorTelefono");
     }
 
-    function validarNombreUsuario() {
-        if (campoNombreUsuario === null) return true;
-        let valor = comun.textoRecortado(campoNombreUsuario);
-        if (valor === "") {
-            comun.mostrarError(campoNombreUsuario, "errorNombreUsuario", "El nombre de usuario es obligatorio", optsCampo);
-            return false;
+    function actualizarVisibilidadPersona() {
+        if (personaActiva()) {
+            if (seccionCamposPersona !== null) {
+                seccionCamposPersona.classList.remove("d-none");
+            }
+        } else {
+            if (seccionCamposPersona !== null) {
+                seccionCamposPersona.classList.add("d-none");
+            }
+            limpiarErroresPersona();
         }
-        comun.limpiarError(campoNombreUsuario, "errorNombreUsuario");
-        return true;
+    }
+
+    function validarNombreUsuario() {
+        let valido = true;
+        if (campoNombreUsuario !== null) {
+            let valor = comun.textoRecortado(campoNombreUsuario);
+            if (valor === "") {
+                comun.mostrarError(campoNombreUsuario, "errorNombreUsuario", "El nombre de usuario es obligatorio", optsCampo);
+                valido = false;
+            } else {
+                comun.limpiarError(campoNombreUsuario, "errorNombreUsuario");
+            }
+        }
+        return valido;
     }
 
     function validarPassword() {
-        return comun.validarPasswordCampo(
+        let resultado = comun.validarPasswordCampo(
             campoPassword,
             "errorPassword",
             "La contraseña es obligatoria",
             optsCampo
         );
+        return resultado;
     }
 
     function validarRepetirPassword() {
-        return comun.validarConfirmarPasswordCampo(
+        let resultado = comun.validarConfirmarPasswordCampo(
             campoRepetirPassword,
             campoPassword,
             "errorRepetirPassword",
             "Debes repetir la contraseña",
             optsCampo
         );
+        return resultado;
     }
 
     function validarRoles() {
         let checkboxes = document.querySelectorAll("input[name='rolIds']");
         let marcado = false;
-        for (let i = 0; i < checkboxes.length; i++) {
-            if (checkboxes[i].checked) {
+        for (let checkbox of checkboxes) {
+            if (checkbox.checked) {
                 marcado = true;
             }
         }
         if (marcado) {
             limpiarErrorRoles();
-            return true;
+        } else {
+            mostrarErrorRoles("Selecciona al menos un rol");
         }
-        mostrarErrorRoles("Selecciona al menos un rol");
-        return false;
+        return marcado;
     }
 
     function validarNombrePersona() {
-        if (!personaActiva()) {
+        let valido = true;
+        if (personaActiva() === false) {
             comun.limpiarError(campoNombre, "errorNombre");
-            return true;
+        } else if (campoNombre !== null) {
+            let valor = comun.textoRecortado(campoNombre);
+            if (valor === "") {
+                comun.mostrarError(campoNombre, "errorNombre", "El nombre es obligatorio", optsCampo);
+                valido = false;
+            } else {
+                comun.limpiarError(campoNombre, "errorNombre");
+            }
         }
-        if (campoNombre === null) return true;
-        let valor = comun.textoRecortado(campoNombre);
-        if (valor === "") {
-            comun.mostrarError(campoNombre, "errorNombre", "El nombre es obligatorio", optsCampo);
-            return false;
-        }
-        comun.limpiarError(campoNombre, "errorNombre");
-        return true;
+        return valido;
     }
 
     function validarApellido1Persona() {
-        if (!personaActiva()) {
+        let valido = true;
+        if (personaActiva() === false) {
             comun.limpiarError(campoApellido1, "errorApellido1");
-            return true;
+        } else if (campoApellido1 !== null) {
+            let valor = comun.textoRecortado(campoApellido1);
+            if (valor === "") {
+                comun.mostrarError(campoApellido1, "errorApellido1", "El primer apellido es obligatorio", optsCampo);
+                valido = false;
+            } else {
+                comun.limpiarError(campoApellido1, "errorApellido1");
+            }
         }
-        if (campoApellido1 === null) return true;
-        let valor = comun.textoRecortado(campoApellido1);
-        if (valor === "") {
-            comun.mostrarError(campoApellido1, "errorApellido1", "El primer apellido es obligatorio", optsCampo);
-            return false;
-        }
-        comun.limpiarError(campoApellido1, "errorApellido1");
-        return true;
+        return valido;
     }
 
     function validarEmailPersona() {
-        if (!personaActiva()) {
+        let valido = true;
+        if (personaActiva() === false) {
             comun.limpiarError(campoEmail, "errorEmail");
-            return true;
+        } else if (campoEmail !== null) {
+            let valor = comun.textoRecortado(campoEmail);
+            if (valor === "") {
+                comun.mostrarError(campoEmail, "errorEmail", "El correo electrónico es obligatorio", optsCampo);
+                valido = false;
+            } else if (comun.esEmailValido(valor) === false) {
+                comun.mostrarError(campoEmail, "errorEmail", "Introduce un correo electrónico válido", optsCampo);
+                valido = false;
+            } else {
+                comun.limpiarError(campoEmail, "errorEmail");
+            }
         }
-        if (campoEmail === null) return true;
-        let valor = comun.textoRecortado(campoEmail);
-        if (valor === "") {
-            comun.mostrarError(campoEmail, "errorEmail", "El correo electrónico es obligatorio", optsCampo);
-            return false;
-        }
-        if (!comun.esEmailValido(valor)) {
-            comun.mostrarError(campoEmail, "errorEmail", "Introduce un correo electrónico válido", optsCampo);
-            return false;
-        }
-        comun.limpiarError(campoEmail, "errorEmail");
-        return true;
+        return valido;
     }
 
     function validarTelefonoYPrefijoPersona() {
-        if (!personaActiva()) {
+        let valido = true;
+        if (personaActiva() === false) {
             comun.limpiarError(campoPrefijoPais, "errorPrefijoPais");
             comun.limpiarError(campoTelefono, "errorTelefono");
-            return true;
+        } else {
+            valido = comun.validarParejaTelefono(
+                campoPrefijoPais,
+                "errorPrefijoPais",
+                campoTelefono,
+                "errorTelefono",
+                optsCampo
+            );
         }
-        return comun.validarParejaTelefono(
-            campoPrefijoPais,
-            "errorPrefijoPais",
-            campoTelefono,
-            "errorTelefono",
-            optsCampo
-        );
+        return valido;
     }
 
     actualizarVisibilidadPersona();
@@ -189,7 +205,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (campoNombreUsuario !== null) {
-        campoNombreUsuario.addEventListener("input", () => comun.limpiarError(campoNombreUsuario, "errorNombreUsuario"));
+        campoNombreUsuario.addEventListener("input", function () {
+            comun.limpiarError(campoNombreUsuario, "errorNombreUsuario");
+        });
         campoNombreUsuario.addEventListener("blur", validarNombreUsuario);
     }
 
@@ -209,27 +227,35 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (campoRepetirPassword !== null) {
-        campoRepetirPassword.addEventListener("input", () => comun.limpiarError(campoRepetirPassword, "errorRepetirPassword"));
+        campoRepetirPassword.addEventListener("input", function () {
+            comun.limpiarError(campoRepetirPassword, "errorRepetirPassword");
+        });
         campoRepetirPassword.addEventListener("blur", validarRepetirPassword);
     }
 
     let checkboxesRoles = document.querySelectorAll("input[name='rolIds']");
-    for (let i = 0; i < checkboxesRoles.length; i++) {
-        checkboxesRoles[i].addEventListener("change", validarRoles);
+    for (let checkboxRol of checkboxesRoles) {
+        checkboxRol.addEventListener("change", validarRoles);
     }
 
     if (campoNombre !== null) {
-        campoNombre.addEventListener("input", () => comun.limpiarError(campoNombre, "errorNombre"));
+        campoNombre.addEventListener("input", function () {
+            comun.limpiarError(campoNombre, "errorNombre");
+        });
         campoNombre.addEventListener("blur", validarNombrePersona);
     }
 
     if (campoApellido1 !== null) {
-        campoApellido1.addEventListener("input", () => comun.limpiarError(campoApellido1, "errorApellido1"));
+        campoApellido1.addEventListener("input", function () {
+            comun.limpiarError(campoApellido1, "errorApellido1");
+        });
         campoApellido1.addEventListener("blur", validarApellido1Persona);
     }
 
     if (campoEmail !== null) {
-        campoEmail.addEventListener("input", () => comun.limpiarError(campoEmail, "errorEmail"));
+        campoEmail.addEventListener("input", function () {
+            comun.limpiarError(campoEmail, "errorEmail");
+        });
         campoEmail.addEventListener("blur", validarEmailPersona);
     }
 
@@ -237,7 +263,10 @@ document.addEventListener("DOMContentLoaded", function () {
         campoPrefijoPais.addEventListener("input", function () {
             comun.limpiarError(campoPrefijoPais, "errorPrefijoPais");
             let prefVal = comun.textoRecortado(campoPrefijoPais);
-            let telVal = campoTelefono !== null ? comun.textoRecortado(campoTelefono) : "";
+            let telVal = "";
+            if (campoTelefono !== null) {
+                telVal = comun.textoRecortado(campoTelefono);
+            }
             if (telVal === "") {
                 if (prefVal !== "") {
                     comun.mostrarError(campoTelefono, "errorTelefono", "Indica el teléfono", optsCampo);
@@ -253,7 +282,10 @@ document.addEventListener("DOMContentLoaded", function () {
         campoTelefono.addEventListener("input", function () {
             comun.limpiarError(campoTelefono, "errorTelefono");
             let telVal = comun.textoRecortado(campoTelefono);
-            let prefVal = campoPrefijoPais !== null ? comun.textoRecortado(campoPrefijoPais) : "";
+            let prefVal = "";
+            if (campoPrefijoPais !== null) {
+                prefVal = comun.textoRecortado(campoPrefijoPais);
+            }
             if (prefVal === "") {
                 if (telVal !== "") {
                     comun.mostrarError(campoPrefijoPais, "errorPrefijoPais", "Introduce el prefijo", optsCampo);
@@ -277,21 +309,33 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
 
-            if (!validarNombreUsuario()) registrarInvalido(campoNombreUsuario);
-            if (!validarPassword()) registrarInvalido(campoPassword);
-            if (!validarRepetirPassword()) registrarInvalido(campoRepetirPassword);
-            if (!validarRoles()) {
+            if (validarNombreUsuario() === false) {
+                registrarInvalido(campoNombreUsuario);
+            }
+            if (validarPassword() === false) {
+                registrarInvalido(campoPassword);
+            }
+            if (validarRepetirPassword() === false) {
+                registrarInvalido(campoRepetirPassword);
+            }
+            if (validarRoles() === false) {
                 registrarInvalido(document.querySelector("input[name='rolIds']"));
             }
-            if (!validarNombrePersona()) registrarInvalido(campoNombre);
-            if (!validarApellido1Persona()) registrarInvalido(campoApellido1);
-            if (!validarEmailPersona()) registrarInvalido(campoEmail);
-            if (!validarTelefonoYPrefijoPersona()) {
+            if (validarNombrePersona() === false) {
+                registrarInvalido(campoNombre);
+            }
+            if (validarApellido1Persona() === false) {
+                registrarInvalido(campoApellido1);
+            }
+            if (validarEmailPersona() === false) {
+                registrarInvalido(campoEmail);
+            }
+            if (validarTelefonoYPrefijoPersona() === false) {
                 let pref = comun.textoRecortado(campoPrefijoPais);
                 let tel = comun.textoRecortado(campoTelefono);
-                if (pref !== "" && !comun.soloDigitos(pref)) {
+                if (pref !== "" && comun.soloDigitos(pref) === false) {
                     registrarInvalido(campoPrefijoPais);
-                } else if (tel !== "" && !comun.soloDigitos(tel)) {
+                } else if (tel !== "" && comun.soloDigitos(tel) === false) {
                     registrarInvalido(campoTelefono);
                 } else if (pref === "" && tel !== "") {
                     registrarInvalido(campoPrefijoPais);
@@ -300,7 +344,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
 
-            if (!formularioValido) {
+            if (formularioValido === false) {
                 evento.preventDefault();
                 if (primerCampoInvalido !== null) {
                     primerCampoInvalido.focus();

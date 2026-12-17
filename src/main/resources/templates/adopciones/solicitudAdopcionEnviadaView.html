@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/menu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <aside th:replace="~{fragments/menu :: menu}"></aside>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+                <div class="container-xxl px-0" style="max-width: 44rem;">
+
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera('Solicitud enviada', ~{fragments/accionesCabecera :: volver('/animales')}, false)}"></header>
+
+                    <article
+                            class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5 text-center">
+                        <div class="d-flex justify-content-center mb-3">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                                 style="width: 3.5rem; height: 3.5rem; background-color: var(--color-principal-muy-claro); color: var(--color-principal-oscuro);">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: disponibilidad(clase='icono-svg', color='currentColor')}"></th:block>
+                            </div>
+                        </div>
+
+                        <h2 class="h4 fw-bold color-texto mb-2">
+                            Tu solicitud se ha enviado correctamente
+                        </h2>
+
+                        <p class="texto-suave mb-3">
+                            Hemos recibido tu solicitud de adopción
+                            <span th:if="${animal != null && animal.nombre != null && !#strings.isEmpty(animal.nombre)}">
+                                para <strong class="color-texto" th:text="${animal.nombre}"></strong>
+                            </span>.
+                            Nos pondremos en contacto contigo en cuanto sea posible para continuar con el proceso.
+                        </p>
+
+                        <div class="alerta-correcto small text-start mb-4" role="status">
+                            Revisa tu correo electrónico habitualmente por si necesitamos ampliar algún
+                            dato o coordinar los siguientes pasos.
+                        </div>
+
+                    </article>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

@@ -14,10 +14,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -87,7 +84,7 @@ public class ImagenAnimalGestionServiceImpl implements ImagenAnimalGestionServic
                     ImagenAnimal imagenGuardada = imagenAnimalRepository.save(imagenAnimal);
                     imagenesIds.add(imagenGuardada.getId());
 
-                    siguienteOrden++;
+                    siguienteOrden = siguienteOrden + 1;
                 }
             }
         }
@@ -158,7 +155,11 @@ public class ImagenAnimalGestionServiceImpl implements ImagenAnimalGestionServic
 
     private ImagenAnimal obtenerImagenDelAnimal(Long animalId, Long imagenId) {
 
-        ImagenAnimal imagen = imagenAnimalRepository.findById(imagenId).orElseThrow(() -> new RecursoNoEncontradoException("No se ha encontrado la imagen"));
+        Optional<ImagenAnimal> imagenOpt = imagenAnimalRepository.findById(imagenId);
+        if (imagenOpt.isEmpty()) {
+            throw new RecursoNoEncontradoException("No se ha encontrado la imagen");
+        }
+        ImagenAnimal imagen = imagenOpt.get();
 
         if (imagen.getAnimal() == null || !animalId.equals(imagen.getAnimal().getId())) {
 
@@ -183,7 +184,7 @@ public class ImagenAnimalGestionServiceImpl implements ImagenAnimalGestionServic
 
         for (ImagenAnimal imagen : imagenes) {
             imagen.setOrden(orden);
-            orden += incremento;
+            orden = orden + incremento;
         }
     }
 

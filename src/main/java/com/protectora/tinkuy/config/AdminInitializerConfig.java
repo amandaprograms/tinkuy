@@ -36,12 +36,13 @@ public class AdminInitializerConfig {
     @Bean
     @Transactional
     public CommandLineRunner initAdminUser() {
-        return new CommandLineRunner() {
+        CommandLineRunner runner = new CommandLineRunner() {
             @Override
             public void run(String... args) {
                 inicializarAdministrador();
             }
         };
+        return runner;
     }
 
     private void inicializarAdministrador() {
@@ -80,6 +81,7 @@ public class AdminInitializerConfig {
         if (rolOptional.isEmpty()) {
             throw new IllegalStateException("No existe el rol ADMIN en base de datos");
         }
-        return rolOptional.get();
+        Rol rolAdmin = rolOptional.get();
+        return rolAdmin;
     }
 }

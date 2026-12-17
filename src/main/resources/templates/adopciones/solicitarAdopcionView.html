@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/menu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <aside th:replace="~{fragments/menu :: menu}"></aside>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4">
+                <div class="container-xxl px-0" style="max-width: 54rem;">
+
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera('Solicitar adopción', ~{fragments/accionesCabecera :: volver(${animal != null and animal.id != null ? '/animales/detalle/' + animal.id : '/animales'})}, false)}"></header>
+
+                    <div aria-live="polite"
+                         class="alerta-problema-mini small mb-4"
+                         role="alert"
+                         th:if="${mensajeError}"
+                         th:text="${mensajeError}"></div>
+                    <div aria-live="polite"
+                         class="alerta-correcto small mb-4"
+                         role="alert"
+                         th:if="${mensajeExito}"
+                         th:text="${mensajeExito}"></div>
+
+                    <form class="small"
+                          enctype="multipart/form-data"
+                          id="formularioSolicitudAdopcion"
+                          method="post"
+                          novalidate
+                          th:action="@{/adoptar}"
+                          th:object="${solicitudAdopcionDto}">
+
+                        <input th:field="*{animalId}" type="hidden"/>
+
+                        <div aria-live="polite"
+                             class="alerta-problema-mini mb-4"
+                             role="alert"
+                             th:if="${#fields.hasGlobalErrors()}">
+                            <p class="my-auto"
+                               th:each="err : ${#fields.globalErrors()}"
+                               th:text="${err}"></p>
+                        </div>
+
+                        <section aria-label="Resumen del animal y de la persona solicitante" class="mb-4">
+                            <article
+                                    class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar overflow-hidden">
+
+                                <div class="position-relative pt-4 px-4 pb-0 pt-md-5 px-md-5 pb-md-0 overflow-hidden"
+                                     style="height: 20rem; background-color: var(--color-principal-muy-claro); border-bottom: 0.0625rem solid var(--color-gris);">
+                                    <img alt="Fotografía del animal"
+                                         class="position-absolute top-0 start-0 w-100 h-100"
+                                         style="object-fit: cover; object-position: 50% 37%;"
+                                         th:if="${fotoAnimalUrl != null and !#strings.isEmpty(fotoAnimalUrl)}"
+                                         th:src="${fotoAnimalUrl}"/>
+                                    <div class="position-absolute top-0 start-0 w-100 h-100"
+                                         style="background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05));"
+                                         th:if="${fotoAnimalUrl != null and !#strings.isEmpty(fotoAnimalUrl)}"></div>
+
+                                    <div class="position-relative d-flex align-items-end justify-content-start h-100 pb-3"
+                                         th:style="${fotoAnimalUrl != null and !#strings.isEmpty(fotoAnimalUrl)} ? 'color: #ffffff;' : ''">
+                                        <div class="min-w-0">
+                                            <h2 class="fs-2 fw-bold mb-0 text-truncate"
+                                                th:classappend="${fotoAnimalUrl == null or #strings.isEmpty(fotoAnimalUrl)} ? ' color-texto' : ''"
+                                                th:text="${animal != null && animal.nombre != null && !#strings.isEmpty(animal.nombre) ? animal.nombre : 'Sin nombre'}">
+                                                Nombre del animal
+                                            </h2>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 p-md-5">
+                                    <div class="row g-4 g-md-5">
+                                        <div class="col-12 col-lg-6">
+                                            <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: corazon(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                                <h3 class="h6 fw-bold color-texto mb-0">Animal solicitado</h3>
+                                            </div>
+
+                                            <div class="lista-datos-user" th:if="${animal != null}">
+                                                <div class="fila-user py-2 border-bottom"
+                                                     th:if="${animal.fechaNacimiento != null}">
+                                                    <span class="dato-etiqueta-user">Edad</span>
+                                                    <span class="fw-semibold color-texto text-end"
+                                                          th:text="${anos > 0 ? (anos + (anos == 1 ? ' año' : ' años') + (meses > 0 ? ' y ' + meses + (meses == 1 ? ' mes' : ' meses') : '')) : (meses + (meses == 1 ? ' mes' : ' meses'))} + ${estimada ? ' (aprox.)' : ''}"
+                                                          th:with="mesesTotales=${T(java.time.temporal.ChronoUnit).MONTHS.between(animal.fechaNacimiento, T(java.time.LocalDate).now())},
+anos=${mesesTotales / 12},
+meses=${mesesTotales % 12},
+estimada=${animal.esFechaNacimientoEstimada != null && animal.esFechaNacimientoEstimada}"></span>
+                                                </div>
+                                                <div class="fila-user py-2 border-bottom"
+                                                     th:if="${animal.raza != null}">
+                                                    <span class="dato-etiqueta-user">Raza</span>
+                                                    <span class="fw-semibold color-texto text-end"
+                                                          th:text="${animal.raza.nombre != null ? animal.raza.nombre : animal.raza}"></span>
+                                                </div>
+                                                <div class="fila-user py-2 border-bottom"
+                                                     th:if="${animal.sexo != null}">
+                                                    <span class="dato-etiqueta-user">Sexo</span>
+                                                    <span class="fw-semibold color-texto text-end"
+                                                          th:text="${animal.sexo.etiqueta}"></span>
+                                                </div>
+                                                <div class="fila-user py-2 border-0" th:if="${animal.tamano != null}">
+                                                    <span class="dato-etiqueta-user">Tamaño</span>
+                                                    <span class="fw-semibold color-texto text-end"
+                                                          th:text="${animal.tamano.etiqueta}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-lg-6">
+                                            <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: sobre_mi(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                                <h3 class="h6 fw-bold color-texto mb-0">Persona solicitante</h3>
+                                            </div>
+
+                                            <div class="lista-datos-user">
+                                                <div class="fila-user py-2 border-bottom">
+                                                    <span class="dato-etiqueta-user">Nombre</span>
+                                                    <span class="fw-semibold color-texto text-end"
+                                                          th:text="${persona.nombre + ' ' + persona.apellido1 + (persona.apellido2 != null && !#strings.isEmpty(persona.apellido2) ? ' ' + persona.apellido2 : '')}"></span>
+                                                </div>
+                                                <div class="fila-user py-2 border-bottom"
+                                                     th:if="${persona.email != null}">
+                                                    <span class="dato-etiqueta-user">E-mail</span>
+                                                    <span class="fw-semibold color-texto text-end"
+                                                          th:text="${persona.email}"></span>
+                                                </div>
+                                                <div class="fila-user py-2 border-0"
+                                                     th:if="${persona.telefono != null}">
+                                                    <span class="dato-etiqueta-user">Teléfono</span>
+                                                    <span class="fw-semibold color-texto text-end"
+                                                          th:text="${(persona.prefijoPais != null && !#strings.isEmpty(persona.prefijoPais) ? (#strings.startsWith(persona.prefijoPais, '+') ? persona.prefijoPais : '+' + persona.prefijoPais) + ' ' : '') + persona.telefono}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </section>
+
+                        <section aria-label="1. Datos personales" class="mb-4">
+                            <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: compatibilidad(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold color-texto mb-0">1. Datos personales</h2>
+                                </div>
+
+                                <p class="texto-suave mb-3">
+                                    Completa o revisa tu identificación, fecha de nacimiento y domicilio para tramitar
+                                    la
+                                    solicitud.
+                                </p>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-xl-4">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="tipoDocumentoIdentidad">Tipo de documento de identidad *</label>
+                                        <select class="form-select filtros"
+                                                id="tipoDocumentoIdentidad"
+                                                required
+                                                th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.tipoDocumentoIdentidad')} ? 'errorTipoDoc' : null,
+aria-invalid=${#fields.hasErrors('fichaPersona.tipoDocumentoIdentidad')}"
+                                                th:classappend="${#fields.hasErrors('fichaPersona.tipoDocumentoIdentidad')} ? ' campo-error' : ''"
+                                                th:field="*{fichaPersona.tipoDocumentoIdentidad}">
+                                            <option value="">Selecciona el tipo de documento</option>
+                                            <option th:each="tipo : ${tiposDocumento}"
+                                                    th:text="${tipo.name()}"
+                                                    th:value="${tipo}"></option>
+                                        </select>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorTipoDoc"
+                                             th:errors="*{fichaPersona.tipoDocumentoIdentidad}"
+                                             th:if="${#fields.hasErrors('fichaPersona.tipoDocumentoIdentidad')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-xl-4">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="numeroDocumentoIdentidad">Número de documento *</label>
+                                        <input class="form-control filtros"
+                                               id="numeroDocumentoIdentidad"
+                                               maxlength="10"
+                                               placeholder="Ej. 12345678A"
+                                               required
+                                               th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.numeroDocumentoIdentidad')} ? 'errorNumDoc numeroDocumentoIdentidadAyuda' : 'numeroDocumentoIdentidadAyuda',
+aria-invalid=${#fields.hasErrors('fichaPersona.numeroDocumentoIdentidad')}"
+                                               th:classappend="${#fields.hasErrors('fichaPersona.numeroDocumentoIdentidad')} ? ' campo-error' : ''"
+                                               th:field="*{fichaPersona.numeroDocumentoIdentidad}"
+                                               type="text">
+                                        <small class="form-text texto-suave d-block mt-1 leyenda-campo"
+                                               id="numeroDocumentoIdentidadAyuda">
+                                            El formato utilizado no usa guión
+                                        </small>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorNumDoc"
+                                             th:errors="*{fichaPersona.numeroDocumentoIdentidad}"
+                                             th:if="${#fields.hasErrors('fichaPersona.numeroDocumentoIdentidad')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-xl-4">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="fichaPersonaFechaNacimientoVisible">Fecha de nacimiento *</label>
+                                        <div th:replace="~{fragments/camposFecha :: campoFecha('fichaPersonaFechaNacimiento','fichaPersona.fechaNacimiento','hoy',null)}"></div>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorFechaNacFicha"
+                                             th:errors="*{fichaPersona.fechaNacimiento}"
+                                             th:if="${#fields.hasErrors('fichaPersona.fechaNacimiento')}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label texto-suave fw-semibold"
+                                           for="direccionBasica">Dirección básica *</label>
+                                    <input class="form-control filtros"
+                                           id="direccionBasica"
+                                           maxlength="255"
+                                           placeholder="Calle, plaza o avenida y número"
+                                           required
+                                           th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.direccionBasica')} ? 'errorDirBasica' : null,
+aria-invalid=${#fields.hasErrors('fichaPersona.direccionBasica')}"
+                                           th:classappend="${#fields.hasErrors('fichaPersona.direccionBasica')} ? ' campo-error' : ''"
+                                           th:field="*{fichaPersona.direccionBasica}"
+                                           type="text">
+                                    <div aria-live="polite"
+                                         class="mensaje-error-campo mt-1"
+                                         id="errorDirBasica"
+                                         th:errors="*{fichaPersona.direccionBasica}"
+                                         th:if="${#fields.hasErrors('fichaPersona.direccionBasica')}"></div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-lg-8">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="detallesDireccion">Detalles de dirección</label>
+                                        <input class="form-control filtros"
+                                               id="detallesDireccion"
+                                               maxlength="255"
+                                               placeholder="Piso, puerta, escalera, urbanización..."
+                                               th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.detallesDireccion')} ? 'errorDetallesDir' : null,
+aria-invalid=${#fields.hasErrors('fichaPersona.detallesDireccion')}"
+                                               th:classappend="${#fields.hasErrors('fichaPersona.detallesDireccion')} ? ' campo-error' : ''"
+                                               th:field="*{fichaPersona.detallesDireccion}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorDetallesDir"
+                                             th:errors="*{fichaPersona.detallesDireccion}"
+                                             th:if="${#fields.hasErrors('fichaPersona.detallesDireccion')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="codigoPostal">Código postal *</label>
+                                        <input class="form-control filtros"
+                                               id="codigoPostal"
+                                               maxlength="20"
+                                               placeholder="Ej. 15001"
+                                               required
+                                               th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.codigoPostal')} ? 'errorCodPostal' : null,
+aria-invalid=${#fields.hasErrors('fichaPersona.codigoPostal')}"
+                                               th:classappend="${#fields.hasErrors('fichaPersona.codigoPostal')} ? ' campo-error' : ''"
+                                               th:field="*{fichaPersona.codigoPostal}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorCodPostal"
+                                             th:errors="*{fichaPersona.codigoPostal}"
+                                             th:if="${#fields.hasErrors('fichaPersona.codigoPostal')}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="ciudad">Ciudad *</label>
+                                        <input class="form-control filtros"
+                                               id="ciudad"
+                                               maxlength="100"
+                                               placeholder="Ej. A Coruña"
+                                               required
+                                               th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.ciudad')} ? 'errorCiudad' : null,
+aria-invalid=${#fields.hasErrors('fichaPersona.ciudad')}"
+                                               th:classappend="${#fields.hasErrors('fichaPersona.ciudad')} ? ' campo-error' : ''"
+                                               th:field="*{fichaPersona.ciudad}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorCiudad"
+                                             th:errors="*{fichaPersona.ciudad}"
+                                             th:if="${#fields.hasErrors('fichaPersona.ciudad')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="provinciaEstado">Provincia o estado *</label>
+                                        <input class="form-control filtros"
+                                               id="provinciaEstado"
+                                               maxlength="100"
+                                               placeholder="Ej. A Coruña"
+                                               required
+                                               th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.provinciaEstado')} ? 'errorProvinciaEstado' : null,
+aria-invalid=${#fields.hasErrors('fichaPersona.provinciaEstado')}"
+                                               th:classappend="${#fields.hasErrors('fichaPersona.provinciaEstado')} ? ' campo-error' : ''"
+                                               th:field="*{fichaPersona.provinciaEstado}"
+                                               type="text">
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorProvinciaEstado"
+                                             th:errors="*{fichaPersona.provinciaEstado}"
+                                             th:if="${#fields.hasErrors('fichaPersona.provinciaEstado')}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label texto-suave fw-semibold"
+                                               for="paisId">País *</label>
+                                        <select class="form-select filtros"
+                                                id="paisId"
+                                                required
+                                                th:attr="aria-describedby=${#fields.hasErrors('fichaPersona.paisId')} ? 'errorPaisId' : null,
+aria-invalid=${#fields.hasErrors('fichaPersona.paisId')}"
+                                                th:classappend="${#fields.hasErrors('fichaPersona.paisId')} ? ' campo-error' : ''"
+                                                th:field="*{fichaPersona.paisId}">
+                                            <option value="">Selecciona un país</option>
+                                            <option th:each="pais : ${paises}"
+                                                    th:text="${pais.nombre}"
+                                                    th:value="${pais.id}"></option>
+                                        </select>
+                                        <div aria-live="polite"
+                                             class="mensaje-error-campo mt-1"
+                                             id="errorPaisId"
+                                             th:errors="*{fichaPersona.paisId}"
+                                             th:if="${#fields.hasErrors('fichaPersona.paisId')}"></div>
+                                    </div>
+                                </div>
+                            </article>
+                        </section>
+
+                        <section aria-label="2. Cuestionario de adopción (PDF)" class="mb-4">
+                            <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: historia(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold color-texto mb-0">2. Cuestionario de adopción (PDF)</h2>
+                                </div>
+
+                                <p class="texto-suave mb-3">
+                                    Descarga la plantilla oficial, complétala y adjúntala en formato PDF. Si ya subiste
+                                    un
+                                    cuestionario anteriormente, podrás reutilizarlo o subir uno nuevo.
+                                </p>
+
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-3 borde-controles-form mb-3">
+                                    <div>
+                                        <div class="fw-semibold color-texto">Plantilla oficial del cuestionario</div>
+                                        <div class="texto-suave">Documento PDF listo para rellenar</div>
+                                    </div>
+                                    <a class="btn btn-sm color-principal rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2 text-decoration-none"
+                                       th:href="@{${urlDescargaCuestionario}}">
+                                        <span>Descargar plantilla PDF</span>
+                                    </a>
+                                </div>
+
+                                <div class="alerta-correcto mb-0"
+                                     role="alert"
+                                     th:if="${tieneCuestionario}">
+                                    <div class="fw-bold mb-1">Ya tienes un cuestionario registrado</div>
+                                    <div>
+                                        Si no seleccionas ningún archivo nuevo, se reutilizará tu último cuestionario
+                                        <span th:if="${cuestionarioPrevio != null && cuestionarioPrevio.fechaRegistro != null}">
+        (registrado el <span
+                                                th:text="${#temporals.format(cuestionarioPrevio.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></span>)
+                                        </span>.
+                                    </div>
+                                </div>
+
+                            </article>
+                        </section>
+
+                        <section aria-label="3. Completar y enviar solicitud">
+                            <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
+                                <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: disponibilidad(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold color-texto mb-0">3. Completar y enviar solicitud</h2>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label texto-suave fw-semibold"
+                                           for="archivoCuestionario">
+                                        Cuestionario cumplimentado (PDF)
+                                        <span th:if="${!tieneCuestionario}">*</span>
+                                        <span class="fw-normal" th:if="${tieneCuestionario}">(opcional si reutilizas el anterior)</span>
+                                    </label>
+
+                                    <div aria-label="Zona para arrastrar o seleccionar el cuestionario en PDF"
+                                         class="d-flex flex-column justify-content-center align-items-center text-center p-4 rounded-3 border zona-arrastre-cuestionario"
+                                         id="zonaArrastreCuestionario"
+                                         th:classappend="${#fields.hasErrors('archivoCuestionario')} ? ' campo-error' : ''">
+                                        <p class="fw-semibold color-texto mb-2">
+                                            Arrastra aquí el archivo o selecciónalo
+                                        </p>
+
+                                        <label class="btn btn-sm color-sencillo rounded-3 px-3 py-2"
+                                               for="archivoCuestionario">
+                                            Subir mi archivo PDF
+                                        </label>
+                                        <input accept="application/pdf,.pdf"
+                                               class="d-none"
+                                               id="archivoCuestionario"
+                                               th:attr="aria-describedby=${#fields.hasErrors('archivoCuestionario')} ? 'errorArchivoCuestionario' : 'errorCuestionarioCliente',
+aria-invalid=${#fields.hasErrors('archivoCuestionario')}"
+                                               th:field="*{archivoCuestionario}"
+                                               th:required="${!tieneCuestionario}"
+                                               type="file">
+                                    </div>
+
+                                    <div class="mt-3 d-none" id="contenedorArchivoSeleccionado">
+                                        <div class="d-flex align-items-center justify-content-between gap-3 p-3 rounded-3 borde-controles-form"
+                                             style="background-color: var(--color-principal-muy-claro);">
+                                            <div class="min-w-0">
+                                                <div class="fw-bold color-texto text-truncate"
+                                                     id="nombrePdfSeleccionado"></div>
+                                                <div class="texto-suave" id="detallePdfSeleccionado"></div>
+                                            </div>
+                                            <button aria-label="Quitar archivo PDF"
+                                                    class="boton-eliminar-foto position-static border-0 d-flex align-items-center justify-content-center flex-shrink-0"
+                                                    id="btnQuitarPdf"
+                                                    title="Quitar archivo PDF"
+                                                    type="button">
+                                                <th:block
+                                                        th:replace="~{fragments/iconos :: cerrar(clase='icono-cerrar-foto', color='currentColor')}"></th:block>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div aria-live="polite"
+                                         class="alerta-problema-mini mt-3 mb-0 d-none"
+                                         id="errorCuestionarioCliente"
+                                         role="alert"></div>
+
+                                    <div aria-live="polite"
+                                         class="mensaje-error-campo mt-1"
+                                         id="errorArchivoCuestionario"
+                                         th:errors="*{archivoCuestionario}"
+                                         th:if="${#fields.hasErrors('archivoCuestionario')}"></div>
+                                </div>
+
+                                <div class="my-4">
+                                    <label class="form-label texto-suave fw-semibold"
+                                           for="comentariosSolicitud">
+                                        Comentarios adicionales
+                                    </label>
+                                    <textarea class="form-control filtros"
+                                              id="comentariosSolicitud"
+                                              maxlength="2000"
+                                              placeholder="Cuéntanos sobre tu hogar, experiencia con animales o disponibilidad..."
+                                              rows="4"
+                                              th:attr="aria-describedby=${#fields.hasErrors('comentariosSolicitud')} ? 'errorComentariosSolicitud' : null,
+aria-invalid=${#fields.hasErrors('comentariosSolicitud')}"
+                                              th:classappend="${#fields.hasErrors('comentariosSolicitud')} ? ' campo-error' : ''"
+                                              th:field="*{comentariosSolicitud}"></textarea>
+                                    <div aria-live="polite"
+                                         class="mensaje-error-campo mt-1"
+                                         id="errorComentariosSolicitud"
+                                         th:errors="*{comentariosSolicitud}"
+                                         th:if="${#fields.hasErrors('comentariosSolicitud')}"></div>
+                                </div>
+
+                                <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 pt-2">
+                                    <a class="btn color-claro rounded-3 py-2 px-4 text-decoration-none text-center"
+                                       th:href="@{${animal != null and animal.id != null ? '/animales/detalle/' + animal.id : '/animales'}}">
+                                        Cancelar
+                                    </a>
+                                    <button class="btn color-principal rounded-3 py-2 px-4 fw-bold"
+                                            type="submit">
+                                        Enviar solicitud
+                                    </button>
+                                </div>
+
+                            </article>
+                        </section>
+
+                    </form>
+
+                </div>
+            </main>
+        </div>
+
+    </div>
+</div>
+<script th:src="@{/js/calendario-fecha.js}"></script>
+<script th:src="@{/js/validacion-solicitud-adopcion.js}"></script>
+<script th:src="@{/js/solicitud-usuario-campo-arrastre.js}"></script>
+
+</body>
+</html>

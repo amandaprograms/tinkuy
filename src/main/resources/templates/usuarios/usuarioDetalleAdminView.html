@@ -3,15 +3,15 @@
 <head th:replace="~{fragments/head :: cabecera}"></head>
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
         </div>
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
 
-                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha de usuario', ~{fragments/accionesCabecera :: detalleAdmin(${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : '/usuario/'}, '/usuario/' + ${usuario.id} + '/editar', 'Editar usuario')}, true)}"></header>
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha de usuario', ~{fragments/accionesCabecera :: detalleAdmin('/usuario/', '/usuario/' + ${usuario.id} + '/editar', 'Editar')}, true)}"></header>
 
                 <div aria-live="polite"
                      class="alerta-problema mb-3"
@@ -44,9 +44,9 @@
                     </div>
 
                     <a class="btn btn color-acento-oscuro d-inline-flex align-items-center gap-1 text-nowrap"
-                       th:href="@{/admin/personas/{id}(id=${personaCreadaId}, seccion='datos-legales')}">
+                       th:href="@{/persona/{id}/editar(id=${personaCreadaId})}">
                         <th:block
-                                th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-mini', color='var(color-acento)')}"></th:block>
+                                th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-mini', color='var(--color-acento)')}"></th:block>
                         <span>Completar datos legales</span>
                     </a>
                 </div>
@@ -225,7 +225,7 @@
                                     th:disabled="${usuario.dadoDeBaja}"
                                     type="submit">
                                 <th:block
-                                        th:replace="~{fragments/iconos :: cambiar_password(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                        th:replace="~{fragments/iconos :: cambiar_password(clase='icono-svg', color='currentColor')}"></th:block>
                                 <span>Cambiar contraseña</span>
                             </button>
                         </form>
@@ -247,7 +247,7 @@
                                     th:disabled="${usuario.dadoDeBaja}"
                                     type="button">
                                 <th:block
-                                        th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                        th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg', color='currentColor')}"></th:block>
                                 <span>Dar de baja</span>
                             </button>
                         </form>
@@ -283,7 +283,7 @@
                                 <button class="btn color-acento d-inline-flex align-items-center gap-2"
                                         id="confirmarBajaUsuario" type="button">
                                     <th:block
-                                            th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg icono-boton-texto', color='currentColor')}"></th:block>
+                                            th:replace="~{fragments/iconos :: dar_de_baja(clase='icono-svg', color='currentColor')}"></th:block>
                                     <span>Confirmar baja</span>
                                 </button>
                             </div>
@@ -297,6 +297,5 @@
 </div>
 
 <script th:src="@{/js/usuarios-formulario-admin.js}"></script>
-<script th:src="@{/js/volver-atras.js}"></script>
 </body>
 </html>

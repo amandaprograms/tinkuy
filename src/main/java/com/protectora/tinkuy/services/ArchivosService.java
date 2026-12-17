@@ -23,7 +23,7 @@ public interface ArchivosService {
 
     List<String> obtenerImagenesAntiguas(Instant fechaLimite);
 
-    Path guardarPdfContrato(MultipartFile archivo);
+    Path guardarPdfDocumentoVinculante(MultipartFile archivo);
 
     String obtenerUrlRelativa(Path rutaArchivo);
 

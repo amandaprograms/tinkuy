@@ -38,7 +38,7 @@ public class ResolucionSolicitudServiceImpl implements ResolucionSolicitudServic
         }
         Solicitud solicitud = solicitudOptional.get();
 
-        validarPdfObligatorio(dto.getArchivoContrato(), "archivoContrato", "Debes subir el contrato firmado para aceptar la solicitud");
+        validarPdfObligatorio(dto.getArchivoDocumentoVinculante(), "archivoDocumentoVinculante", "Debes subir el contrato firmado para aceptar la solicitud");
 
         Persona persona = solicitud.getPersona();
         Optional<FichaPersona> fichaPersonaOptional = fichaPersonaRepository.findById(persona.getId());
@@ -55,11 +55,11 @@ public class ResolucionSolicitudServiceImpl implements ResolucionSolicitudServic
         CandidaturaAdopcion candidaturaPrincipal = candidaturas.get(0);
         Animal animal = candidaturaPrincipal.getAnimal();
 
-        Path contratoGuardado = null;
+        Path documentoVinculanteGuardado = null;
         try {
-            contratoGuardado = archivosService.guardarPdfContrato(dto.getArchivoContrato());
-            String urlArchivo = archivosService.obtenerUrlRelativa(contratoGuardado);
-            String hashSha256 = archivosService.calcularSha256(contratoGuardado);
+            documentoVinculanteGuardado = archivosService.guardarPdfDocumentoVinculante(dto.getArchivoDocumentoVinculante());
+            String urlArchivo = archivosService.obtenerUrlRelativa(documentoVinculanteGuardado);
+            String hashSha256 = archivosService.calcularSha256(documentoVinculanteGuardado);
             LocalDateTime ahora = LocalDateTime.now();
 
             solicitud.setEstadoSolicitud(EstadoSolicitudEnum.APROBADA);
@@ -98,8 +98,8 @@ public class ResolucionSolicitudServiceImpl implements ResolucionSolicitudServic
                 fichaAnimalRepository.save(fichaAnimal);
             }
         } catch (RuntimeException ex) {
-            if (contratoGuardado != null) {
-                archivosService.eliminarSilenciosamente(contratoGuardado);
+            if (documentoVinculanteGuardado != null) {
+                archivosService.eliminarSilenciosamente(documentoVinculanteGuardado);
             }
             throw ex;
         }

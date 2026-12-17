@@ -2,7 +2,8 @@
 
 :root {
 
-    --fuente-principal: 'Khula', sans-serif;
+    /*--fuente-principal: 'Khula', sans-serif;*/
+    --fuente-principal: 'Hind';
 
     --color-principal: #47B1B3;
     --color-principal-claro: #A4D9DA;
@@ -72,8 +73,11 @@ body {
     color: var(--color-texto);
 }
 
-a {
-    color: var(--color-texto);
+
+a:hover,
+a:focus,
+a:focus-visible {
+    color: var(--color-principal-oscuro);
 }
 
 body.galeria-abierta {
@@ -83,12 +87,40 @@ body.galeria-abierta {
 .ocultar-estadisticas-init #seccionEstadisticas,
 #panelFiltros.filtros-ocultos-init,
 .ocultar-filtros-init #panelFiltros {
+    display: none;
+}
+
+.ocultar-estadisticas-init #iconoEstadisticasOcultar {
     display: none !important;
+}
+
+.ocultar-estadisticas-init #iconoEstadisticasMostrar {
+    display: inline-block !important;
 }
 
 html.ocultar-tabla-filtros-init .cargando-tabla,
 html.ocultar-tabla-filtros-init .datatable-wrapper {
     visibility: hidden;
+}
+
+#seccionFiltros [data-calendario] + small,
+#seccionFiltros small[id$="Ayuda"],
+#seccionFiltros small.leyenda-campo {
+    display: none !important;
+}
+
+#btnPersistirFiltros {
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, opacity 150ms ease;
+}
+
+#btnPersistirFiltros.guardando-filtros {
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+body.navegando-filtros {
+    opacity: 0.92;
+    transition: opacity 140ms ease;
 }
 
 .no-redimensiona {
@@ -175,6 +207,11 @@ div.menu-admin {
     color: var(--color-gris-oscuro);
 }
 
+a.texto-suave:hover {
+    color: var(--color-texto);
+    text-decoration: underline !important;
+}
+
 .texto-intermedio {
     color: var(--color-gris-intermedio);
 }
@@ -200,6 +237,10 @@ div.menu-admin {
 
 .fondo-principal {
     background-color: var(--color-principal);
+}
+
+.fondo-principal-muy-claro {
+    background-color: var(--color-principal-muy-claro);
 }
 
 .fondo-gris {
@@ -280,14 +321,59 @@ div.menu-admin {
     color: var(--color-gris-claro);
 }
 
+a:focus,
+a:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+
+.texto-acento,
+.texto-acento:hover,
+.texto-acento:focus,
+.texto-acento:focus-visible,
+.texto-acento:active,
+.texto-acento:visited {
+    color: var(--color-acento);
+}
+
+.color-claro,
+.color-claro:hover,
+.color-claro:focus,
+.color-claro:focus-visible,
+.color-claro:active,
+.color-claro:visited {
+    color: var(--color-texto);
+
+}
+
+.color-principal:hover,
+.color-principal:focus,
+.color-principal:focus-visible,
+.color-principal:active,
+.color-principal:visited {
+    color: var(--color-claro);
+    background-color: var(--color-principal);
+}
+
 .color-claro {
     background-color: var(--color-beige-oscuro) !important;
-    color: var(--color-texto);
 }
 
 .color-claro:hover {
     background-color: var(--color-claro) !important;
     border: 0.0625rem solid var(--color-gris);
+}
+
+.color-muy-claro {
+    background-color: var(--color-claro) !important;
+    color: var(--color-texto);
+    border: 1px solid var(--color-principal-oscuro);
+}
+
+.color-muy-claro:hover {
+    background-color: var(--color-principal) !important;
+    color: var(--color-claro);
+    border: 1px solid var(--color-beige-muy-oscuro);
 }
 
 .color-principal-suave {
@@ -299,6 +385,22 @@ div.menu-admin {
     background-color: var(--color-principal);
     color: var(--color-claro);
     border: 1px solid var(--color-principal);
+}
+
+.color-principal-claro {
+    border: 1px solid var(--color-principal);
+    background-color: var(--color-principal-claro) !important;
+}
+
+.zona-arrastre-cuestionario {
+    background-color: var(--color-gris-claro);
+    border: 0.0625rem dashed var(--color-principal) !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.zona-arrastre-cuestionario.arrastrando {
+    background-color: var(--color-principal-claro) !important;
+    border: 1px solid var(--color-principal) !important;
 }
 
 /*#seccionFiltros .filtros.filtro-activo {*/
@@ -494,6 +596,85 @@ div.menu-admin {
 }
 
 .estado-no-user {
+    color: var(--color-acento);
+}
+
+/* Estados de solicitud en detalle */
+
+.estado-solicitud-detalle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+}
+
+.estado-solicitud-pendiente {
+    background-color: color-mix(in srgb, var(--color-amarillo) 14%, transparent);
+    color: var(--color-amarillo);
+}
+
+.estado-solicitud-espera {
+    background-color: color-mix(in srgb, var(--color-azul) 14%, transparent);
+    color: var(--color-azul);
+}
+
+.estado-solicitud-tramite {
+    background-color: color-mix(in srgb, var(--color-naranja) 14%, transparent);
+    color: var(--color-naranja);
+}
+
+.estado-solicitud-aprobada {
+    background-color: color-mix(in srgb, var(--color-verde) 14%, transparent);
+    color: var(--color-verde);
+}
+
+.estado-solicitud-rechazada {
+    background-color: color-mix(in srgb, var(--color-rosa) 14%, transparent);
+    color: var(--color-rosa);
+}
+
+.estado-solicitud-cancelada {
+    background-color: color-mix(in srgb, var(--color-gris-oscuro) 14%, transparent);
+    color: var(--color-gris-oscuro);
+}
+
+/* Bloques de comentarios y motivos en detalle de solicitud */
+
+.comentario-solicitud {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.comentario-solicitud:last-child {
+    margin-bottom: 0;
+}
+
+.comentario-solicitud-solicitante {
+    background-color: color-mix(in srgb, var(--color-principal) 8%, transparent);
+    border-left: 0.1875rem solid var(--color-principal);
+}
+
+.comentario-solicitud-solicitante .comentario-solicitud-titulo {
+    color: var(--color-principal-oscuro);
+}
+
+.comentario-solicitud-interno {
+    background-color: color-mix(in srgb, var(--color-beige-muy-oscuro) 14%, transparent);
+    border-left: 0.1875rem solid var(--color-beige-muy-oscuro);
+}
+
+.comentario-solicitud-interno .comentario-solicitud-titulo {
+    color: var(--color-texto);
+}
+
+.comentario-solicitud-motivo {
+    background-color: color-mix(in srgb, var(--color-acento) 10%, transparent);
+    border-left: 0.1875rem solid var(--color-acento);
+}
+
+.comentario-solicitud-motivo .comentario-solicitud-titulo {
     color: var(--color-acento);
 }
 
@@ -1172,26 +1353,38 @@ div.menu-admin {
     height: 1rem;
 }
 
-.icono-boton {
-    width: 1.1rem;
-    height: 1.1rem;
-    flex-shrink: 0;
-}
+/*.icono-boton {*/
+/*    width: 1.15rem;*/
+/*    height: 1.15rem;*/
+/*    flex-shrink: 0;*/
+/*    position: relative;*/
+/*    top: 0.125rem;*/
+/*}*/
 
-.icono-boton-texto {
+/*.icono-boton-mini {*/
+/*    width: 0.95rem;*/
+/*    height: 0.95rem;*/
+/*    flex-shrink: 0;*/
+/*    position: relative;*/
+/*    top: 0.125rem;*/
+/*}*/
+
+.icono-boton {
     width: 1.15rem;
     height: 1.15rem;
     flex-shrink: 0;
-    position: relative;
-    top: 0.125rem;
 }
 
-.icono-boton-texto-mini {
+.icono-boton-mini {
     width: 0.95rem;
     height: 0.95rem;
     flex-shrink: 0;
-    position: relative;
-    top: 0.125rem;
+}
+
+.icono-medio {
+    width: 1.8rem;
+    height: 1.8rem;
+    flex-shrink: 0;
 }
 
 .icono-error {
@@ -1240,6 +1433,13 @@ div.filtros {
 
 .filtros {
     font-size: 0.9rem;
+}
+
+#btnToggleFiltros,
+#btnPersistirFiltros {
+    min-height: 2.6rem;
+    display: inline-flex;
+    align-items: center;
 }
 
 #disponibleAdopcion:checked,
@@ -1355,8 +1555,7 @@ a:focus {
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.alerta-problema {
-    font-size: 0.8rem;
+.alerta-problema, .alerta-problema-mini {
     border-radius: 0.5rem;
     padding: 0.8rem;
     background-color: var(--color-acento-muy-claro);
@@ -1364,8 +1563,16 @@ a:focus {
     border: 0.0625rem solid var(--color-acento-claro);
 }
 
+.alerta-problema {
+    font-size: 1rem;
+}
+
+.alerta-problema-mini {
+    font-size: 0.9rem;
+}
+
 .alerta-correcto {
-    font-size: 0.8rem;
+    font-size: 1rem;
     border-radius: 0.5rem;
     padding: 0.8rem;
     background-color: var(--color-principal-muy-claro);
@@ -1726,12 +1933,6 @@ a:focus {
     width: 10rem;
 }
 
-#tablaAnimalesAdmin th:nth-child(10),
-#tablaAnimalesAdmin td:nth-child(10) {
-    width: 10rem;
-}
-
-
 #tablaUsuariosAdmin {
     width: 67rem;
     min-width: 67rem;
@@ -1792,8 +1993,8 @@ a:focus {
 
 
 #tablaPersonasAdmin {
-    width: 67rem;
-    min-width: 67rem;
+    width: 62rem;
+    min-width: 62rem;
     table-layout: fixed;
 }
 
@@ -1853,6 +2054,57 @@ a:focus {
     width: 6rem;
 }
 
+#tablaSolicitudesAdmin {
+    width: 53rem;
+    min-width: 53rem;
+    table-layout: fixed;
+}
+
+#tablaSolicitudesAdmin thead th {
+    padding: 1.2rem 0.6rem !important;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
+#tablaSolicitudesAdmin th:nth-child(1),
+#tablaSolicitudesAdmin td:nth-child(1) {
+    width: 4rem;
+}
+
+#tablaSolicitudesAdmin th:nth-child(2),
+#tablaSolicitudesAdmin td:nth-child(2) {
+    width: 7rem;
+}
+
+#tablaSolicitudesAdmin th:nth-child(3),
+#tablaSolicitudesAdmin td:nth-child(3) {
+    width: 7rem;
+}
+
+#tablaSolicitudesAdmin th:nth-child(4),
+#tablaSolicitudesAdmin td:nth-child(4) {
+    width: 10rem;
+}
+
+#tablaSolicitudesAdmin th:nth-child(5),
+#tablaSolicitudesAdmin td:nth-child(5) {
+    width: 10rem;
+}
+
+#tablaSolicitudesAdmin th:nth-child(6),
+#tablaSolicitudesAdmin td:nth-child(6) {
+    width: 10rem;
+}
+
+#tablaSolicitudesAdmin th:nth-child(7),
+#tablaSolicitudesAdmin td:nth-child(7) {
+    width: 8rem;
+}
+
+#tablaSolicitudesAdmin th:nth-child(8),
+#tablaSolicitudesAdmin td:nth-child(8) {
+    width: 6rem;
+}
 
 .col-situacion {
     min-width: 10.625rem;

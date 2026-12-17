@@ -3,15 +3,29 @@
 <head th:replace="~{fragments/head :: cabecera}"></head>
 <body>
 <div class="container-fluid min-vh-100 d-flex flex-column">
-    <div th:replace="~{fragments/adminMenu :: movil}"></div>
+    <div th:replace="~{fragments/menu :: movil}"></div>
     <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
         <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
-            <nav th:replace="~{fragments/adminMenu :: menu}"></nav>
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
         </div>
         <div class="col overflow-x-hidden">
             <main class="py-4 px-3 px-md-4">
 
-                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha del animal', ~{fragments/accionesCabecera :: detalleAdmin(${returnUrl != null and !#strings.isEmpty(returnUrl) ? returnUrl : '/animal/'}, '/animal/' + ${ficha.id} + '/editar', 'Editar animal')}, true)}"></header>
+                <header th:replace="~{fragments/cabeceraPagina :: cabecera('Ficha del animal', ~{fragments/accionesCabecera :: detalleAdmin('/animal/', '/animal/' + ${ficha.id} + '/editar', 'Editar')}, true)}"></header>
+
+                <div class="alert alert-danger alert-dismissible fade show mb-4"
+                     role="alert"
+                     th:if="${mensajeError != null}">
+                    <span th:text="${mensajeError}"></span>
+                    <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+                </div>
+
+                <div class="alert alert-success alert-dismissible fade show mb-4"
+                     role="alert"
+                     th:if="${mensajeExito != null}">
+                    <span th:text="${mensajeExito}"></span>
+                    <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+                </div>
 
                 <section aria-label="Ficha completa del animal"
                          class="row g-4 mb-4 align-items-stretch" role="region">
@@ -31,14 +45,14 @@
                                       th:if="${ficha.fallecido}">
                                     <span class="badge badge-rosa"
                                           th:text="${ficha.fechaFallecimiento != null ? 'Fallecido el ' + #temporals.format(ficha.fechaFallecimiento, 'dd/MM/yyyy') : 'Fallecido'}">
-                                        Fallecido
-                                    </span>
+Fallecido
+        </span>
                                     <span class="badge"
                                           th:classappend="${ficha.fechaFallecimientoEstimada == null ? 'badge-suave' : (ficha.fechaFallecimientoEstimada ? 'badge-resaltado' : 'badge-neutro')}"
                                           th:if="${ficha.fechaFallecimiento != null}"
                                           th:text="${ficha.fechaFallecimientoEstimada == null ? 'No consta' : (ficha.fechaFallecimientoEstimada ? 'Estimación' : 'Exacta')}">
-                                        Estimada
-                                    </span>
+Estimada
+        </span>
                                 </span>
 
                                 <span class="texto-suave fs-6 fw-normal"
@@ -94,24 +108,24 @@
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: especie(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                        Especie
-                                    </span>
+Especie
+        </span>
                                     <span class="col-6 fw-semibold color-texto text-start" th:text="${ficha.especie}">Perro</span>
                                 </li>
                                 <li class="row align-items-center g-0 py-1" th:if="${ficha.raza != null}">
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: raza(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                        Raza
-                                    </span>
+Raza
+        </span>
                                     <span class="col-6 fw-semibold color-texto text-start" th:text="${ficha.raza}">Mestizo</span>
                                 </li>
                                 <li class="row align-items-center g-0 py-1" th:if="${ficha.sexo != null}">
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: indeterminado(clase='icono-svg icono-tabla', color='currentColor')}"></th:block>
-                                        Sexo
-                                    </span>
+Sexo
+        </span>
                                     <span class="col-6 fw-semibold color-texto text-start"
                                           th:text="${ficha.sexo.etiqueta}">Hembra</span>
                                 </li>
@@ -119,8 +133,8 @@
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: tamano(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                        Tamaño
-                                    </span>
+Tamaño
+        </span>
                                     <span class="col-6 fw-semibold color-texto text-start"
                                           th:text="${ficha.tamano.etiqueta}">Mediano</span>
                                 </li>
@@ -128,8 +142,8 @@
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: calendario(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                        Fecha de nacimiento
-                                    </span>
+Fecha de nacimiento
+        </span>
                                     <span class="col-6 d-inline-flex align-items-center gap-2 flex-wrap text-start">
                                         <span class="fw-semibold"
                                               th:text="${ficha.fechaNacimiento != null ? #temporals.format(ficha.fechaNacimiento, 'dd/MM/yyyy') : '-'}">-</span>
@@ -143,8 +157,8 @@
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: microchip(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                        Microchip
-                                    </span>
+Microchip
+        </span>
                                     <span class="col-6 fw-semibold color-texto text-start"
                                           th:text="${ficha.numeroMicrochip != null ? ficha.numeroMicrochip : '-'}">-</span>
                                 </li>
@@ -152,8 +166,8 @@
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: calendario(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                        Fecha de alta
-                                    </span>
+Fecha de alta
+        </span>
                                     <span class="col-6 fw-semibold color-texto text-start"
                                           th:text="${ficha.fechaAlta != null ? #temporals.format(ficha.fechaAlta, 'dd/MM/yyyy') : '-'}">-</span>
                                 </li>
@@ -162,8 +176,8 @@
                                     <span class="col-6 texto-suave d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: escudo_alerta(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                        PPP
-                                    </span>
+PPP
+        </span>
                                     <span class="col-6 text-start">
                                         <span class="badge"
                                               th:classappend="${ficha.ppp == null ? 'badge-suave' : (ficha.ppp ? 'badge-naranja' : 'badge-suave')}"
@@ -178,45 +192,47 @@
                         <div class="row g-4 flex-grow-1 align-items-stretch">
 
                             <div class="col-12 col-xl-6 col-xxl-12 d-flex">
-                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm w-100 h-100 d-flex flex-column justify-content-start">
-                                    <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
-                                        <th:block
-                                                th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-tabla mb-1', color='currentColor')}"></th:block>
-                                        <h2 class="h6 fw-bold">Situación actual</h2>
+                                <div class="p-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm w-100 h-100 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-tabla mb-1', color='currentColor')}"></th:block>
+                                            <h2 class="h6 fw-bold">Situación actual</h2>
+                                        </div>
+                                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
+                                            <li class="row align-items-center g-0 py-1">
+                                                <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: etiqueta(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+Situación
+        </span>
+                                                <span class="col-6 text-start">
+                                                    <th:block
+                                                            th:replace="~{fragments/badgesEstilo :: situacion(valor=${situacionActual}, fallecido=${ficha.fallecido})}"></th:block>
+                                                    <span class="texto-suave"
+                                                          th:if="${!ficha.fallecido and (situacionActual == null or #strings.isEmpty(situacionActual))}">-</span>
+                                                </span>
+                                            </li>
+                                            <li class="row align-items-center g-0 py-1">
+                                                <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+Localización
+        </span>
+                                                <span class="col-6 fw-semibold color-texto text-start"
+                                                      th:text="${ficha.fallecido ? '-' : (ficha.localizacionActual != null ? ficha.localizacionActual : 'Sin ubicación registrada')}">Sin ubicación registrada</span>
+                                            </li>
+                                            <li class="row align-items-center g-0 py-1">
+                                                <span class="col-6 texto-suave d-flex align-items-center gap-2">
+                                                    <th:block
+                                                            th:replace="~{fragments/iconos :: responsable(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+Responsable legal
+                                                </span>
+                                                <span class="col-6 fw-semibold color-texto text-start"
+                                                      th:text="${ficha.fallecido ? '-' : (ficha.responsableLegal != null ? ficha.responsableLegal : 'Sin asignar')}">Sin asignar</span>
+                                            </li>
+                                        </ul>
                                     </div>
-                                    <ul class="list-unstyled d-flex flex-column gap-2 mb-0 small ps-2">
-                                        <li class="row align-items-center g-0 py-1">
-                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
-                                                <th:block
-                                                        th:replace="~{fragments/iconos :: etiqueta(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Situación
-                                            </span>
-                                            <span class="col-6 text-start">
-                                                <th:block
-                                                        th:replace="~{fragments/badgesEstilo :: situacion(valor=${situacionActual}, fallecido=${ficha.fallecido})}"></th:block>
-                                                <span class="texto-suave"
-                                                      th:if="${!ficha.fallecido and (situacionActual == null or #strings.isEmpty(situacionActual))}">-</span>
-                                            </span>
-                                        </li>
-                                        <li class="row align-items-center g-0 py-1">
-                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
-                                                <th:block
-                                                        th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Localización
-                                            </span>
-                                            <span class="col-6 fw-semibold color-texto text-start"
-                                                  th:text="${ficha.fallecido ? '-' : (ficha.localizacionActual != null ? ficha.localizacionActual : 'Sin ubicación registrada')}">Sin ubicación registrada</span>
-                                        </li>
-                                        <li class="row align-items-center g-0 py-1">
-                                            <span class="col-6 texto-suave d-flex align-items-center gap-2">
-                                                <th:block
-                                                        th:replace="~{fragments/iconos :: responsable(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Responsable legal
-                                            </span>
-                                            <span class="col-6 fw-semibold color-texto text-start"
-                                                  th:text="${ficha.fallecido ? '-' : (ficha.responsableLegal != null ? ficha.responsableLegal : 'Sin asignar')}">Sin asignar</span>
-                                        </li>
-                                    </ul>
                                 </div>
                             </div>
 
@@ -288,13 +304,13 @@
                                                     <span class="texto-suave d-inline-flex align-items-center gap-2">
                                                         <th:block
                                                                 th:replace="~{fragments/iconos :: tirita(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                        Esterilizado
-                                                    </span>
+Esterilizado
+        </span>
                                                     <div class="mt-1 ps-4"
                                                          th:if="${ficha.situacionActual == 'Adoptado' and ficha.esterilizado == false}">
                                                         <span class="badge badge-resaltado"
                                                               th:text="'Fecha límite: ' + (${ficha.fechaLimiteEsterilizacion != null ? #temporals.format(ficha.fechaLimiteEsterilizacion, 'dd/MM/yyyy') : 'No indicada'})">
-                                                            Fecha límite de esterilización: No indicada
+Fecha límite de esterilización: No indicada
                                                         </span>
                                                     </div>
                                                 </div>
@@ -316,7 +332,7 @@
                                             <span class="texto-suave d-inline-flex align-items-center gap-2">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: pastilla(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Desparasitación interna
+Desparasitación interna
                                             </span>
                                             <span class="d-inline-flex align-items-center">
                                                 <span th:if="${ficha.desparasitadoInterno == true}">
@@ -334,7 +350,7 @@
                                             <span class="texto-suave d-inline-flex align-items-center gap-2">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: gota(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Desparasitación externa
+Desparasitación externa
                                             </span>
                                             <span class="d-inline-flex align-items-center">
                                                 <span th:if="${ficha.desparasitadoExterno == true}">
@@ -352,8 +368,8 @@
                                             <span class="texto-suave d-flex align-items-center gap-2">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: vacuna(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Vacunas al día
-                                            </span>
+Vacunas al día
+        </span>
                                             <span class="d-inline-flex align-items-center">
                                                 <span th:if="${ficha.vacunasAlDia == true}">
                                                     <th:block
@@ -383,8 +399,8 @@
                                             <span class="texto-suave d-flex align-items-center gap-2">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: perro(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Perros
-                                            </span>
+Perros
+        </span>
                                             <span class="badge"
                                                   th:classappend="${ficha.compatibilidadPerros == null ? 'badge-suave' : (ficha.compatibilidadPerros ? 'badge-verde' : 'badge-rosa')}"
                                                   th:text="${ficha.compatibilidadPerros == null ? 'Desconocida' : (ficha.compatibilidadPerros ? 'Compatible' : 'No compatible')}"></span>
@@ -394,8 +410,8 @@
                                             <span class="texto-suave d-flex align-items-center gap-2">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: gato(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Gatos
-                                            </span>
+Gatos
+        </span>
                                             <span class="badge"
                                                   th:classappend="${ficha.compatibilidadGatos == null ? 'badge-suave' : (ficha.compatibilidadGatos ? 'badge-verde' : 'badge-rosa')}"
                                                   th:text="${ficha.compatibilidadGatos == null ? 'Desconocida' : (ficha.compatibilidadGatos ? 'Compatible' : 'No compatible')}"></span>
@@ -405,8 +421,8 @@
                                             <span class="texto-suave d-flex align-items-center gap-2">
                                                 <th:block
                                                         th:replace="~{fragments/iconos :: nino(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
-                                                Niños
-                                            </span>
+Niños
+        </span>
                                             <span class="badge"
                                                   th:classappend="${ficha.compatibilidadNinos == null ? 'badge-suave' : (ficha.compatibilidadNinos ? 'badge-verde' : 'badge-rosa')}"
                                                   th:text="${ficha.compatibilidadNinos == null ? 'Desconocida' : (ficha.compatibilidadNinos ? 'Compatible' : 'No compatible')}"></span>
@@ -433,11 +449,17 @@
                                  th:if="${ficha.historialEstancias != null and !ficha.historialEstancias.isEmpty()}">
                                 <div class="position-relative mb-4"
                                      th:each="estancia : ${ficha.historialEstancias}"
+                                     th:if="${estancia != null}"
                                      th:with="esProtectora=${estancia.tipoEstancia != null and estancia.tipoEstancia.name() == 'PROTECTORA'},
-                          nombrePersona=${estancia.nombreResponsable != null and !#strings.isEmpty(#strings.trim(estancia.nombreResponsable)) ? estancia.nombreResponsable : 'En hogar'},
-                          tituloEstancia=${esProtectora ? 'En protectora' : nombrePersona}">
-                <span class="position-absolute start-0 translate-middle-x rounded-circle punto-historial"
-                      th:classappend="${estancia.tipoEstancia != null ? (estancia.tipoEstancia.name() == 'PROTECTORA' ? 'punto-estancia-protectora' : (estancia.tipoEstancia.name() == 'ACOGIDA' ? 'punto-estancia-acogida' : (estancia.tipoEstancia.name() == 'ADOPCION' ? 'punto-estancia-adopcion' : 'punto-estancia-otro'))) : 'fondo-gris'}"></span>
+esAdopcion=${estancia.tipoEstancia != null and estancia.tipoEstancia.name() == 'ADOPCION'},
+esAcogida=${estancia.tipoEstancia != null and estancia.tipoEstancia.name() == 'ACOGIDA'},
+tienePersona=${estancia.personaId != null and estancia.nombreResponsable != null and !#strings.isEmpty(#strings.trim(estancia.nombreResponsable))},
+etiquetaTipo=${estancia.tipoEstancia != null ? estancia.tipoEstancia.etiqueta : ''},
+textoConPersona=${esAdopcion ? (etiquetaTipo + ' de ' + #strings.trim(estancia.nombreResponsable)) : (esAcogida ? (etiquetaTipo + ' con ' + #strings.trim(estancia.nombreResponsable)) : #strings.trim(estancia.nombreResponsable))},
+nombreSinPersona=${estancia.nombreResponsable != null and !#strings.isEmpty(#strings.trim(estancia.nombreResponsable)) ? estancia.nombreResponsable : 'En hogar'},
+tituloEstancia=${esProtectora ? 'Protectora Tinkuy' : (tienePersona ? textoConPersona : nombreSinPersona)}">
+                                    <span class="position-absolute start-0 translate-middle-x rounded-circle punto-historial"
+                                          th:classappend="${estancia.actual ? 'fondo-principal' : 'fondo-gris'}"></span>
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <div>
                                             <div class="fw-semibold color-texto small">
@@ -449,8 +471,8 @@
                                                 </a>
                                                 <span th:text="${tituloEstancia}"
                                                       th:unless="${!esProtectora and estancia.personaId != null}">
-                                En protectora
-                            </span>
+En protectora
+                                                </span>
                                             </div>
                                             <div class="texto-suave texto-detalle-historial">
                                                 <span th:text="${estancia.fechaInicio != null ? #temporals.format(estancia.fechaInicio, 'dd/MM/yyyy') : '-'}"></span>
@@ -459,7 +481,7 @@
                                             </div>
                                             <div class="mt-1 texto-detalle-historial"
                                                  th:if="${estancia.motivoFin != null}">
-                                                <div class="texto-suave">Motivo fin</div>
+                                                <div class="texto-suave">Motivo de finalización</div>
                                                 <div class="color-texto fst-italic"
                                                      th:text="${estancia.motivoFin.etiqueta}"></div>
                                             </div>
@@ -494,9 +516,10 @@
                                  th:if="${ficha.historialCustodias != null and !ficha.historialCustodias.isEmpty()}">
                                 <div class="position-relative mb-4"
                                      th:each="custodia : ${ficha.historialCustodias}"
-                                     th:with="nombreCustodia=${custodia.nombreResponsable != null and !#strings.isEmpty(#strings.trim(custodia.nombreResponsable)) ? custodia.nombreResponsable : 'Sin responsable asignado'}">
-                                    <span class="position-absolute start-0 translate-middle-x rounded-circle punto-historial"
-                                          th:classappend="${custodia.actual ? 'fondo-principal' : 'fondo-gris'}"></span>
+                                     th:if="${custodia != null}"
+                                     th:with="nombreCustodia=${custodia.nombreResponsable != null and !#strings.isEmpty(#strings.trim(custodia.nombreResponsable)) ? custodia.nombreResponsable : 'Protectora Tinkuy'}">
+    <span class="position-absolute start-0 translate-middle-x rounded-circle punto-historial"
+          th:classappend="${custodia.actual ? 'fondo-principal' : 'fondo-gris'}"></span>
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <div>
                                             <div class="fw-semibold color-texto small">
@@ -508,8 +531,8 @@
                                                 </a>
                                                 <span th:text="${nombreCustodia}"
                                                       th:unless="${custodia.personaId != null}">
-                                                    Responsable
-                                                </span>
+Protectora Tinkuy
+                </span>
                                             </div>
                                             <div class="texto-suave texto-detalle-historial">
                                                 <span th:text="${custodia.fechaInicio != null ? #temporals.format(custodia.fechaInicio, 'dd/MM/yyyy') : '-'}"></span>
@@ -518,7 +541,7 @@
                                             </div>
                                             <div class="mt-1 texto-detalle-historial"
                                                  th:if="${custodia.motivoFin != null}">
-                                                <div class="texto-suave">Motivo fin</div>
+                                                <div class="texto-suave">Motivo de finalización</div>
                                                 <div class="color-texto fst-italic"
                                                      th:text="${custodia.motivoFin.etiqueta}"></div>
                                             </div>
@@ -552,11 +575,11 @@
                             <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small ps-1">
                                 <li class="d-flex justify-content-between align-items-center py-1"
                                     th:attr="data-bs-target=${total > 0 ? '#modalDocumentos' : null},
-                                    data-bs-toggle=${total > 0 ? 'modal' : null},
-                                    data-tipo=${total > 0 ? 'adopcion' : null},
-                                    role=${total > 0 ? 'button' : null}"
-                                    th:with="docsValidos=${ficha.documentosAdopcion != null ? ficha.documentosAdopcion.?[urlArchivo != null and !#strings.isEmpty(#strings.trim(urlArchivo))] : #lists.emptyList()},
-                                    total=${#lists.size(docsValidos)}">
+data-bs-toggle=${total > 0 ? 'modal' : null},
+data-tipo=${total > 0 ? 'adopcion' : null},
+role=${total > 0 ? 'button' : null}"
+                                    th:with="docsValidos=${ficha.documentosAdopcion != null ? ficha.documentosAdopcion.?[#this != null and id != null] : #lists.emptyList()},
+total=${#lists.size(docsValidos)}">
                                     <div class="d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: documento(clase='icono-svg d-block flex-shrink-0', color='var(--color-principal)')}"></th:block>
@@ -576,11 +599,11 @@
 
                                 <li class="d-flex justify-content-between align-items-center py-1"
                                     th:attr="data-bs-target=${total > 0 ? '#modalDocumentos' : null},
-                                        data-bs-toggle=${total > 0 ? 'modal' : null},
-                                        data-tipo=${total > 0 ? 'acogida' : null},
-                                        role=${total > 0 ? 'button' : null}"
-                                    th:with="docsValidos=${ficha.documentosAcogida != null ? ficha.documentosAcogida.?[urlArchivo != null and !#strings.isEmpty(#strings.trim(urlArchivo))] : #lists.emptyList()},
-                                        total=${#lists.size(docsValidos)}">
+data-bs-toggle=${total > 0 ? 'modal' : null},
+data-tipo=${total > 0 ? 'acogida' : null},
+role=${total > 0 ? 'button' : null}"
+                                    th:with="docsValidos=${ficha.documentosAcogida != null ? ficha.documentosAcogida.?[#this != null and id != null] : #lists.emptyList()},
+total=${#lists.size(docsValidos)}">
                                     <div class="d-flex align-items-center gap-2">
                                         <th:block
                                                 th:replace="~{fragments/iconos :: documento(clase='icono-svg d-block flex-shrink-0', color='var(--color-principal)')}"></th:block>
@@ -678,7 +701,7 @@
 
                     <div class="d-flex justify-content-between align-items-center gap-3 p-3 mb-2 rounded-3 border bg-white"
                          th:each="documento : ${ficha.documentosAdopcion}"
-                         th:if="${documento.urlArchivo != null and !#strings.isEmpty(documento.urlArchivo)}">
+                         th:if="${documento != null and documento.id != null}">
 
                         <div class="d-flex align-items-center gap-3">
                             <th:block
@@ -693,6 +716,19 @@
                                        th:text="${documento.fechaFirma != null ? #temporals.format(documento.fechaFirma, 'dd/MM/yyyy') : 'Sin fecha'}">
                                     Sin fecha
                                 </small>
+
+                                <div class="mt-1 texto-detalle-historial"
+                                     th:if="${documento != null and documento.motivoFinalizacion != null and !#strings.isEmpty(#strings.trim(documento.motivoFinalizacion))}">
+                                    <span class="texto-suave">Motivo de finalización:</span>
+                                    <span class="color-texto fst-italic"
+                                          th:text="${documento.motivoFinalizacion}"></span>
+                                </div>
+
+                                <div class="mt-1 texto-detalle-historial"
+                                     th:if="${documento != null and documento.observaciones != null and !#strings.isEmpty(#strings.trim(documento.observaciones))}">
+                                    <span class="texto-suave">Observaciones:</span>
+                                    <span class="color-texto fst-italic" th:text="${documento.observaciones}"></span>
+                                </div>
                             </div>
                         </div>
 
@@ -710,7 +746,7 @@
 
                     <div class="d-flex justify-content-between align-items-center gap-3 p-3 mb-2 rounded-3 border bg-white"
                          th:each="documento : ${ficha.documentosAcogida}"
-                         th:if="${documento.urlArchivo != null and !#strings.isEmpty(documento.urlArchivo)}">
+                         th:if="${documento != null and documento.id != null}">
 
                         <div class="d-flex align-items-center gap-3">
                             <th:block
@@ -745,6 +781,6 @@
 
 <script th:src="@{/js/visor-galeria-admin.js}"></script>
 <script th:src="@{/js/descarga-documentos-admin.js}"></script>
-<script th:src="@{/js/volver-atras.js}"></script>
+<script th:src="@{/js/animal-detalle-admin.js}"></script>
 </body>
 </html>

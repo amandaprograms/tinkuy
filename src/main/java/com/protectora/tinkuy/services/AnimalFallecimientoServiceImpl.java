@@ -32,10 +32,10 @@ public class AnimalFallecimientoServiceImpl implements AnimalFallecimientoServic
     @Transactional
     public void procesarFallecimiento(FichaAnimal ficha, LocalDate fechaFallecimiento) {
 
-        boolean datosValidos = true;
+        boolean datosValidos = false;
 
-        if (ficha == null || ficha.getAnimal() == null || ficha.getAnimal().getId() == null || fechaFallecimiento == null) {
-            datosValidos = false;
+        if (ficha != null && ficha.getAnimal() != null && ficha.getAnimal().getId() != null && fechaFallecimiento != null) {
+            datosValidos = true;
         }
 
         if (datosValidos) {
@@ -65,7 +65,7 @@ public class AnimalFallecimientoServiceImpl implements AnimalFallecimientoServic
 
                 if (estancia != null) {
                     estancia.setFechaFin(momentoCierre);
-                    estancia.setMotivoFin(MotivoFinEstanciaEnum.FALLECIMIENTO);
+                    estancia.setMotivoFin(MotivoFinEstanciaCustodiaEnum.FALLECIMIENTO);
                     anadirObservacionEstancia(estancia, motivoTexto);
                     estanciaAnimalRepository.save(estancia);
                     extinguirDocumentosAcogida(estancia.getId(), momentoCierre);
@@ -86,7 +86,7 @@ public class AnimalFallecimientoServiceImpl implements AnimalFallecimientoServic
                 for (DocumentoAcogida documento : documentos) {
 
                     if (documento != null) {
-                        documento.setFechaExtincion(momentoCierre);
+                        documento.setFechaExtincion(momentoCierre.toLocalDate());
                         documentoAcogidaRepository.save(documento);
                     }
                 }
@@ -104,7 +104,7 @@ public class AnimalFallecimientoServiceImpl implements AnimalFallecimientoServic
 
                 if (custodia != null) {
                     custodia.setFechaFin(momentoCierre);
-                    custodia.setMotivoFin(MotivoFinCustodiaEnum.FALLECIMIENTO);
+                    custodia.setMotivoFin(MotivoFinEstanciaCustodiaEnum.FALLECIMIENTO);
                     anadirObservacionCustodia(custodia, motivoTexto);
                     custodiaAnimalRepository.save(custodia);
                     extinguirDocumentosAdopcion(custodia.getId(), momentoCierre);
@@ -125,7 +125,8 @@ public class AnimalFallecimientoServiceImpl implements AnimalFallecimientoServic
                 for (DocumentoAdopcion documento : documentos) {
 
                     if (documento != null) {
-                        documento.setFechaExtincion(momentoCierre);
+                        documento.setFechaExtincion(momentoCierre.toLocalDate());
+                        documento.setMotivoExtincion(MotivoExtincionDocumentoVinculanteEnum.FALLECIMIENTO_ANIMAL);
                         documentoAdopcionRepository.save(documento);
                     }
                 }

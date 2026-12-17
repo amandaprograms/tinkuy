@@ -24,9 +24,11 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 @Service
 public class ArchivosServiceImpl implements ArchivosService {
@@ -41,12 +43,14 @@ public class ArchivosServiceImpl implements ArchivosService {
     );
 
     private final Path rootImagenesLocation = Paths.get("uploadFiles", "animals").toAbsolutePath().normalize();
-    private final Path rootDocumentsLocation = rootImagenesLocation.resolve("documents").normalize();
+    private final Path rootDocumentosVinculantesLocation = Paths.get("uploadFiles", "documentos-vinculantes").toAbsolutePath().normalize();
+    private final Path rootCuestionariosLocation = Paths.get("uploadFiles", "cuestionarios").toAbsolutePath().normalize();
 
     public ArchivosServiceImpl() {
         try {
             Files.createDirectories(rootImagenesLocation);
-            Files.createDirectories(rootDocumentsLocation);
+            Files.createDirectories(rootDocumentosVinculantesLocation);
+            Files.createDirectories(rootCuestionariosLocation);
         } catch (IOException e) {
             throw new AlmacenamientoArchivoException("No se pudieron inicializar las carpetas de almacenamiento", e);
         }
@@ -85,21 +89,19 @@ public class ArchivosServiceImpl implements ArchivosService {
         comprobarTipoContenidoImagen(file, extensionSegura);
         comprobarContenidoImagen(file, extensionSegura);
 
+        String nombreGuardado = "";
+
         try (InputStream inputStream = file.getInputStream()) {
             Path baseReal = rootImagenesLocation.toRealPath();
             String nombreBase = LocalDateTime.now().format(FORMATO_FECHA);
 
             Path destino;
-            String nombreGuardado;
-
             int contador = 0;
 
             do {
-                String sufijo;
+                String sufijo = "";
 
-                if (contador == 0) {
-                    sufijo = "";
-                } else {
+                if (contador != 0) {
                     sufijo = "-" + contador;
                 }
 
@@ -116,17 +118,17 @@ public class ArchivosServiceImpl implements ArchivosService {
                     throw new ValidacionException("Ruta de imagen no válida");
                 }
 
-                contador++;
+                contador = contador + 1;
 
             } while (Files.exists(destino));
 
             Files.copy(inputStream, destino);
 
-            return nombreGuardado;
-
         } catch (IOException e) {
             throw new AlmacenamientoArchivoException("Error al guardar la imagen", e);
         }
+
+        return nombreGuardado;
     }
 
     @Override
@@ -196,7 +198,8 @@ public class ArchivosServiceImpl implements ArchivosService {
             if (extension.equals("webp")) {
                 byte[] cabecera = inputStream.readNBytes(12);
 
-                boolean esWebp = cabecera.length == 12
+                boolean esWebp = false;
+                if (cabecera.length == 12
                         && cabecera[0] == 'R'
                         && cabecera[1] == 'I'
                         && cabecera[2] == 'F'
@@ -204,7 +207,9 @@ public class ArchivosServiceImpl implements ArchivosService {
                         && cabecera[8] == 'W'
                         && cabecera[9] == 'E'
                         && cabecera[10] == 'B'
-                        && cabecera[11] == 'P';
+                        && cabecera[11] == 'P') {
+                    esWebp = true;
+                }
 
                 if (!esWebp) {
                     throw new ValidacionException("El contenido del archivo no es una imagen WebP válida");
@@ -231,8 +236,25 @@ public class ArchivosServiceImpl implements ArchivosService {
 
     @Override
     public Resource cargarDocumento(String nombreDocumento) {
-        Resource resource = cargarRecurso(rootDocumentsLocation, nombreDocumento, "documento");
-        return resource;
+        Resource resultado = null;
+        if (nombreDocumento != null && nombreDocumento.startsWith("contrato-")) {
+            resultado = cargarRecurso(rootDocumentosVinculantesLocation, nombreDocumento, "documentoVinculante");
+        } else if (nombreDocumento != null && nombreDocumento.startsWith("cuestionario-")) {
+            resultado = cargarRecurso(rootCuestionariosLocation, nombreDocumento, "cuestionario");
+        } else {
+            resultado = cargarRecurso(rootCuestionariosLocation, nombreDocumento, "documento");
+        }
+        return resultado;
+    }
+
+    public Resource cargarDocumentoVinculante(String nombreDocumentoVinculante) {
+        Resource resultado = cargarRecurso(rootDocumentosVinculantesLocation, nombreDocumentoVinculante, "DocumentoVinculante");
+        return resultado;
+    }
+
+    public Resource cargarCuestionario(String nombreCuestionario) {
+        Resource resultado = cargarRecurso(rootCuestionariosLocation, nombreCuestionario, "cuestionario");
+        return resultado;
     }
 
     private Resource cargarRecurso(Path carpeta, String nombreArchivo, String tipo) {
@@ -254,6 +276,8 @@ public class ArchivosServiceImpl implements ArchivosService {
             throw new RecursoNoEncontradoException("El archivo solicitado no existe.");
         }
 
+        Resource recursoEncontrado = null;
+
         try {
             Path archivoReal = archivo.toRealPath();
 
@@ -264,14 +288,19 @@ public class ArchivosServiceImpl implements ArchivosService {
             Resource recurso = new UrlResource(archivoReal.toUri());
 
             if (recurso.exists() && recurso.isReadable()) {
-                return recurso;
+                recursoEncontrado = recurso;
             }
         } catch (MalformedURLException e) {
             throw new RecursoNoEncontradoException("No se pudo localizar el archivo solicitado.", e);
         } catch (IOException e) {
             throw new RecursoNoEncontradoException("El " + tipo + " solicitado no existe o no se puede leer.", e);
         }
-        throw new RecursoNoEncontradoException("El " + tipo + " solicitado no existe o no se puede leer.");
+
+        if (recursoEncontrado == null) {
+            throw new RecursoNoEncontradoException("El " + tipo + " solicitado no existe o no se puede leer.");
+        }
+
+        return recursoEncontrado;
     }
 
     @Override
@@ -281,18 +310,17 @@ public class ArchivosServiceImpl implements ArchivosService {
         try {
             Path baseReal = rootImagenesLocation.toRealPath();
 
-            try (Stream<Path> archivos = Files.list(baseReal)) {
-                Iterator<Path> iterador = archivos.iterator();
+            if (Files.isDirectory(baseReal)) {
+                try (var stream = Files.newDirectoryStream(baseReal)) {
+                    for (Path archivo : stream) {
+                        String nombreArchivo = archivo.getFileName().toString();
 
-                while (iterador.hasNext()) {
-                    Path archivo = iterador.next();
-                    String nombreArchivo = archivo.getFileName().toString();
+                        if (PATRON_IMAGEN_ANIMAL.matcher(nombreArchivo).matches() && Files.isRegularFile(archivo, LinkOption.NOFOLLOW_LINKS)) {
+                            FileTime fechaModificacion = Files.getLastModifiedTime(archivo, LinkOption.NOFOLLOW_LINKS);
 
-                    if (PATRON_IMAGEN_ANIMAL.matcher(nombreArchivo).matches() && Files.isRegularFile(archivo, LinkOption.NOFOLLOW_LINKS)) {
-                        FileTime fechaModificacion = Files.getLastModifiedTime(archivo, LinkOption.NOFOLLOW_LINKS);
-
-                        if (fechaModificacion.toInstant().isBefore(fechaLimite)) {
-                            imagenesAntiguas.add(nombreArchivo);
+                            if (fechaModificacion.toInstant().isBefore(fechaLimite)) {
+                                imagenesAntiguas.add(nombreArchivo);
+                            }
                         }
                     }
                 }
@@ -306,19 +334,31 @@ public class ArchivosServiceImpl implements ArchivosService {
     }
 
     @Override
-    public Path guardarPdfContrato(MultipartFile archivo) {
+    public Path guardarPdfDocumentoVinculante(MultipartFile archivo) {
+        Path rutaGuardada = guardarPdfEnCarpeta(archivo, rootDocumentosVinculantesLocation, "contrato-", "archivoDocumentoVinculante", "El contrato debe ser un archivo PDF");
+        return rutaGuardada;
+    }
+
+    public Path guardarPdfCuestionario(MultipartFile archivo) {
+        Path rutaGuardada = guardarPdfEnCarpeta(archivo, rootCuestionariosLocation, "cuestionario-", "archivoCuestionario", "El cuestionario debe ser un archivo PDF");
+        return rutaGuardada;
+    }
+
+    private Path guardarPdfEnCarpeta(MultipartFile archivo, Path carpetaDestino, String prefijo, String campoError, String mensajeFormato) {
         comprobarArchivoExiste(archivo);
         String nombreOriginal = comprobarNombreArchivoCorrecto(archivo);
 
         String extensionRaw = StringUtils.getFilenameExtension(nombreOriginal);
         if (extensionRaw == null || !"pdf".equalsIgnoreCase(extensionRaw.trim())) {
-            throw new ValidacionException("archivoContrato", "El contrato debe ser un archivo PDF");
+            throw new ValidacionException(campoError, mensajeFormato);
         }
 
-        validarCabeceraPdf(archivo);
+        validarCabeceraPdf(archivo, campoError);
+
+        Path rutaGuardada = null;
 
         try {
-            Path baseReal = rootDocumentsLocation.toRealPath();
+            Path baseReal = carpetaDestino.toRealPath();
             String nombreBase = LocalDateTime.now().format(FORMATO_FECHA);
 
             Path destino;
@@ -330,30 +370,31 @@ public class ArchivosServiceImpl implements ArchivosService {
                 if (contador > 0) {
                     sufijo = "-" + contador;
                 }
-                nombreGuardado = "contrato-" + nombreBase + sufijo + ".pdf";
+                nombreGuardado = prefijo + nombreBase + sufijo + ".pdf";
 
                 Path nombreSeguro = Paths.get(nombreGuardado).getFileName();
                 if (nombreSeguro == null) {
-                    throw new ValidacionException("archivoContrato", "Nombre de contrato no válido");
+                    throw new ValidacionException(campoError, "Nombre de archivo no válido");
                 }
 
                 destino = baseReal.resolve(nombreSeguro).normalize();
                 if (!baseReal.equals(destino.getParent()) || !destino.startsWith(baseReal)) {
-                    throw new ValidacionException("archivoContrato", "Ruta de contrato no válida");
+                    throw new ValidacionException(campoError, "Ruta de archivo no válida");
                 }
 
-                contador++;
+                contador = contador + 1;
             } while (Files.exists(destino));
 
             try (InputStream inputStream = archivo.getInputStream()) {
                 Files.copy(inputStream, destino);
             }
 
-            Path rutaGuardada = destino.toRealPath();
-            return rutaGuardada;
+            rutaGuardada = destino.toRealPath();
         } catch (IOException e) {
-            throw new AlmacenamientoArchivoException("No se pudo guardar el contrato en PDF", e);
+            throw new AlmacenamientoArchivoException("No se pudo guardar el archivo en PDF", e);
         }
+
+        return rutaGuardada;
     }
 
     @Override
@@ -375,6 +416,8 @@ public class ArchivosServiceImpl implements ArchivosService {
             throw new AlmacenamientoArchivoException("No existe el archivo para calcular el hash SHA-256");
         }
 
+        String resultado = "";
+
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             try (InputStream inputStream = Files.newInputStream(rutaArchivo)) {
@@ -393,42 +436,54 @@ public class ArchivosServiceImpl implements ArchivosService {
                 String byteHex = String.format(Locale.ROOT, "%02x", b);
                 hex.append(byteHex);
             }
-            String resultado = hex.toString();
-            return resultado;
+            resultado = hex.toString();
         } catch (NoSuchAlgorithmException | IOException e) {
             throw new AlmacenamientoArchivoException("No se pudo calcular el hash SHA-256 del contrato", e);
         }
+
+        return resultado;
     }
 
     @Override
     public void eliminarSilenciosamente(Path rutaArchivo) {
         if (rutaArchivo != null) {
             try {
-                Path baseReal = rootDocumentsLocation.toRealPath();
                 Path normalizada = rutaArchivo.toAbsolutePath().normalize();
-                if (normalizada.startsWith(baseReal) && Files.exists(normalizada)) {
+                Path documentosVinculantesReal = rootDocumentosVinculantesLocation.toRealPath();
+                Path cuestionariosReal = rootCuestionariosLocation.toRealPath();
+                Path basePermitida = null;
+
+                if (normalizada.startsWith(documentosVinculantesReal)) {
+                    basePermitida = documentosVinculantesReal;
+                } else if (normalizada.startsWith(cuestionariosReal)) {
+                    basePermitida = cuestionariosReal;
+                }
+
+                if (basePermitida != null && Files.exists(normalizada)) {
                     Path real = normalizada.toRealPath();
-                    if (real.startsWith(baseReal) && Files.isRegularFile(real)) {
+                    if (real.startsWith(basePermitida) && Files.isRegularFile(real)) {
                         Files.deleteIfExists(real);
                     }
                 }
             } catch (IOException | RuntimeException ignored) {
-                // Limpieza best-effort en rollback tras fallo de transacción
             }
         }
     }
 
-    private void validarCabeceraPdf(MultipartFile archivo) {
+    private void validarCabeceraPdf(MultipartFile archivo, String campoError) {
         try (InputStream inputStream = archivo.getInputStream()) {
             byte[] cabecera = inputStream.readNBytes(5);
-            boolean firmaValida = cabecera.length == 5
+            boolean firmaValida = false;
+            if (cabecera.length == 5
                     && cabecera[0] == '%'
                     && cabecera[1] == 'P'
                     && cabecera[2] == 'D'
                     && cabecera[3] == 'F'
-                    && cabecera[4] == '-';
+                    && cabecera[4] == '-') {
+                firmaValida = true;
+            }
             if (!firmaValida) {
-                throw new ValidacionException("archivoContrato", "El contenido del archivo no es un PDF válido");
+                throw new ValidacionException(campoError, "El contenido del archivo no es un PDF válido");
             }
         } catch (IOException e) {
             throw new AlmacenamientoArchivoException("No se pudo comprobar el contenido del PDF", e);

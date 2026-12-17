@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -15,6 +16,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
+import java.util.Arrays;
 
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -41,19 +44,26 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, UserDetailsService userDetailsService) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http,
+                                           UserDetailsService userDetailsService,
+                                           Environment env) throws Exception {
+
+        boolean esDev = Arrays.asList(env.getActiveProfiles()).contains("dev");
 
         http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
         http.headers(headersConfigurer -> headersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin));
-        http.authorizeHttpRequests(auth -> auth
-                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                .requestMatchers("/", "/login", "/error", "/registro").permitAll()
-                .requestMatchers("/animales", "/animales/filtros", "/animales/detalle/**").permitAll()
-                .requestMatchers("/archivos/documentos/**").hasRole("ADMIN")
-                .requestMatchers("/archivos/**").permitAll()
-                .requestMatchers("/animal/**", "/usuario/**", "/usuarios/**", "/persona/**", "/personas/**").hasRole("ADMIN")
-                .anyRequest().authenticated()
-        );
+        http.authorizeHttpRequests(auth -> {
+            if (esDev) {
+                auth.requestMatchers("/h2-console/**").permitAll();
+            }
+            auth
+                    .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                    .requestMatchers("/", "/login", "/error", "/registro").permitAll()
+                    .requestMatchers("/animales", "/animales/filtros", "/animales/detalle/**", "/nosotros", "/contacto", "/creditosImagenes").permitAll().requestMatchers("/archivos/documentos/**").hasRole("ADMIN")
+                    .requestMatchers("/archivos/**").permitAll()
+                    .requestMatchers("/animal/**", "/solicitud/**", "/usuario/**", "/usuarios/**", "/persona/**", "/personas/**").hasRole("ADMIN")
+                    .anyRequest().authenticated();
+        });
         http.formLogin(formLogin -> formLogin
                 .loginPage("/login")
                 .loginProcessingUrl("/login")

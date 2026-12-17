@@ -3,6 +3,7 @@ package com.protectora.tinkuy.controllers;
 import com.protectora.tinkuy.dto.*;
 import com.protectora.tinkuy.entities.*;
 import com.protectora.tinkuy.enumerations.*;
+import com.protectora.tinkuy.exceptions.AnimalNoEncontradoException;
 import com.protectora.tinkuy.exceptions.ValidacionException;
 import com.protectora.tinkuy.mappers.AnimalMapper;
 import com.protectora.tinkuy.services.*;
@@ -10,16 +11,17 @@ import com.protectora.tinkuy.web.DescargaRespuestaHelper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.*;
 
 @RequiredArgsConstructor
@@ -55,23 +57,20 @@ public class FichaAnimalController {
 
     @GetMapping({RUTA_USER, "/"})
     public String showListadoAnimalUser(Model model) {
-
         List<FichaAnimal> animalesDisponibles = fichaAnimalService.obtenerAnimalesDisponiblesParaAdopcion();
         FiltrosAnimalesUserDto filtrosVaciosDto = new FiltrosAnimalesUserDto();
-
-        return renderizarListadoUser(model, animalesDisponibles, filtrosVaciosDto);
+        String vista = renderizarListadoUser(model, animalesDisponibles, filtrosVaciosDto);
+        return vista;
     }
 
     @GetMapping(RUTA_USER + "/filtros")
     public String procesarFiltrosUser(@ModelAttribute("animalesFiltroDto") FiltrosAnimalesUserDto filtrosDto, Model model) {
-
         List<FichaAnimal> animalesFiltrados = fichaAnimalService.obtenerResultadoFiltrosUser(filtrosDto);
-
-        return renderizarListadoUser(model, animalesFiltrados, filtrosDto);
+        String vista = renderizarListadoUser(model, animalesFiltrados, filtrosDto);
+        return vista;
     }
 
     private String renderizarListadoUser(Model model, List<FichaAnimal> fichas, FiltrosAnimalesUserDto filtrosDto) {
-
         Set<Long> animalesIds = obtenerIdsAnimales(fichas);
         List<ImagenAnimal> imagenesAnimal = animalService.obtenerImagenesPrincipalesPorAnimalIds(animalesIds);
         List<ListadoAnimalesUserDto> animalesDto = animalMapper.toListadoUserDtoList(fichas, imagenesAnimal);
@@ -89,16 +88,8 @@ public class FichaAnimalController {
 
     @GetMapping(RUTA_USER + "/detalle/{id}")
     public String verDetalleAnimalUsuario(@PathVariable Long id, Model model) {
-
         FichaAnimal ficha = fichaAnimalService.obtenerPorId(id);
-        Optional<Long> animalIdOptional = extraerAnimalId(ficha);
-
-        Long animalId = null;
-
-        if (animalIdOptional.isPresent()) {
-            animalId = animalIdOptional.get();
-        }
-
+        Long animalId = extraerAnimalId(ficha);
         List<ImagenAnimal> imagenes = imagenAnimalService.obtenerPorAnimalId(animalId);
         DetalleAnimalUserDto detalleDto = animalMapper.toDetalleUserDto(ficha, imagenes);
 
@@ -110,44 +101,34 @@ public class FichaAnimalController {
 
     @GetMapping(RUTA_ADMIN + "/")
     public String showListadoAnimalAdminConFiltros(Model model) {
-
         FiltrosAnimalesAdminDto filtrosInicialesDto = new FiltrosAnimalesAdminDto();
         filtrosInicialesDto.setEstado("Activo");
 
         List<FichaAnimal> animalesFiltrados = obtenerAnimalesConFichaFiltrados(filtrosInicialesDto);
-
-        return renderizarListado(model, animalesFiltrados, filtrosInicialesDto);
+        String vista = renderizarListado(model, animalesFiltrados, filtrosInicialesDto);
+        return vista;
     }
 
     @GetMapping(RUTA_ADMIN + "/sinfiltros")
     public String showListadoAnimalAdminSinFiltros(Model model) {
-
         List<FichaAnimal> animalesConFicha = fichaAnimalService.obtenerAnimalesConFicha();
         FiltrosAnimalesAdminDto filtrosVaciosDto = new FiltrosAnimalesAdminDto();
-
-        return renderizarListado(model, animalesConFicha, filtrosVaciosDto);
+        String vista = renderizarListado(model, animalesConFicha, filtrosVaciosDto);
+        return vista;
     }
 
     @GetMapping(RUTA_ADMIN + "/filtros")
     public String procesarFiltros(@ModelAttribute("animalesFiltroDto") FiltrosAnimalesAdminDto animalesFiltradosDto, Model model) {
-
         List<FichaAnimal> animalesFiltrados = obtenerAnimalesConFichaFiltrados(animalesFiltradosDto);
-
-        return renderizarListado(model, animalesFiltrados, animalesFiltradosDto);
+        String vista = renderizarListado(model, animalesFiltrados, animalesFiltradosDto);
+        return vista;
     }
 
     @GetMapping(RUTA_ADMIN + "/{id}")
     public String showFichaAnimal(@PathVariable Long id, Model model) {
-
         FichaAnimal ficha = fichaAnimalService.obtenerPorId(id);
         String situacionActual = fichaAnimalService.obtenerSituacionAnimal(ficha);
-        Optional<Long> animalIdOptional = extraerAnimalId(ficha);
-
-        Long animalId = null;
-
-        if (animalIdOptional.isPresent()) {
-            animalId = animalIdOptional.get();
-        }
+        Long animalId = extraerAnimalId(ficha);
 
         List<ImagenAnimal> imagenes = animalService.obtenerImagenesPorAnimalId(animalId);
         List<EstanciaAnimal> estancias = estanciaAnimalService.obtenerHistorialEstanciasPorAnimalId(animalId);
@@ -157,10 +138,9 @@ public class FichaAnimalController {
 
         DetalleAnimalAdminDto detalleDto = animalMapper.toDetalleDto(ficha, situacionActual, imagenes, estancias, custodias, documentosAdopcion, documentosAcogida);
 
-        if ("Adoptado".equals(situacionActual) && animalId != null) {
-
+        boolean esAdoptado = SituacionAnimalEnum.ADOPTADO.getEtiqueta().equals(situacionActual);
+        if (esAdoptado && animalId != null) {
             Optional<LocalDate> fechaOptional = documentoAdopcionService.obtenerFechaLimiteEsterilizacionPorAnimalId(animalId);
-
             if (fechaOptional.isPresent()) {
                 detalleDto.setFechaLimiteEsterilizacion(fechaOptional.get());
             }
@@ -175,14 +155,13 @@ public class FichaAnimalController {
 
     @GetMapping(RUTA_ADMIN + "/{animalId}/documentos/{tipo}/{documentoId}/descargar")
     public ResponseEntity<Resource> descargarDocumento(@PathVariable Long animalId, @PathVariable String tipo, @PathVariable Long documentoId) {
-
         String nombreArchivo = resolverNombreDocumento(animalId, tipo, documentoId);
-        return descargaRespuestaHelper.responderDescargaDocumento(nombreArchivo, archivosService);
+        ResponseEntity<Resource> respuesta = descargaRespuestaHelper.responderDescargaDocumento(nombreArchivo, archivosService);
+        return respuesta;
     }
 
     @GetMapping(RUTA_ADMIN + "/nuevo")
     public String agregarFichaAnimal(Model model) {
-
         model.addAttribute("seccionActiva", SECCION_ADMIN);
         model.addAttribute("animalCompletoDto", new AnimalCompletoDto());
         cargarDatosFormularioNuevo(model);
@@ -192,21 +171,16 @@ public class FichaAnimalController {
 
     @PostMapping(RUTA_ADMIN + "/nuevo")
     public String guardarAnimalNuevo(@Valid @ModelAttribute("animalCompletoDto") AnimalCompletoDto animalCompletoDto, BindingResult bindingResult, Model model) {
-
         String vista = REDIRECT_LISTADO;
 
         if (bindingResult.hasErrors()) {
-
             model.addAttribute("seccionActiva", SECCION_ADMIN);
             cargarDatosFormularioNuevo(model);
             vista = VISTA_NUEVO_EDITAR;
-
         } else {
-
             try {
                 animalCompletoService.agregarAnimalCompleto(animalCompletoDto);
             } catch (ValidacionException e) {
-
                 if (e.getCampo() != null) {
                     bindingResult.rejectValue(e.getCampo(), e.getCampo(), e.getMessage());
                 } else {
@@ -216,7 +190,6 @@ public class FichaAnimalController {
                 model.addAttribute("seccionActiva", SECCION_ADMIN);
                 cargarDatosFormularioNuevo(model);
                 vista = VISTA_NUEVO_EDITAR;
-
             } catch (IllegalArgumentException e) {
                 model.addAttribute("seccionActiva", SECCION_ADMIN);
                 bindingResult.reject("animalCompletoDto", e.getMessage());
@@ -230,7 +203,6 @@ public class FichaAnimalController {
 
     @GetMapping(RUTA_ADMIN + "/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
-
         FichaAnimal ficha = animalCompletoService.obtenerAnimalCompletoParaEditar(id);
         List<ImagenAnimal> imagenes = imagenAnimalService.obtenerPorAnimalId(id);
 
@@ -243,21 +215,18 @@ public class FichaAnimalController {
 
     @PostMapping(RUTA_ADMIN + "/{id}/editar")
     public String guardarAnimalEditado(@PathVariable Long id, @Valid @ModelAttribute("animalCompletoDto") AnimalCompletoDto animalCompletoDto, BindingResult bindingResult, Model model) {
-
         String vista = REDIRECT_LISTADO;
 
         if (bindingResult.hasErrors()) {
-
             vista = prepararVistaEdicionConError(id, animalCompletoDto, model, false);
-
         } else {
-
             try {
-
+                FichaAnimal fichaActual = animalCompletoService.obtenerAnimalCompletoParaEditar(id);
+                if (fichaActual != null && fichaActual.getAnimal() != null && esEsterilizacionBloqueada(fichaActual)) {
+                    animalCompletoDto.setEsterilizado(fichaActual.getAnimal().getEsterilizado());
+                }
                 animalCompletoService.editarAnimalCompleto(id, animalCompletoDto);
-
             } catch (ValidacionException e) {
-
                 if (e.getCampo() != null) {
                     bindingResult.rejectValue(e.getCampo(), e.getCampo(), e.getMessage());
                 } else {
@@ -265,9 +234,7 @@ public class FichaAnimalController {
                 }
 
                 vista = prepararVistaEdicionConError(id, animalCompletoDto, model, true);
-
             } catch (IllegalArgumentException e) {
-
                 bindingResult.reject("animalCompletoDto", e.getMessage());
                 vista = prepararVistaEdicionConError(id, animalCompletoDto, model, true);
             }
@@ -276,8 +243,75 @@ public class FichaAnimalController {
         return vista;
     }
 
-    private String prepararVistaEdicionConError(Long id, AnimalCompletoDto animalCompletoDto, Model model, boolean incluirImagenesExistentes) {
+    @PostMapping(RUTA_ADMIN + "/{id}/cambiarUbicacion")
+    public String cambiarUbicacion(@PathVariable Long id,
+                                   @RequestParam("ubicacionActual") TipoEstanciaEnum ubicacionActual,
+                                   @RequestParam("fechaInicio")
+                                   @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaInicio,
+                                   @RequestParam(value = "observaciones", required = false) String observaciones,
+                                   @RequestParam(value = "returnUrl", required = false) String returnUrl,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            estanciaAnimalService.cambiarUbicacion(id, ubicacionActual, fechaInicio, observaciones);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Ubicación actualizada correctamente.");
+        } catch (ValidacionException | IllegalArgumentException | AnimalNoEncontradoException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        }
 
+        return resolverRedireccion(returnUrl, RUTA_ADMIN + "/" + id + "/editar");
+    }
+
+    @PostMapping(RUTA_ADMIN + "/{id}/confirmar-entrega")
+    public String confirmarEntregaAnimal(@PathVariable Long id,
+                                         @RequestParam(value = "fechaEntrega", required = false)
+                                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaEntrega,
+                                         @RequestParam(value = "horaEntrega", required = false)
+                                         @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaEntrega,
+                                         @RequestParam(value = "returnUrl", required = false) String returnUrl,
+                                         RedirectAttributes redirectAttributes) {
+        try {
+            documentoAdopcionService.confirmarEntregaAnimal(id, fechaEntrega, horaEntrega);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Entrega del animal confirmada y estancia actualizada.");
+        } catch (ValidacionException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        }
+
+        return resolverRedireccion(returnUrl, RUTA_ADMIN + "/" + id);
+    }
+
+    @PostMapping(RUTA_ADMIN + "/{id}/confirmar-esterilizacion")
+    public String confirmarEsterilizacion(@PathVariable Long id,
+                                          @RequestParam("fechaEsterilizacionAcreditada")
+                                          @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaEsterilizacionAcreditada,
+                                          @RequestParam(value = "returnUrl", required = false) String returnUrl,
+                                          RedirectAttributes redirectAttributes) {
+        try {
+            if (fechaEsterilizacionAcreditada == null) {
+                throw new ValidacionException("Debe indicar la fecha de esterilización.");
+            }
+            animalService.confirmarEsterilizacion(id, fechaEsterilizacionAcreditada);
+            redirectAttributes.addFlashAttribute("mensajeExito", "Esterilización confirmada correctamente.");
+        } catch (ValidacionException | IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("mensajeError", e.getMessage());
+        }
+
+        return resolverRedireccion(returnUrl, RUTA_ADMIN + "/" + id);
+    }
+
+    private String resolverRedireccion(String returnUrl, String rutaPorDefecto) {
+        String destino = "redirect:" + rutaPorDefecto;
+        if (returnUrl != null && !returnUrl.isBlank()) {
+            String limpia = returnUrl.trim();
+            if (limpia.startsWith("/") && !limpia.startsWith("//")) {
+                destino = "redirect:" + limpia;
+            }
+        }
+        return destino;
+    }
+
+    private String prepararVistaEdicionConError(Long id, AnimalCompletoDto animalCompletoDto, Model model, boolean incluirImagenesExistentes) {
         FichaAnimal ficha = animalCompletoService.obtenerAnimalCompletoParaEditar(id);
 
         if (incluirImagenesExistentes) {
@@ -293,7 +327,6 @@ public class FichaAnimalController {
     }
 
     private void prepararContextoEdicion(Long id, FichaAnimal ficha, Model model) {
-
         model.addAttribute("modoEdicion", true);
         model.addAttribute("animalId", id);
         cargarBloqueosDisponibilidad(ficha, model);
@@ -301,7 +334,6 @@ public class FichaAnimalController {
     }
 
     private String renderizarListado(Model model, List<FichaAnimal> animalesConFicha, FiltrosAnimalesAdminDto filtrosDto) {
-
         model.addAttribute("seccionActiva", SECCION_ADMIN);
         cargarDatosFiltros(model);
         cargarAnimalesConFichaConImagenEnTabla(model, animalesConFicha, filtrosDto);
@@ -311,62 +343,99 @@ public class FichaAnimalController {
     }
 
     private void cargarBloqueosDisponibilidad(FichaAnimal ficha, Model model) {
-
         String situacionActual = fichaAnimalService.obtenerSituacionAnimal(ficha);
         model.addAttribute("situacionActual", situacionActual);
 
+        boolean esAdoptado = SituacionAnimalEnum.ADOPTADO.getEtiqueta().equals(situacionActual);
         boolean bloquearAdopcion = false;
-        boolean bloquearAcogida = false;
-
-        if (SituacionAnimalEnum.EN_TRAMITE_ADOPCION.getEtiqueta().equals(situacionActual)) {
+        if (esAdoptado) {
+            bloquearAdopcion = true;
+        } else if (SituacionAnimalEnum.EN_REVISION_ADOPCION.getEtiqueta().equals(situacionActual)) {
+            bloquearAdopcion = true;
+        } else if (SituacionAnimalEnum.ESPERANDO_ENTREGA.getEtiqueta().equals(situacionActual)) {
             bloquearAdopcion = true;
         }
+        boolean bloquearAcogida = esAdoptado;
 
-        if (SituacionAnimalEnum.ADOPTADO.getEtiqueta().equals(situacionActual)) {
-            bloquearAdopcion = true;
-            bloquearAcogida = true;
-        }
-
-        Optional<Long> animalIdOptional = extraerAnimalId(ficha);
-
-        if (SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta().equals(situacionActual) && animalIdOptional.isPresent()) {
-
-            Long animalId = animalIdOptional.get();
-            Set<Long> animalesIds = Collections.singleton(animalId);
+        Long animalId = extraerAnimalId(ficha);
+        if (animalId != null && !bloquearAdopcion) {
+            Set<Long> animalesIds = new HashSet<>();
+            animalesIds.add(animalId);
             Map<Long, Solicitud> ultimasSolicitudes = solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
-            Solicitud ultimaSolicitud = ultimasSolicitudes.get(animalId);
+            Solicitud ultimaSolicitud = null;
+            if (ultimasSolicitudes != null) {
+                ultimaSolicitud = ultimasSolicitudes.get(animalId);
+            }
 
-            if (ultimaSolicitud != null) {
-
-                if (ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA && ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION) {
+            if (ultimaSolicitud != null
+                    && ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA
+                    && ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION) {
+                List<DocumentoAdopcion> documentosAnimal = documentoAdopcionService.obtenerDocumentosPorAnimalId(animalId);
+                boolean tieneDocumentoVinculanteCerradoParaSolicitud = false;
+                if (documentosAnimal != null) {
+                    for (DocumentoAdopcion d : documentosAnimal) {
+                        if (d != null && d.getCustodiaAnimal() != null && d.getCustodiaAnimal().getSolicitud() != null) {
+                            Long solicitudDocId = d.getCustodiaAnimal().getSolicitud().getId();
+                            if (ultimaSolicitud.getId() != null && ultimaSolicitud.getId().equals(solicitudDocId)) {
+                                if (d.getFechaAnulacion() != null || d.getFechaResolucion() != null || d.getFechaExtincion() != null) {
+                                    tieneDocumentoVinculanteCerradoParaSolicitud = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!tieneDocumentoVinculanteCerradoParaSolicitud) {
                     bloquearAdopcion = true;
-                    bloquearAcogida = true;
                 }
             }
         }
 
+        boolean esterilizacionBloqueada = esEsterilizacionBloqueada(ficha);
+
         model.addAttribute("bloquearDisponibilidadAdopcion", bloquearAdopcion);
         model.addAttribute("bloquearDisponibilidadAcogida", bloquearAcogida);
+        model.addAttribute("esterilizacionBloqueada", esterilizacionBloqueada);
+    }
+
+    private boolean esEsterilizacionBloqueada(FichaAnimal ficha) {
+        boolean bloqueada = false;
+        Long animalId = extraerAnimalId(ficha);
+        if (animalId != null) {
+            List<DocumentoAdopcion> documentosAnimal = documentoAdopcionService.obtenerDocumentosPorAnimalId(animalId);
+            if (documentosAnimal != null) {
+                for (DocumentoAdopcion doc : documentosAnimal) {
+                    if (doc != null) {
+                        if (doc.getFechaAnulacion() == null && doc.getFechaResolucion() == null && doc.getFechaExtincion() == null) {
+                            bloqueada = true;
+                        }
+                        if (doc.getFechaEsterilizacionAcreditada() != null) {
+                            bloqueada = true;
+                        }
+                    }
+                }
+            }
+        }
+        return bloqueada;
     }
 
     private String resolverNombreDocumento(Long animalId, String tipo, Long documentoId) {
-
         String nombreArchivo = "";
 
         if ("adopcion".equals(tipo)) {
-
-            Optional<DocumentoAdopcion> documento = documentoAdopcionService.obtenerPorIdYAnimalId(documentoId, animalId);
-
-            if (documento.isPresent() && documento.get().getUrlArchivo() != null) {
-                nombreArchivo = documento.get().getUrlArchivo();
+            Optional<DocumentoAdopcion> documentoOpt = documentoAdopcionService.obtenerPorIdYAnimalId(documentoId, animalId);
+            if (documentoOpt.isPresent()) {
+                DocumentoAdopcion doc = documentoOpt.get();
+                if (doc.getUrlArchivo() != null && !doc.getUrlArchivo().isBlank()) {
+                    nombreArchivo = doc.getUrlArchivo();
+                }
             }
-
         } else if ("acogida".equals(tipo)) {
-
-            Optional<DocumentoAcogida> documento = documentoAcogidaService.obtenerPorIdYAnimalId(documentoId, animalId);
-
-            if (documento.isPresent() && documento.get().getUrlArchivo() != null) {
-                nombreArchivo = documento.get().getUrlArchivo();
+            Optional<DocumentoAcogida> documentoOpt = documentoAcogidaService.obtenerPorIdYAnimalId(documentoId, animalId);
+            if (documentoOpt.isPresent()) {
+                DocumentoAcogida doc = documentoOpt.get();
+                if (doc.getUrlArchivo() != null && !doc.getUrlArchivo().isBlank()) {
+                    nombreArchivo = doc.getUrlArchivo();
+                }
             }
         }
 
@@ -374,7 +443,6 @@ public class FichaAnimalController {
     }
 
     private void cargarDatosFiltros(Model model) {
-
         cargarDatosComunesFormulario(model);
         model.addAttribute("situaciones", SituacionAnimalEnum.values());
         model.addAttribute("edades", CategoriaEdadEnum.values());
@@ -382,13 +450,11 @@ public class FichaAnimalController {
     }
 
     private void cargarDatosFormularioNuevo(Model model) {
-
         cargarDatosComunesFormulario(model);
         model.addAttribute("motivosUrgencia", MotivoUrgenciaEnum.values());
     }
 
     private void cargarDatosComunesFormulario(Model model) {
-
         model.addAttribute("sexos", SexoAnimalEnum.values());
         model.addAttribute("tamanos", TamanoAnimalEnum.values());
         model.addAttribute("especies", especieService.obtenerTodos());
@@ -396,7 +462,6 @@ public class FichaAnimalController {
     }
 
     private void cargarAnimalesConFichaConImagenEnTabla(Model model, List<FichaAnimal> animalesConFicha, FiltrosAnimalesAdminDto filtrosDto) {
-
         Set<Long> animalesIds = obtenerIdsAnimales(animalesConFicha);
         Map<Long, String> situacionesPorAnimal = fichaAnimalService.obtenerSituacionesAnimales(animalesConFicha);
         List<ImagenAnimal> imagenesAnimal = animalService.obtenerImagenesPrincipalesPorAnimalIds(animalesIds);
@@ -407,47 +472,37 @@ public class FichaAnimalController {
     }
 
     private Set<Long> obtenerIdsAnimales(List<FichaAnimal> fichas) {
-
         Set<Long> animalesIds = new HashSet<>();
-
         if (fichas != null) {
-
             for (FichaAnimal ficha : fichas) {
-
-                Optional<Long> animalIdOptional = extraerAnimalId(ficha);
-
-                if (animalIdOptional.isPresent()) {
-                    animalesIds.add(animalIdOptional.get());
+                Long animalId = extraerAnimalId(ficha);
+                if (animalId != null) {
+                    animalesIds.add(animalId);
                 }
             }
         }
-
         return animalesIds;
     }
 
-    private Optional<Long> extraerAnimalId(FichaAnimal ficha) {
-
-        Optional<Long> animalId = Optional.empty();
-
+    private Long extraerAnimalId(FichaAnimal ficha) {
+        Long animalId = null;
         if (ficha != null) {
-
             Animal animal = ficha.getAnimal();
-
-            if (animal != null && animal.getId() != null) {
-                animalId = Optional.of(animal.getId());
+            if (animal != null) {
+                if (animal.getId() != null) {
+                    animalId = animal.getId();
+                }
             }
         }
-
         return animalId;
     }
 
     private List<FichaAnimal> obtenerAnimalesConFichaFiltrados(FiltrosAnimalesAdminDto filtrosDto) {
-
-        return fichaAnimalService.obtenerResultadoFiltrosAdmin(filtrosDto);
+        List<FichaAnimal> resultado = fichaAnimalService.obtenerResultadoFiltrosAdmin(filtrosDto);
+        return resultado;
     }
 
     private void cargarEstadisticas(Model model) {
-
         long totalRegistrados = fichaAnimalService.obtenerTotalAnimalesRegistrados();
         long totalUrgentes = fichaAnimalService.obtenerTotalUrgentes();
         long totalEnAdopcion = fichaAnimalService.obtenerTotalEnAdopcion();
@@ -457,5 +512,4 @@ public class FichaAnimalController {
 
         model.addAttribute("estadisticas", estadisticas);
     }
-
 }

@@ -1,9 +1,6 @@
 package com.protectora.tinkuy.services;
 
-import com.protectora.tinkuy.dto.DetallePersonaAdminDto;
-import com.protectora.tinkuy.dto.EstadisticasPersonasAdminDto;
-import com.protectora.tinkuy.dto.FiltrosPersonaAdminDto;
-import com.protectora.tinkuy.dto.ListadoPersonasDto;
+import com.protectora.tinkuy.dto.*;
 
 import java.util.List;
 
@@ -16,4 +13,10 @@ public interface PersonaService {
     List<ListadoPersonasDto> listarPersonasParaTabla(FiltrosPersonaAdminDto filtro);
 
     DetallePersonaAdminDto obtenerDetalleAdmin(Long id);
+
+    PersonaEdicionDto obtenerDtoEdicion(Long id);
+
+    void editarPersona(Long id, PersonaEdicionDto dto);
+
+    void darDeBaja(Long id);
 }

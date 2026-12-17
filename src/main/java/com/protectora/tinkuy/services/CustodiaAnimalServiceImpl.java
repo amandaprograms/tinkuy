@@ -16,18 +16,6 @@ public class CustodiaAnimalServiceImpl implements CustodiaAnimalService {
 
     private final CustodiaAnimalRepository custodiaAnimalRepository;
 
-//    @Override
-//    public List<CustodiaAnimal> obtenerPorAnimalId(Long animalId) {
-//
-//        List<CustodiaAnimal> resultado = new ArrayList<>();
-//
-//        if (animalId != null) {
-//            resultado = custodiaAnimalRepository.findByAnimalId(animalId);
-//        }
-//
-//        return resultado;
-//    }
-
     @Override
     public List<CustodiaAnimal> obtenerHistorialCustodiasPorAnimalId(Long animalId) {
 

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+    <div th:replace="~{fragments/menu :: movil}"></div>
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
+        </div>
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4"
+                  th:with="animalFallecido=${animalFallecido != null and animalFallecido == true},
+                           solicitudCerrada=${solicitud.estadoSolicitud != null and (solicitud.estadoSolicitud.name() == 'RECHAZADA' or solicitud.estadoSolicitud.name() == 'CANCELADA')},
+                           solicitudAprobada=${solicitud.estadoSolicitud != null and solicitud.estadoSolicitud.name() == 'APROBADA'},
+                           puedeGestionarAdopcion=${solicitud.tipoSolicitud != null and solicitud.tipoSolicitud.name() == 'ADOPCION' and solicitudAprobada and !documentoVinculanteFormalizado},
+                           gestionAdopcionHabilitada=${puedeGestionarAdopcion and !animalFallecido}">
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                    <div class="flex-grow-1">
+                        <header th:replace="~{fragments/cabeceraPagina :: cabecera('Solicitud #' + ${solicitud.id}, ~{fragments/cabeceraPagina :: sinAcciones}, true)}"></header>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-end gap-2">
+                        <div th:replace="~{fragments/accionesCabecera :: volver('/solicitud/')}"></div>
+
+                        <div class="col-6 col-sm-auto" th:if="${puedeGestionarAdopcion}">
+                            <a aria-label="Gestión de adopción"
+                               class="btn color-acento py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+                               th:aria-disabled="${!gestionAdopcionHabilitada}"
+                               th:classappend="${!gestionAdopcionHabilitada} ? ' disabled'"
+                               th:href="${gestionAdopcionHabilitada} ? @{/solicitud/{id}/gestionAdopcion(id=${solicitud.id})} : '#'"
+                               th:onclick="${!gestionAdopcionHabilitada} ? 'return false;' : null"
+                               th:tabindex="${!gestionAdopcionHabilitada} ? '-1' : null"
+                               th:title="${gestionAdopcionHabilitada} ? 'Gestión de adopción' : 'No se puede gestionar la adopción porque el animal ha fallecido'">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: editar(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                <span>Gestión de adopción</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-problema mb-3"
+                     id="alertaAnimalFallecidoDetalleSolicitud"
+                     role="alert"
+                     th:if="${animalFallecido and !solicitudCerrada and !documentoVinculanteFormalizado and solicitudAprobada}">
+                    <p class="my-auto">No se puede gestionar la adopción porque el animal ha fallecido.</p>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-problema mb-3"
+                     role="alert"
+                     th:if="${mensajeAlertaDocumentoVinculante != null}">
+                    <p class="my-auto" th:text="${mensajeAlertaDocumentoVinculante}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-problema mb-3"
+                     role="alert"
+                     th:if="${mensajeError != null}">
+                    <p class="my-auto" th:text="${mensajeError}"></p>
+                </div>
+
+                <div aria-live="polite"
+                     class="alerta-correcto mb-3"
+                     role="status"
+                     th:if="${mensajeExito != null}">
+                    <p class="my-auto" th:text="${mensajeExito}"></p>
+                </div>
+
+                <!-- Fila superior: Solicitud de ... y Animal solicitado con la misma altura -->
+                <div class="row g-3 align-items-stretch mb-3">
+
+                    <div class="col-12 col-lg-8 d-flex flex-column">
+                        <section aria-label="Información general de la solicitud"
+                                 class="p-3 p-md-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                                <div class="d-flex align-items-center gap-2">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: solicitudes_menu(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <span class="fw-semibold"
+                                          th:text="${solicitud.tipoSolicitud != null ? 'Solicitud de ' + solicitud.tipoSolicitud.etiqueta + ' #' + solicitud.id : 'Solicitud #' + solicitud.id}">Solicitud de adopción #1</span>
+                                </div>
+
+                                <div class="text-sm-end"
+                                     th:if="${solicitud.estadoSolicitud != null}"
+                                     th:switch="${estadoEtiqueta}"
+                                     th:with="estadoEtiqueta=${solicitud.estadoSolicitud.etiqueta}">
+                                    <span class="estado-solicitud-detalle estado-solicitud-pendiente"
+                                          th:case="'Pendiente'">
+                                        <span class="small">Estado:</span>
+                                        <span class="fw-semibold" th:text="${estadoEtiqueta}">Pendiente</span>
+                                    </span>
+
+                                    <span class="estado-solicitud-detalle estado-solicitud-espera"
+                                          th:case="'Esperando cuestionario'">
+                                        <span class="small">Estado:</span>
+                                        <span class="fw-semibold"
+                                              th:text="${estadoEtiqueta}">Esperando cuestionario</span>
+                                    </span>
+
+                                    <span class="estado-solicitud-detalle estado-solicitud-espera"
+                                          th:case="'Esperando revisión'">
+                                        <span class="small">Estado:</span>
+                                        <span class="fw-semibold" th:text="${estadoEtiqueta}">Esperando revisión</span>
+                                    </span>
+
+                                    <span class="estado-solicitud-detalle estado-solicitud-tramite"
+                                          th:case="'En trámite'">
+                                        <span class="small">Estado:</span>
+                                        <span class="fw-semibold" th:text="${estadoEtiqueta}">En trámite</span>
+                                    </span>
+
+                                    <span class="estado-solicitud-detalle estado-solicitud-aprobada"
+                                          th:case="'Aprobada'">
+                                        <span class="small">Estado:</span>
+                                        <span class="fw-semibold" th:text="${estadoEtiqueta}">Aprobada</span>
+                                    </span>
+
+                                    <span class="estado-solicitud-detalle estado-solicitud-rechazada"
+                                          th:case="'Rechazada'">
+                                        <span class="small">Estado:</span>
+                                        <span class="fw-semibold" th:text="${estadoEtiqueta}">Rechazada</span>
+                                    </span>
+
+                                    <span class="estado-solicitud-detalle estado-solicitud-cancelada" th:case="*">
+                                        <span class="small">Estado:</span>
+                                        <span class="fw-semibold" th:text="${estadoEtiqueta}">Cancelada</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-6 col-sm-4">
+                                    <div class="small texto-suave d-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: fechas_destacadas(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Fecha de solicitud</span>
+                                    </div>
+                                    <div class="fw-semibold mt-1"
+                                         th:text="${solicitud.fechaSolicitud != null ? #temporals.format(solicitud.fechaSolicitud, 'dd/MM/yyyy HH:mm') : '-'}">
+                                        -
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-sm-4">
+                                    <div class="small texto-suave d-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: ultima_actualizacion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Última actualización</span>
+                                    </div>
+                                    <div class="fw-semibold mt-1"
+                                         th:text="${solicitud.fechaActualizacion != null ? #temporals.format(solicitud.fechaActualizacion, 'dd/MM/yyyy HH:mm') : '-'}">
+                                        -
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-sm-4">
+                                    <div class="small texto-suave d-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: ultimo_acceso(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Fecha de resolución</span>
+                                    </div>
+                                    <div class="fw-semibold mt-1"
+                                         th:text="${solicitud.fechaResolucion != null ? #temporals.format(solicitud.fechaResolucion, 'dd/MM/yyyy HH:mm') : '-'}">
+                                        -
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-sm-4" th:if="${solicitud.fechaCancelacion != null}">
+                                    <div class="small texto-suave d-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: fecha_baja(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Fecha de cancelación</span>
+                                    </div>
+                                    <div class="fw-semibold mt-1"
+                                         th:text="${#temporals.format(solicitud.fechaCancelacion, 'dd/MM/yyyy HH:mm')}">
+                                        -
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-12 col-lg-4 d-flex flex-column">
+                        <section aria-label="Animal solicitado"
+                                 class="p-3 p-md-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                <div class="d-flex align-items-center gap-2">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: especie(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Animal solicitado</h2>
+                                </div>
+                                <a class="btn btn-sm color-principal-suave d-inline-flex align-items-center gap-1"
+                                   th:href="@{/animal/{id}(id=${animal.id})}"
+                                   th:if="${animal != null and animal.id != null}">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                    <span>Ver ficha</span>
+                                </a>
+                            </div>
+
+                            <div th:if="${animal != null}">
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 small p-1">
+                                    <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: sobre_mi(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Nombre</span>
+                                    </span>
+                                    <span class="fw-semibold text-end"
+                                          th:text="${animal.nombre != null and !#strings.isEmpty(animal.nombre) ? animal.nombre : 'Sin nombre'}">-</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center gap-2 small p-1 mt-1"
+                                     th:if="${animal.sexo != null}">
+                                    <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: indeterminado(clase='icono-svg icono-mini', color='var(--color-gris-oscuro)')}"></th:block>
+                                        <span>Sexo</span>
+                                    </span>
+                                    <span class="fw-semibold text-end d-inline-flex align-items-center gap-1">
+                                        <span th:if="${animal.sexo.name() == 'HEMBRA'}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: hembra(clase='icono-svg icono-mini')}"></th:block>
+                                        </span>
+                                        <span th:if="${animal.sexo.name() == 'MACHO'}">
+                                            <th:block
+                                                    th:replace="~{fragments/iconos :: macho(clase='icono-svg icono-mini')}"></th:block>
+                                        </span>
+                                        <span th:text="${animal.sexo.name() == 'DESCONOCIDO' ? '-' : animal.sexo.etiqueta}">-</span>
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 small p-1 mt-1"
+                                     th:with="anios=${animal.fechaNacimiento != null ? T(java.time.temporal.ChronoUnit).YEARS.between(animal.fechaNacimiento, T(java.time.LocalDate).now()) : null}">
+                                    <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: calendario_campo(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Edad</span>
+                                    </span>
+                                    <span class="fw-semibold text-end"
+                                          th:text="${anios == null ? '-' : (anios < 1 ? 'Cachorro' : (anios == 1 ? '1 año' : anios + ' años'))}">-</span>
+                                </div>
+                            </div>
+
+                            <span class="texto-suave small" th:if="${animal == null}">No hay ningún animal asociado a esta solicitud</span>
+                        </section>
+                    </div>
+
+                </div>
+
+                <!-- Fila inferior: Comentarios con la misma altura que Persona solicitante y Cuestionario apilados -->
+                <div class="row g-3 align-items-stretch">
+
+                    <div class="col-12 col-lg-8 d-flex flex-column">
+                        <section aria-label="Comentarios"
+                                 class="p-3 p-md-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm h-100 d-flex flex-column">
+                            <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                <h2 class="h6 fw-bold mb-0">Comentarios</h2>
+                            </div>
+
+                            <div class="comentario-solicitud comentario-solicitud-solicitante">
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                    <div class="small fw-semibold comentario-solicitud-titulo d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Comentarios del solicitante</span>
+                                    </div>
+                                    <span class="small texto-suave">Solicitante</span>
+                                </div>
+                                <p class="mb-0 small"
+                                   th:text="${solicitud.comentariosSolicitud != null and !#strings.isEmpty(solicitud.comentariosSolicitud) ? solicitud.comentariosSolicitud : 'Sin comentarios indicados.'}">
+                                    -</p>
+                            </div>
+
+                            <div class="comentario-solicitud comentario-solicitud-interno">
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                    <div class="small fw-semibold comentario-solicitud-titulo d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Comentarios internos</span>
+                                    </div>
+                                    <span class="small texto-suave">Solo equipo</span>
+                                </div>
+                                <p class="mb-0 small"
+                                   th:text="${solicitud.comentariosInternos != null and !#strings.isEmpty(solicitud.comentariosInternos) ? solicitud.comentariosInternos : 'Sin comentarios internos registrados'}">
+                                    -</p>
+                            </div>
+
+                            <div class="comentario-solicitud comentario-solicitud-motivo"
+                                 th:if="${solicitud.motivoRechazo != null and !#strings.isEmpty(#strings.trim(solicitud.motivoRechazo))}">
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                    <div class="small fw-semibold comentario-solicitud-titulo d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Motivo de rechazo</span>
+                                    </div>
+                                    <span class="small texto-suave">Resolución</span>
+                                </div>
+                                <p class="mb-0 small" th:text="${solicitud.motivoRechazo}">-</p>
+                            </div>
+
+                            <div class="comentario-solicitud comentario-solicitud-motivo"
+                                 th:if="${solicitud.motivoCancelacion != null and !#strings.isEmpty(#strings.trim(solicitud.motivoCancelacion))}">
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                    <div class="small fw-semibold comentario-solicitud-titulo d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Motivo de cancelación</span>
+                                    </div>
+                                    <span class="small texto-suave">Resolución</span>
+                                </div>
+                                <p class="mb-0 small" th:text="${solicitud.motivoCancelacion}">-</p>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+
+                        <section aria-label="Persona solicitante"
+                                 class="p-3 p-md-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                <div class="d-flex align-items-center gap-2">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: persona(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                    <h2 class="h6 fw-bold mb-0">Persona solicitante</h2>
+                                </div>
+                                <a class="btn btn-sm color-principal-suave d-inline-flex align-items-center gap-1"
+                                   th:href="@{/persona/{id}(id=${solicitud.persona.id})}"
+                                   th:if="${solicitud.persona != null and solicitud.persona.id != null}">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: ver_ficha(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                    <span>Ver ficha</span>
+                                </a>
+                            </div>
+
+                            <div class="p-1" th:if="${solicitud.persona != null}">
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 small">
+                                    <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: personas_menu(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Nombre</span>
+                                    </span>
+                                    <span class="fw-semibold text-end"
+                                          th:text="${nombrePersona != null and !#strings.isEmpty(nombrePersona) ? nombrePersona : '-'}">-</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 small mt-1"
+                                     th:if="${solicitud.persona.email != null and !#strings.isEmpty(solicitud.persona.email)}">
+                                    <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: email_usuario(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>E-mail</span>
+                                    </span>
+                                    <span class="fw-semibold text-end" th:text="${solicitud.persona.email}">-</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 small mt-1"
+                                     th:if="${solicitud.persona.telefono != null and !#strings.isEmpty(solicitud.persona.telefono)}">
+                                    <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: telefono_contacto(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                                        <span>Teléfono</span>
+                                    </span>
+                                    <span class="fw-semibold text-end"
+                                          th:text="${(solicitud.persona.prefijoPais != null and !#strings.isEmpty(solicitud.persona.prefijoPais) ? solicitud.persona.prefijoPais + ' ' : '') + solicitud.persona.telefono}">-</span>
+                                </div>
+                            </div>
+
+                            <span class="texto-suave small" th:if="${solicitud.persona == null}">No hay ninguna persona asociada a esta solicitud</span>
+                        </section>
+
+                        <section aria-label="Documentación y cuestionario"
+                                 class="p-3 p-md-4 rounded-4 borde-controles-form tarjeta-estandar shadow-sm flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom fw-bold titulo-tarjeta">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: documento(clase='icono-svg mb-1', color='currentColor')}"></th:block>
+                                <h2 class="h6 fw-bold mb-0">Cuestionario</h2>
+                            </div>
+
+                            <div th:if="${cuestionario != null}">
+                                <div class="d-flex justify-content-between align-items-baseline gap-2 small mt-1"
+                                     th:if="${cuestionario.fechaRegistro != null}">
+                                    <span class="texto-suave">Fecha de registro</span>
+                                    <span class="fw-semibold text-end"
+                                          th:text="${#temporals.format(cuestionario.fechaRegistro, 'dd/MM/yyyy HH:mm')}">-</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center gap-2 small mt-2"
+                                     th:if="${cuestionario.urlArchivo != null and !#strings.isEmpty(cuestionario.urlArchivo)}">
+                                    <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: documento(clase='icono-svg icono-mini', color='var(--color-principal)')}"></th:block>
+                                        <span>Documento</span>
+                                    </span>
+                                    <a class="btn btn-sm color-principal-suave text-decoration-none"
+                                       target="_blank"
+                                       th:href="@{/solicitud/{id}/cuestionario/archivo(id=${solicitud.id})}">Abrir
+                                        documento</a>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-baseline gap-2 small p-1"
+                                 th:if="${cuestionario == null}">
+                                <span class="texto-suave d-inline-flex align-items-center gap-1">
+                                    <th:block
+                                            th:replace="~{fragments/iconos :: documento(clase='icono-svg icono-mini', color='var(--color-principal)')}"></th:block>
+                                    <span>Documento</span>
+                                </span>
+                                <span class="fw-semibold text-end">No disponible</span>
+                            </div>
+                        </section>
+
+                    </div>
+
+                </div>
+
+                <div class="row g-2 w-100 align-items-center justify-content-center justify-content-lg-end pt-4 mt-1">
+                    <div class="col-12 col-sm-auto me-lg-auto">
+                        <button aria-label="Añadir comentario interno"
+                                class="btn color-muy-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2 fw-semibold"
+                                data-bs-target="#modalComentarioInterno"
+                                data-bs-toggle="modal"
+                                type="button">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: campo_texto_simple(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                            <span>Añadir comentario interno</span>
+                        </button>
+                    </div>
+
+                    <div class="col-12 col-sm-auto">
+                        <button aria-label="Cancelar solicitud"
+                                class="btn color-claro py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                data-accion="cancelar"
+                                data-bs-target="#modalAccionSolicitud"
+                                data-bs-toggle="modal"
+                                th:data-url="@{/solicitud/{id}/cancelar(id=${solicitud.id})}"
+                                th:disabled="${solicitud.estadoSolicitud == null or solicitud.estadoSolicitud.name() != 'APROBADA' or documentoVinculanteFormalizado}"
+                                type="button">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: cancelar_accion(clase='icono-svg icono-mini', color='currentColor')}"></th:block>
+                            <span>Cancelar</span>
+                        </button>
+                    </div>
+
+                    <div class="col-12 col-sm-auto">
+                        <button aria-label="Rechazar solicitud"
+                                class="btn color-acento-fuerte py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                data-accion="rechazar"
+                                data-bs-target="#modalAccionSolicitud"
+                                data-bs-toggle="modal"
+                                th:data-url="@{/solicitud/{id}/rechazar(id=${solicitud.id})}"
+                                th:disabled="${solicitud.estadoSolicitud == null or solicitud.estadoSolicitud.name() != 'PENDIENTE'}"
+                                type="button">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: cerrar(clase='icono-svg icono-boton', color=null)}"></th:block>
+                            <span>Rechazar</span>
+                        </button>
+                    </div>
+
+                    <div class="col-12 col-sm-auto">
+                        <button aria-label="Aprobar solicitud"
+                                class="btn color-principal py-2 px-3 w-100 text-nowrap d-inline-flex align-items-center justify-content-center gap-2"
+                                data-accion="aceptar"
+                                data-bs-target="#modalAccionSolicitud"
+                                data-bs-toggle="modal"
+                                th:data-url="@{/solicitud/{id}/aceptar(id=${solicitud.id})}"
+                                th:disabled="${solicitud.estadoSolicitud == null or solicitud.estadoSolicitud.name() != 'PENDIENTE'}"
+                                type="button">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: check(clase='icono-svg icono-mini')}"></th:block>
+                            <span>Aprobar solicitud</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div aria-hidden="true"
+                     aria-labelledby="modalComentarioInternoTitulo"
+                     aria-modal="true"
+                     class="modal fade"
+                     id="modalComentarioInterno"
+                     tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form method="post"
+                                  th:action="@{/solicitud/{id}/comentario-interno(id=${solicitud.id})}">
+                                <input th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}"
+                                       type="hidden">
+
+                                <div class="modal-header">
+                                    <h2 class="modal-title fs-5" id="modalComentarioInternoTitulo">
+                                        Añadir comentario interno
+                                    </h2>
+                                    <button aria-label="Cerrar" class="btn-close"
+                                            data-bs-dismiss="modal" type="button"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    <p class="mb-3 texto-suave small">
+                                        Este comentario es solo visible para el equipo de administración y no se muestra
+                                        al solicitante.
+                                    </p>
+                                    <label class="form-label small fw-semibold" for="textoComentarioInterno">
+                                        Comentario interno
+                                    </label>
+                                    <textarea class="form-control"
+                                              id="textoComentarioInterno"
+                                              name="comentarioInterno"
+                                              required
+                                              rows="4"
+                                              th:text="${solicitud.comentariosInternos}"></textarea>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button class="btn color-claro" data-bs-dismiss="modal" type="button">Volver
+                                    </button>
+                                    <button class="btn color-principal" type="submit">Guardar comentario</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div aria-hidden="true"
+                     aria-labelledby="modalAccionSolicitudTitulo"
+                     aria-modal="true"
+                     class="modal fade"
+                     id="modalAccionSolicitud"
+                     tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form id="formAccionSolicitud" method="post">
+                                <input th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}"
+                                       type="hidden">
+
+                                <div class="modal-header">
+                                    <h2 class="modal-title fs-5" id="modalAccionSolicitudTitulo">
+                                        Confirmar acción
+                                    </h2>
+                                    <button aria-label="Cerrar" class="btn-close"
+                                            data-bs-dismiss="modal" type="button"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    <p class="mb-2" id="modalAccionSolicitudPregunta">
+                                        ¿Estás seguro de que deseas realizar esta acción?
+                                    </p>
+                                    <p class="mb-3 texto-suave small" id="modalAccionSolicitudDetalle"></p>
+
+                                    <div class="d-none" id="bloqueMotivoAccion">
+                                        <label class="form-label small fw-semibold"
+                                               for="motivoAccion"
+                                               id="etiquetaMotivoAccion">Motivo</label>
+                                        <textarea class="form-control"
+                                                  id="motivoAccion"
+                                                  name="motivo"
+                                                  rows="3"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button class="btn color-claro" data-bs-dismiss="modal" type="button">Volver
+                                    </button>
+                                    <button class="btn color-principal" id="btnConfirmarAccionSolicitud" type="submit">
+                                        Confirmar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/solicitud-formulario-admin.js}"></script>
+</body>
+</html>

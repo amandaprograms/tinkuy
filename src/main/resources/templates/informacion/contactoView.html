@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecera}"></head>
+<body>
+<div class="container-fluid min-vh-100 d-flex flex-column">
+
+    <div th:replace="~{fragments/menu :: movil}"></div>
+
+    <div class="row flex-grow-1 flex-nowrap pt-md-0 pt-5">
+
+        <div class="col-auto px-0 border-end d-none d-md-block menu-admin">
+            <nav th:replace="~{fragments/menu :: menu}"></nav>
+        </div>
+
+        <div class="col overflow-x-hidden">
+            <main class="py-4 px-3 px-md-4 pagina-contacto-user">
+                <div class="container-xxl px-0">
+
+                    <header th:replace="~{fragments/cabeceraPagina :: cabecera('Contacto', ~{:: .accion-volver-usuario}, false)}">
+                        <div class="accion-volver-usuario">
+                            <a class="btn color-claro rounded-3 d-inline-flex align-items-center gap-2"
+                               id="btnVolver"
+                               th:href="@{/animales}">
+                                <th:block
+                                        th:replace="~{fragments/iconos :: volver(clase='icono-svg icono-boton', color='currentColor')}"></th:block>
+                                Volver
+                            </a>
+                        </div>
+                    </header>
+
+                    <section aria-label="Presentación de contacto" class="mb-4">
+                        <article
+                                class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar overflow-hidden position-relative">
+                            <div class="ratio ratio-21x9">
+                                <img alt="Un perro y un gato acercándose cariñosamente"
+                                     class="w-100 h-100 object-fit-cover d-block"
+                                     th:src="@{/images/contacto_animales.jpg}">
+                            </div>
+
+                            <div class="position-absolute top-50 end-0 translate-middle-y w-100 px-3 px-md-4">
+                                <div class="row justify-content-end">
+                                    <div class="col-12 col-md-8 col-lg-5">
+                                        <div class="card rounded-4 borde-controles-form shadow tarjeta-estandar">
+                                            <div class="card-body p-4 p-lg-5">
+                                                <p class="small fw-semibold texto-color-principal-oscuro mb-2">
+                                                    Contacto
+                                                </p>
+
+                                                <h2 class="h2 fw-bold color-texto mb-3">
+                                                    Gracias por estar aquí
+                                                </h2>
+
+                                                <p class="texto-suave mb-4">
+                                                    ¿Tienes alguna duda, quieres colaborar o necesitas
+                                                    más información? Estamos aquí para ayudarte.
+                                                </p>
+
+                                                <a class="btn color-principal rounded-3 px-4 py-2 d-inline-flex align-items-center gap-2 fw-semibold"
+                                                   href="#datos-contacto">
+                                                    <span>Ponte en contacto</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section aria-label="Datos de contacto" class="mb-4" id="datos-contacto">
+                        <div class="text-center mb-4">
+                            <h2 class="h4 fw-bold titulo-tarjeta-user mb-1">
+                                ¿Cómo puedes encontrarnos?
+                            </h2>
+                            <p class="texto-suave mb-0">
+                                Estaremos encantados de atenderte y resolver tus dudas.
+                            </p>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <article
+                                        class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 text-center">
+                                    <div class="mb-3">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: telefono_contacto(clase='icono-svg icono-menu', color='var(--color-principal-oscuro)')}"></th:block>
+                                    </div>
+
+                                    <h3 class="h5 fw-bold color-texto mb-2">
+                                        Teléfono
+                                    </h3>
+
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro"
+                                       href="tel:000000000">
+                                        000 000 000
+                                    </a>
+
+                                    <p class="small texto-suave mt-2 mb-0">
+                                        Estamos disponibles para atenderte.
+                                    </p>
+                                </article>
+                            </div>
+
+                            <!-- Correo electrónico -->
+                            <div class="col-12 col-md-4">
+                                <article
+                                        class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 text-center">
+                                    <div class="mb-3">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: correo(clase='icono-svg icono-menu', color='var(--color-principal-oscuro)')}"></th:block>
+                                    </div>
+
+                                    <h3 class="h5 fw-bold color-texto mb-2">
+                                        Correo electrónico
+                                    </h3>
+
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro text-break"
+                                       href="mailto:protectoratinkuy@gmail.com">
+                                        protectoratinkuy@gmail.com
+                                    </a>
+
+                                    <p class="small texto-suave mt-2 mb-0">
+                                        Escríbenos y te responderemos lo antes posible.
+                                    </p>
+                                </article>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <article
+                                        class="card h-100 rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 text-center">
+                                    <div class="mb-3">
+                                        <th:block
+                                                th:replace="~{fragments/iconos :: ubicacion(clase='icono-svg icono-menu', color='var(--color-principal-oscuro)')}"></th:block>
+                                    </div>
+
+                                    <h3 class="h5 fw-bold color-texto mb-2">
+                                        ¿Dónde estamos?
+                                    </h3>
+
+                                    <p class="color-texto mb-2">
+                                        Parque de Bens, 15011 A Coruña
+                                    </p>
+
+                                    <a class="text-decoration-none fw-semibold texto-color-principal-oscuro"
+                                       href="https://www.google.com/maps/search/?api=1&amp;query=43.3645,-8.4422"
+                                       rel="noopener noreferrer"
+                                       target="_blank">
+                                        Cómo llegar
+                                    </a>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Mapa de Google Maps -->
+                    <section aria-label="Ubicación en el mapa" class="mb-4">
+                        <article class="card rounded-4 borde-controles-form shadow-sm tarjeta-estandar p-4 p-md-5">
+                            <div class="text-center mb-4">
+                                <h2 class="h4 fw-bold titulo-tarjeta-user mb-1">
+                                    Ven a conocernos
+                                </h2>
+                                <p class="texto-suave mb-0">
+                                    Consulta nuestra ubicación y descubre cómo llegar.
+                                </p>
+                            </div>
+
+                            <div class="ratio ratio-21x9 rounded-4 overflow-hidden">
+                                <iframe allowfullscreen
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade"
+                                        src="https://www.google.com/maps?q=43.3645,-8.4422&amp;output=embed"
+                                        title="Ubicación de la protectora Tinkuy">
+                                </iframe>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- Mensaje final -->
+                    <footer class="mt-4 pt-2 text-center">
+                        <hr class="linea-degradado my-3">
+                        <p class="fw-semibold color-texto d-inline-flex align-items-center justify-content-center gap-2 mb-1">
+                            <th:block
+                                    th:replace="~{fragments/iconos :: corazon(clase='icono-svg icono-mini', color='var(--color-acento)')}"></th:block>
+                            <span>Juntos, hacemos la diferencia.</span>
+                        </p>
+                        <p class="small texto-suave mb-1">
+                            Tinkuy · Protectora de animales
+                        </p>
+                        <p class="small mb-0">
+                            <a class="text-decoration-none texto-suave" th:href="@{/creditosImagenes}">
+                                Créditos de imágenes
+                            </a>
+                        </p>
+                    </footer>
+
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+</body>
+</html>

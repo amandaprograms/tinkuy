@@ -4,8 +4,11 @@ import com.protectora.tinkuy.dto.AnimalCompletoDto;
 import com.protectora.tinkuy.entities.*;
 import com.protectora.tinkuy.enumerations.EstadoSolicitudEnum;
 import com.protectora.tinkuy.enumerations.SituacionAnimalEnum;
+import com.protectora.tinkuy.enumerations.TipoEstanciaEnum;
 import com.protectora.tinkuy.enumerations.TipoSolicitudEnum;
 import com.protectora.tinkuy.exceptions.ValidacionException;
+import com.protectora.tinkuy.repositories.CustodiaAnimalRepository;
+import com.protectora.tinkuy.repositories.EstanciaAnimalRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +30,9 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
     private final ArchivosService archivosService;
     private final SolicitudAnimalService solicitudAnimalService;
     private final AnimalFallecimientoService animalFallecimientoService;
+    private final CustodiaAnimalRepository custodiaAnimalRepository;
+    private final EstanciaAnimalRepository estanciaAnimalRepository;
+    private final DocumentoAdopcionService documentoAdopcionService;
 
     @Override
     @Transactional
@@ -42,6 +48,12 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
         if (animalCompletoDto.isUrgente() && animalCompletoDto.getMotivoUrgencia() == null) {
 
             throw new ValidacionException("Debes indicar el motivo de urgencia");
+        }
+
+        TipoEstanciaEnum ubicacionInicial = animalCompletoDto.getUbicacionInicial();
+        if (ubicacionInicial != TipoEstanciaEnum.PROTECTORA && ubicacionInicial != TipoEstanciaEnum.OTRO) {
+
+            throw new ValidacionException("ubicacionInicial", "Debes seleccionar una ubicación inicial válida");
         }
 
         String numeroMicrochip = normalizarMicrochip(animalCompletoDto.getNumeroMicrochip());
@@ -67,12 +79,17 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
 
         animal = animalService.agregar(animal);
 
+        LocalDateTime fechaAlta = LocalDateTime.now();
+
         FichaAnimal ficha = new FichaAnimal();
         ficha.setAnimal(animal);
         ficha.setNumeroMicrochip(numeroMicrochip);
-        ficha.setFechaAlta(LocalDateTime.now());
+        ficha.setFechaAlta(fechaAlta);
 
-        boolean urgente = animalCompletoDto.isUrgente();
+        boolean urgente = false;
+        if (animalCompletoDto.isUrgente()) {
+            urgente = true;
+        }
 
         ficha.setUrgente(urgente);
 
@@ -95,6 +112,20 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
         ficha.setDisponibleAcogida(animalCompletoDto.isDisponibleAcogida());
 
         fichaAnimalService.agregar(ficha);
+
+        CustodiaAnimal custodiaInicial = new CustodiaAnimal();
+        custodiaInicial.setFechaInicio(fechaAlta);
+        custodiaInicial.setFechaFin(null);
+        custodiaInicial.setAnimal(animal);
+        custodiaInicial.setPersona(null);
+        custodiaAnimalRepository.save(custodiaInicial);
+
+        EstanciaAnimal estanciaInicial = new EstanciaAnimal();
+        estanciaInicial.setTipoEstancia(ubicacionInicial);
+        estanciaInicial.setFechaInicio(fechaAlta);
+        estanciaInicial.setFechaFin(null);
+        estanciaInicial.setAnimal(animal);
+        estanciaAnimalRepository.save(estanciaInicial);
 
         List<MultipartFile> imagenes = animalCompletoDto.getImagenesAGuardar();
 
@@ -129,27 +160,26 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
                 if (indicePrincipal == -1) {
 
                     boolean encontrado = false;
+                    int indiceBusqueda = 0;
 
-                    for (int i = 0; i < imagenes.size(); i++) {
+                    for (MultipartFile archivo : imagenes) {
 
                         if (!encontrado) {
-                            MultipartFile archivo = imagenes.get(i);
-
                             if (archivo != null && !archivo.isEmpty()) {
-                                indicePrincipal = i;
+                                indicePrincipal = indiceBusqueda;
                                 encontrado = true;
                             }
                         }
+                        indiceBusqueda = indiceBusqueda + 1;
                     }
                 }
 
                 if (indicePrincipal != -1) {
 
                     int orden = 1;
+                    int indiceActual = 0;
 
-                    for (int i = 0; i < imagenes.size(); i++) {
-
-                        MultipartFile archivo = imagenes.get(i);
+                    for (MultipartFile archivo : imagenes) {
 
                         if (archivo != null && !archivo.isEmpty()) {
 
@@ -167,15 +197,16 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
                                 imagen.setTextoAlternativo("Fotografía del animal");
                             }
 
-                            if (i == indicePrincipal) {
+                            if (indiceActual == indicePrincipal) {
                                 imagen.setOrden(0);
                             } else {
                                 imagen.setOrden(orden);
-                                orden++;
+                                orden = orden + 1;
                             }
 
                             imagenAnimalService.agregar(imagen);
                         }
+                        indiceActual = indiceActual + 1;
                     }
                 }
 
@@ -199,7 +230,8 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
     @Transactional(readOnly = true)
     public FichaAnimal obtenerAnimalCompletoParaEditar(Long id) {
 
-        return fichaAnimalService.obtenerPorId(id);
+        FichaAnimal ficha = fichaAnimalService.obtenerPorId(id);
+        return ficha;
     }
 
     @Override
@@ -268,9 +300,13 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
         ficha.setNumeroMicrochip(numeroMicrochip);
 
         if (!bloquearUrgencia) {
-            ficha.setUrgente(animalCompletoDto.isUrgente());
-
+            boolean urgenteEditado = false;
             if (animalCompletoDto.isUrgente()) {
+                urgenteEditado = true;
+            }
+            ficha.setUrgente(urgenteEditado);
+
+            if (urgenteEditado) {
                 ficha.setMotivoUrgencia(animalCompletoDto.getMotivoUrgencia());
                 ficha.setDetalleUrgencia(animalCompletoDto.getDetalleUrgencia());
             } else {
@@ -292,7 +328,7 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
         boolean bloquearAdopcion = false;
         boolean bloquearAcogida = false;
 
-        if (SituacionAnimalEnum.EN_TRAMITE_ADOPCION.getEtiqueta().equals(situacionActual)) {
+        if (SituacionAnimalEnum.ESPERANDO_ENTREGA.getEtiqueta().equals(situacionActual)) {
             bloquearAdopcion = true;
         }
 
@@ -304,28 +340,41 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
         if (SituacionAnimalEnum.NO_DISPONIBLE.getEtiqueta().equals(situacionActual)) {
 
             Long animalId = ficha.getAnimal().getId();
-
-            Set<Long> animalesIds = new HashSet<>();
-            animalesIds.add(animalId);
-
-            Map<Long, Solicitud> ultimasSolicitudes =
-                    solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
-
-            Solicitud ultimaSolicitud = ultimasSolicitudes.get(animalId);
-
-            boolean adopcionAprobada = false;
-
-            if (ultimaSolicitud != null) {
-                if (ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA) {
-                    if (ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION) {
-                        adopcionAprobada = true;
+            boolean tieneDocumentoVinculanteCerrado = false;
+            List<DocumentoAdopcion> documentosAnimal = documentoAdopcionService.obtenerDocumentosPorAnimalId(animalId);
+            if (documentosAnimal != null) {
+                for (DocumentoAdopcion doc : documentosAnimal) {
+                    if (doc != null) {
+                        if (doc.getFechaAnulacion() != null || doc.getFechaResolucion() != null || doc.getFechaExtincion() != null) {
+                            tieneDocumentoVinculanteCerrado = true;
+                        }
                     }
                 }
             }
 
-            if (adopcionAprobada) {
-                bloquearAdopcion = true;
-                bloquearAcogida = true;
+            if (!tieneDocumentoVinculanteCerrado) {
+                Set<Long> animalesIds = new HashSet<>();
+                animalesIds.add(animalId);
+
+                Map<Long, Solicitud> ultimasSolicitudes =
+                        solicitudAnimalService.obtenerUltimasSolicitudesActivas(animalesIds);
+
+                Solicitud ultimaSolicitud = ultimasSolicitudes.get(animalId);
+
+                boolean adopcionAprobada = false;
+
+                if (ultimaSolicitud != null) {
+                    if (ultimaSolicitud.getEstadoSolicitud() == EstadoSolicitudEnum.APROBADA) {
+                        if (ultimaSolicitud.getTipoSolicitud() == TipoSolicitudEnum.ADOPCION) {
+                            adopcionAprobada = true;
+                        }
+                    }
+                }
+
+                if (adopcionAprobada) {
+                    bloquearAdopcion = true;
+                    bloquearAcogida = true;
+                }
             }
         }
 
@@ -343,11 +392,19 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
         } else {
 
             if (!bloquearAdopcion) {
-                ficha.setDisponibleAdopcion(animalCompletoDto.isDisponibleAdopcion());
+                boolean dispAdopcion = false;
+                if (animalCompletoDto.isDisponibleAdopcion()) {
+                    dispAdopcion = true;
+                }
+                ficha.setDisponibleAdopcion(dispAdopcion);
             }
 
             if (!bloquearAcogida) {
-                ficha.setDisponibleAcogida(animalCompletoDto.isDisponibleAcogida());
+                boolean dispAcogida = false;
+                if (animalCompletoDto.isDisponibleAcogida()) {
+                    dispAcogida = true;
+                }
+                ficha.setDisponibleAcogida(dispAcogida);
             }
         }
 
@@ -385,9 +442,11 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
             }
 
             ficha.setFechaFallecimiento(fechaFallecimiento);
-            ficha.setEsFechaFallecimientoEstimada(
-                    animalCompletoDto.isFechaFallecimientoEstimada()
-            );
+            boolean estimadaFallecimiento = false;
+            if (animalCompletoDto.isFechaFallecimientoEstimada()) {
+                estimadaFallecimiento = true;
+            }
+            ficha.setEsFechaFallecimientoEstimada(estimadaFallecimiento);
 
             if (!yaFallecido) {
                 animalFallecimientoService.procesarFallecimiento(ficha, fechaFallecimiento);
@@ -447,7 +506,7 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
                     }
 
                 } else if (clave.startsWith("nueva-")) {
-                    cantidadClavesNuevas++;
+                    cantidadClavesNuevas = cantidadClavesNuevas + 1;
                 } else {
                     throw new ValidacionException("Se ha recibido una fotografía no válida");
                 }
@@ -515,7 +574,7 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
 
                         if (indiceImagenNueva < idsImagenesNuevas.size()) {
                             idsOrdenados.add(idsImagenesNuevas.get(indiceImagenNueva));
-                            indiceImagenNueva++;
+                            indiceImagenNueva = indiceImagenNueva + 1;
                         } else {
                             throw new ValidacionException("El orden de las fotografías no es válido");
                         }
@@ -530,7 +589,7 @@ public class AnimalCompletoServiceImpl implements AnimalCompletoService {
             imagenAnimalGestionService.reordenarImagenes(id, idsOrdenados);
         }
     }
-    
+
     private String normalizarMicrochip(String microchipCrudo) {
 
         String microchipNormalizado = null;

@@ -1,30 +1,27 @@
-function marcarFilasFallecidosEnTabla() {
-    let filas = document.querySelectorAll("#tablaAnimalesAdmin tbody tr");
-    let i = 0;
-
-    while (i < filas.length) {
-        let fila = filas[i];
-
-        if (fila.classList.contains("fila-suave") || fila.dataset.fallecido === "true") {
-            fila.classList.add("fila-suave");
-        } else {
-            fila.classList.remove("fila-suave");
-        }
-
-        i = i + 1;
-    }
-}
-
 document.addEventListener("DOMContentLoaded", function () {
+    function marcarFilasFallecidosEnTabla() {
+        let filas = document.querySelectorAll("#tablaAnimalesAdmin tbody tr");
+        for (let fila of filas) {
+            let esFallecido = false;
+            if (fila.classList.contains("fila-suave") || fila.dataset.fallecido === "true") {
+                esFallecido = true;
+            }
+            if (esFallecido) {
+                fila.classList.add("fila-suave");
+            } else {
+                fila.classList.remove("fila-suave");
+            }
+        }
+    }
 
     requestAnimationFrame(function () {
-
-        let tabla = initCustomDataTable("#tablaAnimalesAdmin", {
+        let opcionesTabla = {
             searchable: true,
             perPage: 5,
             columns: [{select: [0, 5, 11], sortable: false}],
             buscadorExterno: "#buscadorExterno"
-        });
+        };
+        let tabla = initCustomDataTable("#tablaAnimalesAdmin", opcionesTabla);
 
         marcarFilasFallecidosEnTabla();
 
@@ -32,7 +29,8 @@ document.addEventListener("DOMContentLoaded", function () {
             tabla.on("datatable.init", function () {
                 document.documentElement.classList.add("tabla-animales-lista");
                 marcarFilasFallecidosEnTabla();
-                document.dispatchEvent(new Event("tablaAnimalesInicializada"));
+                let eventoInicializada = new Event("tablaAnimalesInicializada");
+                document.dispatchEvent(eventoInicializada);
             });
 
             tabla.on("datatable.page", function () {
@@ -47,22 +45,25 @@ document.addEventListener("DOMContentLoaded", function () {
                 marcarFilasFallecidosEnTabla();
             });
         } else {
-            document.dispatchEvent(new Event("tablaAnimalesInicializada"));
+            let eventoFallback = new Event("tablaAnimalesInicializada");
+            document.dispatchEvent(eventoFallback);
         }
-
     });
 
+    let modalEliminar = document.querySelector("#modalEliminar");
+    if (modalEliminar) {
+        modalEliminar.addEventListener("show.bs.modal", function (event) {
+            let boton = event.relatedTarget;
+            if (boton) {
+                let elementoNombre = modalEliminar.querySelector("#modalEliminarNombre");
+                if (elementoNombre) {
+                    elementoNombre.textContent = boton.dataset.nombre;
+                }
+                let formularioEliminar = modalEliminar.querySelector("#formEliminar");
+                if (formularioEliminar) {
+                    formularioEliminar.action = boton.dataset.url;
+                }
+            }
+        });
+    }
 });
-
-let modalEliminar = document.querySelector("#modalEliminar");
-
-if (modalEliminar) {
-    modalEliminar.addEventListener("show.bs.modal", function (event) {
-        let boton = event.relatedTarget;
-
-        if (boton) {
-            modalEliminar.querySelector("#modalEliminarNombre").textContent = boton.dataset.nombre;
-            modalEliminar.querySelector("#formEliminar").action = boton.dataset.url;
-        }
-    });
-}

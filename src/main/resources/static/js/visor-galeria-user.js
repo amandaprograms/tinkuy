@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     function leerMedidasMiniaturas() {
-        const rootStyles = window.getComputedStyle(document.documentElement);
+        let rootStyles = window.getComputedStyle(document.documentElement);
         let ancho = parseFloat(rootStyles.getPropertyValue("--miniatura-ancho"));
         if (Number.isNaN(ancho)) {
             ancho = 112;
@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (Number.isNaN(minMas)) {
             minMas = 64;
         }
-        const medidas = {
+        let medidas = {
             ancho: ancho,
             alto: alto,
             minMas: minMas
@@ -22,11 +22,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function leerDatosImagenes() {
-        const elementos = Array.from(document.querySelectorAll("#imagenesGaleriaUser [data-src]"));
-        const lista = [];
-        let i = 0;
-        while (i < elementos.length) {
-            const el = elementos[i];
+        let elementos = document.querySelectorAll("#imagenesGaleriaUser [data-src]");
+        let lista = [];
+        let indicePosicion = 0;
+
+        for (let el of elementos) {
             let src = el.getAttribute("data-src");
             if (!src) {
                 src = "";
@@ -35,11 +35,11 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!alt) {
                 alt = "";
             }
-            const attrIndice = el.getAttribute("data-indice");
-            let indice = i;
+            let attrIndice = el.getAttribute("data-indice");
+            let indice = indicePosicion;
             if (attrIndice !== null && attrIndice !== "") {
-                const convertido = Number(attrIndice);
-                if (!Number.isNaN(convertido)) {
+                let convertido = Number(attrIndice);
+                if (Number.isNaN(convertido) === false) {
                     indice = convertido;
                 }
             }
@@ -48,38 +48,40 @@ document.addEventListener("DOMContentLoaded", function () {
                 alt: alt,
                 indice: indice
             });
-            i = i + 1;
+            indicePosicion = indicePosicion + 1;
         }
+
         return lista;
     }
 
-    const fotoPrincipal = document.getElementById("fotoPrincipal");
+    let fotoPrincipal = document.getElementById("fotoPrincipal");
     let contenedorFotoPrincipal = null;
     if (fotoPrincipal) {
         contenedorFotoPrincipal = fotoPrincipal.closest(".foto-principal-user");
     }
-    const contenedorMiniaturasUser = document.querySelector(".miniaturas-user");
+    let contenedorMiniaturasUser = document.querySelector(".miniaturas-user");
     let botonAbrirGaleria = document.getElementById("abrirGaleriaUser");
 
     let datosImagenes = leerDatosImagenes();
 
-    const modalGaleria = document.getElementById("modalGaleriaUser");
-    const imagenGaleria = document.getElementById("imagenGaleriaUser");
-    const pieGaleria = document.getElementById("pieGaleriaUser");
-    const contadorGaleria = document.getElementById("contadorGaleriaUser");
-    const cerrarGaleria = document.getElementById("cerrarGaleriaUser");
-    const anteriorGaleria = document.getElementById("anteriorGaleriaUser");
-    const siguienteGaleria = document.getElementById("siguienteGaleriaUser");
+    let modalGaleria = document.getElementById("modalGaleriaUser");
+    let imagenGaleria = document.getElementById("imagenGaleriaUser");
+    let pieGaleria = document.getElementById("pieGaleriaUser");
+    let contadorGaleria = document.getElementById("contadorGaleriaUser");
+    let cerrarGaleria = document.getElementById("cerrarGaleriaUser");
+    let anteriorGaleria = document.getElementById("anteriorGaleriaUser");
+    let siguienteGaleria = document.getElementById("siguienteGaleriaUser");
 
     let indiceActual = 0;
     let miniaturas = [];
 
     function crearMiniaturaElemento(item, pos) {
-        const btn = document.createElement("button");
+        let btn = document.createElement("button");
         btn.type = "button";
         btn.className = "miniatura-btn miniatura-user p-0 overflow-hidden rounded-3";
         btn.setAttribute("aria-label", "Ver fotografía " + (pos + 1));
         btn.setAttribute("data-indice", String(item.indice));
+
         let altTexto = "";
         if (item.alt) {
             altTexto = item.alt;
@@ -88,10 +90,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (item.src) {
             srcTexto = item.src;
         }
+
         btn.setAttribute("data-alt", altTexto);
         btn.setAttribute("data-src", srcTexto);
 
-        const img = document.createElement("img");
+        let img = document.createElement("img");
         img.className = "w-100 h-100 object-fit-cover d-block";
         img.src = srcTexto;
         if (altTexto) {
@@ -103,7 +106,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         btn.addEventListener("click", function (event) {
             event.stopPropagation();
-            const idxAttr = Number(btn.getAttribute("data-indice"));
+            let idxAttr = Number(btn.getAttribute("data-indice"));
             if (Number.isNaN(idxAttr)) {
                 seleccionarFotoPrincipal(pos);
             } else {
@@ -124,9 +127,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 botonAbrirGaleria.className = "miniaturas-mas-user rounded-3 d-flex flex-column align-items-center justify-content-center";
                 botonAbrirGaleria.setAttribute("aria-label", "Abrir galería completa");
 
-                const span = document.createElement("span");
+                let span = document.createElement("span");
                 span.textContent = "+1";
-                const small = document.createElement("small");
+                let small = document.createElement("small");
                 small.textContent = "Ver todas";
 
                 botonAbrirGaleria.appendChild(span);
@@ -149,27 +152,24 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function actualizarMiniaturaActiva(indice) {
-        let i = 0;
-        while (i < miniaturas.length) {
-            const miniatura = miniaturas[i];
-            const idxMini = Number(miniatura.getAttribute("data-indice"));
+        for (let miniatura of miniaturas) {
+            let idxMini = Number(miniatura.getAttribute("data-indice"));
             if (idxMini === indice) {
-                miniatura.classList.toggle("miniatura-activa", true);
-                miniatura.classList.toggle("activa", true);
+                miniatura.classList.add("miniatura-activa");
+                miniatura.classList.add("activa");
             } else {
-                miniatura.classList.toggle("miniatura-activa", false);
-                miniatura.classList.toggle("activa", false);
+                miniatura.classList.remove("miniatura-activa");
+                miniatura.classList.remove("activa");
             }
-            i = i + 1;
         }
     }
 
     function seleccionarFotoPrincipal(indice) {
         datosImagenes = leerDatosImagenes();
         if (datosImagenes.length > 0) {
-            const total = datosImagenes.length;
+            let total = datosImagenes.length;
             indiceActual = ((indice % total) + total) % total;
-            const item = datosImagenes[indiceActual];
+            let item = datosImagenes[indiceActual];
 
             if (fotoPrincipal && item && item.src) {
                 fotoPrincipal.src = item.src;
@@ -187,20 +187,19 @@ document.addEventListener("DOMContentLoaded", function () {
         datosImagenes = leerDatosImagenes();
 
         if (contenedorMiniaturasUser) {
-            const totalFotos = datosImagenes.length;
+            let totalFotos = datosImagenes.length;
             if (totalFotos <= 1) {
                 contenedorMiniaturasUser.innerHTML = "";
                 miniaturas = [];
             } else {
-                const estilos = window.getComputedStyle(contenedorMiniaturasUser);
-                let gapValor = parseFloat(estilos.columnGap);
-                if (Number.isNaN(gapValor)) {
-                    gapValor = parseFloat(estilos.gap);
+                let estilos = window.getComputedStyle(contenedorMiniaturasUser);
+                let gap = parseFloat(estilos.columnGap);
+                if (Number.isNaN(gap)) {
+                    gap = parseFloat(estilos.gap);
                 }
-                if (Number.isNaN(gapValor)) {
-                    gapValor = 10;
+                if (Number.isNaN(gap)) {
+                    gap = 10;
                 }
-                const gap = gapValor;
 
                 let paddingIzq = parseFloat(estilos.paddingLeft);
                 if (Number.isNaN(paddingIzq)) {
@@ -210,22 +209,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (Number.isNaN(paddingDer)) {
                     paddingDer = 0;
                 }
-                const paddingLateral = paddingIzq + paddingDer;
-                const anchoContenedor = contenedorMiniaturasUser.clientWidth;
+                let paddingLateral = paddingIzq + paddingDer;
+                let anchoContenedor = contenedorMiniaturasUser.clientWidth;
 
                 if (anchoContenedor > 0) {
-                    const medidas = leerMedidasMiniaturas();
-                    const anchoUtil = Math.max(0, anchoContenedor - paddingLateral);
-                    const paso = medidas.ancho + gap;
+                    let medidas = leerMedidasMiniaturas();
+                    let anchoUtil = Math.max(0, anchoContenedor - paddingLateral);
+                    let paso = medidas.ancho + gap;
 
-                    const maxSinBoton = Math.max(1, Math.floor((anchoUtil + gap) / paso));
+                    let maxSinBoton = Math.max(1, Math.floor((anchoUtil + gap) / paso));
                     let visibles = Math.min(totalFotos, maxSinBoton);
 
                     if (visibles < totalFotos) {
                         let estadoAjuste = 1;
                         while (visibles > 0 && estadoAjuste === 1) {
-                            const anchoMiniaturas = visibles * medidas.ancho + Math.max(0, visibles - 1) * gap;
-                            const huecoRestante = anchoUtil - anchoMiniaturas - gap;
+                            let anchoMiniaturas = (visibles * medidas.ancho) + (Math.max(0, visibles - 1) * gap);
+                            let huecoRestante = anchoUtil - anchoMiniaturas - gap;
                             if (huecoRestante >= medidas.minMas) {
                                 estadoAjuste = 0;
                             } else {
@@ -240,24 +239,26 @@ document.addEventListener("DOMContentLoaded", function () {
                     contenedorMiniaturasUser.innerHTML = "";
                     miniaturas = [];
 
-                    let i = 0;
-                    while (i < visibles) {
-                        const miniaturaEl = crearMiniaturaElemento(datosImagenes[i], i);
-                        miniaturaEl.style.flex = "0 0 " + medidas.ancho + "px";
-                        miniaturaEl.style.width = medidas.ancho + "px";
-                        miniaturaEl.style.minWidth = medidas.ancho + "px";
-                        miniaturaEl.style.maxWidth = medidas.ancho + "px";
-                        miniaturaEl.style.height = medidas.alto + "px";
-                        contenedorMiniaturasUser.appendChild(miniaturaEl);
-                        miniaturas.push(miniaturaEl);
-                        i = i + 1;
+                    let indiceVisible = 0;
+                    for (let itemImagen of datosImagenes) {
+                        if (indiceVisible < visibles) {
+                            let miniaturaEl = crearMiniaturaElemento(itemImagen, indiceVisible);
+                            miniaturaEl.style.flex = "0 0 " + medidas.ancho + "px";
+                            miniaturaEl.style.width = medidas.ancho + "px";
+                            miniaturaEl.style.minWidth = medidas.ancho + "px";
+                            miniaturaEl.style.maxWidth = medidas.ancho + "px";
+                            miniaturaEl.style.height = medidas.alto + "px";
+                            contenedorMiniaturasUser.appendChild(miniaturaEl);
+                            miniaturas.push(miniaturaEl);
+                            indiceVisible = indiceVisible + 1;
+                        }
                     }
 
-                    const restantes = totalFotos - visibles;
+                    let restantes = totalFotos - visibles;
                     if (restantes > 0) {
-                        const btnMas = asegurarBotonMas();
+                        let btnMas = asegurarBotonMas();
                         if (btnMas) {
-                            const spanMas = btnMas.querySelector("span");
+                            let spanMas = btnMas.querySelector("span");
                             if (spanMas) {
                                 spanMas.textContent = "+" + restantes;
                             }
@@ -283,7 +284,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderizarVisor() {
         datosImagenes = leerDatosImagenes();
         if (datosImagenes.length > 0 && modalGaleria) {
-            const total = datosImagenes.length;
+            let total = datosImagenes.length;
             if (indiceActual >= total) {
                 indiceActual = total - 1;
             }
@@ -336,7 +337,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function abrirGaleria(indice) {
         datosImagenes = leerDatosImagenes();
         if (datosImagenes.length > 0 && modalGaleria) {
-            const total = datosImagenes.length;
+            let total = datosImagenes.length;
             let idx = indiceActual;
             if (typeof indice === "number") {
                 idx = indice;
@@ -425,7 +426,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("resize", renderizarFilaAdaptativa);
 
     if (contenedorMiniaturasUser && typeof ResizeObserver !== "undefined") {
-        const observador = new ResizeObserver(function () {
+        let observador = new ResizeObserver(function () {
             renderizarFilaAdaptativa();
         });
         observador.observe(contenedorMiniaturasUser);

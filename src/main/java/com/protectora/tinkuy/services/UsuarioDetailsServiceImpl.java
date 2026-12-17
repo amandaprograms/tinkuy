@@ -39,15 +39,25 @@ public class UsuarioDetailsServiceImpl implements UserDetailsService {
         Usuario usuario = usuarioOptional.get();
         List<GrantedAuthority> autoridades = obtenerAutoridades(usuario.getId());
 
-        return User.withUsername(usuario.getNombreUsuario())
+        boolean deshabilitado = false;
+        if (!usuario.isActivo() || usuario.getFechaBaja() != null) {
+            deshabilitado = true;
+        }
+
+        UserDetails detalles = User.withUsername(usuario.getNombreUsuario())
                 .password(usuario.getPasswordHash())
                 .authorities(autoridades)
-                .disabled(!usuario.isActivo() || usuario.getFechaBaja() != null)
+                .disabled(deshabilitado)
                 .build();
+        return detalles;
     }
 
     private String normalizar(String username) {
-        return username != null ? username.trim() : "";
+        String resultado = "";
+        if (username != null) {
+            resultado = username.trim();
+        }
+        return resultado;
     }
 
     private List<GrantedAuthority> obtenerAutoridades(Long usuarioId) {
@@ -79,9 +89,10 @@ public class UsuarioDetailsServiceImpl implements UserDetailsService {
     }
 
     private String asegurarPrefijoRol(String nombreRol) {
+        String resultado = nombreRol;
         if (!nombreRol.startsWith("ROLE_")) {
-            return "ROLE_" + nombreRol;
+            resultado = "ROLE_" + nombreRol;
         }
-        return nombreRol;
+        return resultado;
     }
 }

@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-
     let formulario = document.getElementById("formularioRegistroSolicitud");
     let email = document.getElementById("email");
     let password = document.getElementById("password");
@@ -161,7 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     tieneExtensionPdf = true;
                 }
             }
-            if (!tieneExtensionPdf) {
+            if (tieneExtensionPdf === false) {
                 mostrarError(archivoCuestionario, "errorArchivoCuestionario", "El cuestionario debe ser un archivo PDF");
                 valido = false;
             } else {
@@ -171,8 +170,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return valido;
     }
 
-    for (let i = 0; i < camposObligatorios.length; i++) {
-        let item = camposObligatorios[i];
+    for (let item of camposObligatorios) {
         if (item !== null && item.campo !== null) {
             let eventoNombre = "input";
             if (item.campo.tagName === "SELECT" || item.campo.type === "file") {
@@ -209,30 +207,25 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
 
-            for (let i = 0; i < camposObligatorios.length; i++) {
-                let item = camposObligatorios[i];
-                let campoOk = validarCampoObligatorio(item);
-                if (!campoOk) {
+            for (let item of camposObligatorios) {
+                if (validarCampoObligatorio(item) === false) {
                     registrarInvalido(item.campo);
                 }
             }
 
-            let emailOk = validarEmailFormato();
-            if (!emailOk) {
+            if (validarEmailFormato() === false) {
                 registrarInvalido(email);
             }
 
-            let pdfOk = validarPdfCuestionario();
-            if (!pdfOk) {
+            if (validarPdfCuestionario() === false) {
                 registrarInvalido(archivoCuestionario);
             }
 
-            let passOk = validarPasswords();
-            if (!passOk) {
+            if (validarPasswords() === false) {
                 registrarInvalido(confirmarPassword);
             }
 
-            if (!formularioValido) {
+            if (formularioValido === false) {
                 evento.preventDefault();
                 if (primerCampoInvalido !== null) {
                     primerCampoInvalido.focus();

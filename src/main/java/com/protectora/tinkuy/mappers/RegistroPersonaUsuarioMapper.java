@@ -42,33 +42,25 @@ public interface RegistroPersonaUsuarioMapper {
             }
             if (dto.getApellido2() != null) {
                 String ap2 = dto.getApellido2().trim();
-                persona.setApellido2(ap2.isEmpty() ? null : ap2);
-            }
-
-            String prefijo = dto.getPrefijoPais() != null ? dto.getPrefijoPais().trim() : "";
-            String tel = dto.getTelefono() != null ? dto.getTelefono().trim() : "";
-
-            if (!tel.isEmpty()) {
-                String prefijoSinMas = prefijo.startsWith("+") ? prefijo.substring(1).trim() : prefijo;
-                if (!prefijoSinMas.isEmpty()) {
-                    String prefijoConMas = "+" + prefijoSinMas;
-                    if (tel.startsWith(prefijoConMas + " ")) {
-                        persona.setTelefono(tel);
-                    } else if (tel.startsWith(prefijoConMas)) {
-                        persona.setTelefono(prefijoConMas + " " + tel.substring(prefijoConMas.length()).trim());
-                    } else if (tel.startsWith(prefijoSinMas + " ")) {
-                        persona.setTelefono(prefijoConMas + " " + tel.substring(prefijoSinMas.length()).trim());
-                    } else {
-                        String telSinMas = tel.startsWith("+") ? tel.substring(1).trim() : tel;
-                        persona.setTelefono(prefijoConMas + " " + telSinMas);
-                    }
+                if (ap2.isEmpty()) {
+                    persona.setApellido2(null);
                 } else {
-                    persona.setTelefono(tel);
+                    persona.setApellido2(ap2);
                 }
-            } else {
-                persona.setTelefono(null);
             }
-
+            String prefijo = soloDigitos(dto.getPrefijoPais());
+            String telefono = limpiarTelefonoNacional(prefijo, dto.getTelefono());
+            if (telefono.isEmpty()) {
+                persona.setPrefijoPais(null);
+                persona.setTelefono(null);
+            } else {
+                if (prefijo.isEmpty()) {
+                    persona.setPrefijoPais(null);
+                } else {
+                    persona.setPrefijoPais(prefijo);
+                }
+                persona.setTelefono(telefono);
+            }
             if (dto.getEmail() != null) {
                 persona.setEmail(dto.getEmail().trim().toLowerCase(Locale.ROOT));
             }
@@ -91,5 +83,29 @@ public interface RegistroPersonaUsuarioMapper {
             usuario.setFechaCreacion(ahora);
             usuario.setFechaActualizacion(ahora);
         }
+    }
+
+    default String limpiarTelefonoNacional(String prefijo, String telefono) {
+        String tel = "";
+        if (telefono != null) {
+            tel = telefono.replaceAll("[\\s\\-().]", "");
+        }
+        if (!prefijo.isEmpty()) {
+            if (tel.startsWith("+" + prefijo)) {
+                tel = tel.substring(prefijo.length() + 1);
+            } else if (tel.startsWith("00" + prefijo)) {
+                tel = tel.substring(prefijo.length() + 2);
+            }
+        }
+        String resultado = soloDigitos(tel);
+        return resultado;
+    }
+
+    default String soloDigitos(String valor) {
+        String resultado = "";
+        if (valor != null) {
+            resultado = valor.replaceAll("\\D", "");
+        }
+        return resultado;
     }
 }
